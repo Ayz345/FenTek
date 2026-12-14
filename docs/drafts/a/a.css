@@ -1,6 +1,6 @@
 :root {
   --bg: #0a0a0b; --bg2: #141416; --line: rgba(243, 236, 226, .10); --line2: rgba(243, 236, 226, .18);
-  --ink: #f3ece2; --mute: #a39a8f;
+  --ink: #f6f0e6; --mute: #c4baad;
   --a1: #1f1813; --a2: #3a2a1e; --a3: #80552f; --a4: #c48a4c; --a5: #d6a965; --a6: #e9cf9c;
   --hit: #5fe9f2;
   --glass: rgba(255,255,255,.055); --glass2: rgba(255,255,255,.09); --rim: rgba(255,255,255,.16);
@@ -119,7 +119,7 @@ button { font: inherit; color: inherit; }
 .tip span { color: var(--mute); }
 .tip em { color: var(--hit); font-style: normal; }
 
-.foot { position: fixed; left: 28px; right: 28px; bottom: 18px; font-size: 11px; color: rgba(163,154,143,.7); z-index: 5; }
+.foot { position: fixed; left: 28px; right: 28px; bottom: 18px; font-size: 11.5px; color: #b9ae9f; z-index: 5; }
 .loader { position: fixed; inset: 0; display: grid; place-content: center; gap: 12px; text-align: center; z-index: 9; background: var(--bg); color: var(--mute); transition: opacity .6s; }
 .loader span { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--a2); border-top-color: var(--a5); margin: 0 auto; animation: spin 1s linear infinite; }
 .loader.done { opacity: 0; pointer-events: none; }
