@@ -511,6 +511,45 @@ def main():
             "pearson_r": round(float(cmp_.cf_solar.corr(cmp_.CF_horizontal)), 3),
             "note_tr": "Yıllar farklı (bizim 2023 ERA5, PVGIS 2005-2023 SARAH3 uydu ortalaması); kayıp varsayımları farklı (bizde 0,85 + sıcaklık, PVGIS %14 + sıcaklık/açısal). Optimum eğim yatayın üzerindedir; sitedeki güneş değerleri yatay kurulum için muhafazakârdır.",
         }
+    # yatırım maliyeti (kaynaklı, data/raw/capex_sources.json) -> docs/data/costs.json + eşit yatırım tablosu
+    cxp = RAW / "capex_sources.json"
+    if cxp.exists():
+        cx = json.loads(cxp.read_text(encoding="utf-8"))
+        keys = {"solar_pv_utility": "solar", "wind_onshore": "wind", "nuclear": "nuclear"}
+        costs = {"version": 1, "unit": "USD/kW (toplam kurulu maliyet / gece maliyeti)",
+                 "note_tr": "Yalnızca yatırım (kurulum) maliyetidir; işletme-bakım, yakıt, ömür, finansman ve şebeke bağlantısı dahil değildir.",
+                 "technologies": {}}
+        for src, k_ in keys.items():
+            r = cx.get(src, {})
+            costs["technologies"][k_] = {
+                "capex_usd_per_kw": r.get("capex_usd_per_kw"), "low": r.get("low"), "high": r.get("high"),
+                "turkiye_usd_per_kw": r.get("turkiye_usd_per_kw"),
+                "kaynak": r.get("kaynak"), "sayfa_tablo": r.get("sayfa_tablo"), "yil": r.get("yil"),
+                "para_birimi_yili": r.get("para_birimi_yili"),
+                "not": r.get("not") or ("" if r.get("capex_usd_per_kw") else "doğrulanamadı"),
+            }
+        ak = cx.get("akkuyu", {})
+        costs["akkuyu"] = {k_: ak.get(k_) for k_ in ("toplam_usd", "kapasite_mw", "capex_usd_per_kw", "kaynak", "tarih", "not")}
+        (DD / "costs.json").write_text(json.dumps(costs, indent=1, ensure_ascii=False), encoding="utf-8")
+
+        def mt_per_bn(capex, t_per_mw):
+            if not capex:
+                return None
+            mw = 1e9 / (capex * 1000)
+            return round(mw * t_per_mw / 1e6, 3)
+        t = costs["technologies"]
+        best_w = float(pdf.nlargest(5, "tco2_per_mw_wind").tco2_per_mw_wind.mean())
+        best_s = float(pdf.nlargest(5, "tco2_per_mw_solar").tco2_per_mw_solar.mean())
+        sanity["mtco2_per_bn_usd_year"] = {
+            "nuclear": mt_per_bn(t["nuclear"]["capex_usd_per_kw"], nuc),
+            "nuclear_akkuyu_cost": mt_per_bn(costs["akkuyu"].get("capex_usd_per_kw"), nuc),
+            "wind_best5_mean": mt_per_bn(t["wind"]["capex_usd_per_kw"], best_w),
+            "solar_best5_mean": mt_per_bn(t["solar"]["capex_usd_per_kw"], best_s),
+            "inputs": {"tco2_per_mw_year": {"nuclear": round(float(nuc), 1), "wind_best5": round(best_w, 1), "solar_best5": round(best_s, 1)},
+                       "capex_usd_per_kw": {k_: v_["capex_usd_per_kw"] for k_, v_ in t.items()} | {"akkuyu": costs["akkuyu"].get("capex_usd_per_kw")}},
+            "note_tr": ("1 milyar USD yatırımın kurduğu kapasitenin yılda önlediği MtCO2 (2023 şebekesi, ilk basamak marjinal değer). "
+                        "Yalnızca yatırım maliyetidir; işletme, yakıt, ömür ve finansman dahil değildir. Rüzgâr değerleri kalibre (k) profillerdendir."),
+        }
     (PROC / "sanity.json").write_text(json.dumps(sanity, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(sanity, indent=1, ensure_ascii=False))
 

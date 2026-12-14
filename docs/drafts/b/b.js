@@ -73,6 +73,7 @@ const loaderEl = document.getElementById('loader');
 const loaderTextEl = document.getElementById('loader-text');
 const dataStatusEl = document.getElementById('data-status');
 const addedSummaryEl = document.getElementById('added-summary');
+const windCalibEl = document.getElementById('wind-calib');
 const storyCaptionEl = document.getElementById('story-caption');
 
 const mAvoidedEl = document.getElementById('m-avoided');
@@ -114,13 +115,13 @@ function fmtMW(mw) {
 
 function phaseLabel(h) {
   const hr = Math.floor(((h % 24) + 24) % 24);
-  if (hr < 5) return 'Gece taban yükü';
-  if (hr < 8) return 'Sabah yükselişi';
-  if (hr < 11) return 'Güneş devreye giriyor';
-  if (hr < 15) return 'Öğle güneş zirvesi';
+  if (hr < 5) return 'Gece tabanı';
+  if (hr < 8) return 'Gün doğumu';
+  if (hr < 11) return 'Sabah artışı';
+  if (hr < 15) return 'Öğle zirvesi';
   if (hr < 18) return 'İkindi geçişi';
   if (hr < 21) return 'Akşam puantı';
-  return 'Gece rüzgâr saati';
+  return 'Gece rüzgârı';
 }
 
 function extractPlaka(feat) {
@@ -147,20 +148,30 @@ function totalAddedMW() {
    Three.js Sahne Kurulumu
    ========================================================================== */
 
+function fitCameraToViewport() {
+  if (!camera || !controls) return;
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  camera.aspect = aspect;
+  camera.updateProjectionMatrix();
+  // Dikey/dar ekranlarda tüm 81 ili (20 birim genişlik) eksiksiz çerçevele
+  const distFactor = aspect < 1.15 ? (1.15 / Math.max(0.45, aspect)) : 1;
+  camera.position.set(0.4, -17.5 * distFactor, 16.5 * distFactor);
+  controls.update();
+}
+
 function setupScene() {
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setClearColor(0x0a0a0b, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.28;
   hostEl.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0a0a0b, 0.017);
+  scene.fog = new THREE.FogExp2(0x0a0a0b, 0.012);
 
-  camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 160);
-  camera.position.set(0.4, -17.5, 16.5);
+  camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 200);
   camera.up.set(0, 0, 1);
 
   controls = new OrbitControls(camera, renderer.domElement);
@@ -170,24 +181,28 @@ function setupScene() {
   controls.maxPolarAngle = Math.PI * 0.46;
   controls.minPolarAngle = 0.18;
   controls.minDistance = 9;
-  controls.maxDistance = 36;
+  controls.maxDistance = 65;
   controls.enablePan = true;
-  controls.update();
+  fitCameraToViewport();
 
-  // Aydınlatma: 24 saatle hareket eden sıcak güneş + hafif atmosfer dolgu + macenta kenar yansıması
-  ambientLight = new THREE.AmbientLight(0x3a2d25, 1.35);
+  // Aydınlatma: 24 saat boyunca okunaklı sonbahar tonları + sıcak güneş + macenta kenar yansıması
+  ambientLight = new THREE.AmbientLight(0x6e533e, 1.55);
   scene.add(ambientLight);
 
-  sunLight = new THREE.DirectionalLight(0xffd27a, 2.2);
+  const hemiLight = new THREE.HemisphereLight(0xffd27a, 0x2a1608, 0.75);
+  hemiLight.position.set(0, 0, 20);
+  scene.add(hemiLight);
+
+  sunLight = new THREE.DirectionalLight(0xffd27a, 2.35);
   sunLight.position.set(14, -8, 16);
   scene.add(sunLight);
 
-  rimLight = new THREE.DirectionalLight(0xff3d7f, 0.45);
+  rimLight = new THREE.DirectionalLight(0xff3d7f, 0.55);
   rimLight.position.set(-14, 10, 6);
   scene.add(rimLight);
 
   // Çok ince karanlık ızgara tabanı (derinlik referansı, kalabalık yaratmaz)
-  const grid = new THREE.GridHelper(48, 32, 0x26211e, 0x161413);
+  const grid = new THREE.GridHelper(48, 32, 0x2a231e, 0x161413);
   grid.rotation.x = Math.PI / 2;
   grid.position.set(0.4, -0.2, -0.05);
   scene.add(grid);
@@ -203,9 +218,8 @@ function setupScene() {
 }
 
 function onResize() {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  fitCameraToViewport();
 }
 
 /* ==========================================================================
@@ -582,21 +596,21 @@ function animate(now) {
     updateInstantReadout();
   }
 
-  // Güneş ışığı 24 saat boyunca doğudan batıya kavis çizer
+  // Güneş ışığı 24 saat boyunca doğudan batıya kavis çizer (gece de harita sıcak kehribar silüetini korur)
   const sunAngle = ((state.hour - 6) / 12) * Math.PI; // 06:00 doğu, 12:00 tepe, 18:00 batı
   const sunUp = Math.max(0, Math.sin(sunAngle));
   sunLight.position.set(
     -Math.cos(sunAngle) * 18,
     -6 - sunUp * 6,
-    4 + sunUp * 16
+    8 + sunUp * 14
   );
-  sunLight.intensity = 0.75 + sunUp * 1.9;
-  ambientLight.intensity = 1.05 + sunUp * 0.45;
+  sunLight.intensity = 1.25 + sunUp * 1.45;
+  ambientLight.intensity = 1.35 + sunUp * 0.4;
 
   // Anlık üretim fazlası yüksekse kenar ışığı sıcak macenta nabzı verir
   const instantSurplus = state.R && state.R.daily ? interp24(state.R.daily.surplus, state.hour) : 0;
   const surplusFactor = Math.min(1, instantSurplus / 1800);
-  rimLight.intensity = 0.35 + surplusFactor * 1.15;
+  rimLight.intensity = 0.42 + surplusFactor * 1.0;
 
   // 81 ilin yükseltisini ve sonbahar rengini akıcı güncelle
   const lerpK = 1 - Math.exp(-dt * 8);
@@ -610,27 +624,28 @@ function animate(now) {
     const isHovered = state.hoveredPlaka === rec.plaka;
 
     // 1) Yükselti: saatlik potansiyel nefes alır + eklenen kapasite ili belirgin yükseltir
-    const cfNorm = state.tech === 'wind' ? Math.min(1, cfNow / 0.55) : Math.min(1, cfNow / 0.72);
-    const addBoost = addedMW > 0 ? 1.8 + Math.min(6.5, (addedMW / 2000) * 5.8) : 0;
-    rec.targetScaleZ = 0.85 + cfNorm * 3.8 + addBoost + (isHovered ? 1.1 : 0);
+    // Rüzgârda ERA5 il merkezi CF'leri 0.05..0.38 bandında olduğu için ölçek 0.34'e göre normalize edilir
+    const cfNorm = state.tech === 'wind'
+      ? Math.min(1, Math.max(0, (cfNow - 0.02) / 0.34))
+      : Math.min(1, cfNow / 0.65);
+    const addBoost = addedMW > 0 ? 1.8 + Math.min(5.2, (addedMW / 2000) * 4.6) : 0;
+    rec.targetScaleZ = 0.9 + cfNorm * 4.2 + addBoost + (isHovered ? 1.1 : 0);
 
-    // 2) Renk: Sonbahar sarı-turuncu rampası (gece koyulaşır, öğlen altın-sarı parlar)
-    sampleAutumn(cfNorm, tmpColor);
+    // 2) Renk: Sonbahar sarı-turuncu rampası — gece/düşük saatte bile sıcak koyu amber taban görünür
+    const rampT = 0.14 + cfNorm * 0.86;
+    sampleAutumn(rampT, tmpColor);
     if (addedMW > 0) {
-      // Eklenen ilde macenta vurgusu sıcak tonla dengeli harmanlanır
-      tmpColor.lerp(ACCENT_COLOR, 0.32 + surplusFactor * 0.25);
-    } else if (cfNorm < 0.08) {
-      tmpColor.lerp(NIGHT_TINT, 0.45);
+      tmpColor.lerp(ACCENT_COLOR, 0.36 + surplusFactor * 0.22);
     }
     rec.targetColor.copy(tmpColor);
 
-    // 3) Emissive parıltı (hover veya eklenmiş kapasite veya yüksek üretim fazlası)
+    // 3) Emissive parıltı (hover veya eklenmiş kapasite veya yüksek CF)
     if (isHovered) {
-      rec.targetEmissive.copy(ACCENT_COLOR).multiplyScalar(0.5);
+      rec.targetEmissive.copy(ACCENT_COLOR).multiplyScalar(0.55);
     } else if (addedMW > 0) {
-      rec.targetEmissive.copy(ACCENT_COLOR).multiplyScalar(0.18 + surplusFactor * 0.28);
+      rec.targetEmissive.copy(ACCENT_COLOR).multiplyScalar(0.22 + surplusFactor * 0.28);
     } else {
-      rec.targetEmissive.copy(rec.targetColor).multiplyScalar(cfNorm * 0.14);
+      rec.targetEmissive.copy(rec.targetColor).multiplyScalar(0.10 + cfNorm * 0.22);
     }
 
     rec.curScaleZ += (rec.targetScaleZ - rec.curScaleZ) * lerpK;
@@ -855,10 +870,17 @@ async function start() {
     state.marginalWind = Sim.engine.marginal('wind');
 
     if (D.isMock) {
-      dataStatusEl.textContent = 'ÖRNEK VERİ (gerçek veri bekleniyor)';
+      dataStatusEl.textContent = 'ÖRNEK VERİ';
       dataStatusEl.classList.add('is-mock-text');
     } else {
-      dataStatusEl.textContent = '2023 gerçek şebeke + Open-Meteo verisi';
+      dataStatusEl.textContent = '2023 gerçek veri';
+    }
+
+    // Fable isteği: rüzgâr kalibrasyon notunu profiles_meta.wind_calibration.label_tr'den göster
+    const calibLabel = D.profiles && D.profiles.meta && D.profiles.meta.wind_calibration && D.profiles.meta.wind_calibration.label_tr;
+    if (windCalibEl && calibLabel) {
+      windCalibEl.textContent = calibLabel;
+      windCalibEl.hidden = false;
     }
 
     loaderTextEl.textContent = '81 il 3B geometrisi oluşturuluyor…';

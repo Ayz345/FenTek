@@ -150,10 +150,13 @@
     var budget = Math.max(0, opts.budgetMW || 0), block = opts.blockMW || 100;
     var cap = opts.capMW > 0 ? opts.capMW : Infinity; // il + teknoloji başına üst sınır (MW)
     var nSteps = Math.round(budget / block);
-    var P = powerSeries({ add: {}, nuclearMW: opts.nuclearMW || 0 });
+    var kinds = opts.kinds || ['solar', 'wind'];
+    var useS = kinds.indexOf('solar') >= 0, useW = kinds.indexOf('wind') >= 0;
+    var add = {};
+    Object.keys(opts.baseAdd || {}).forEach(function (k) { add[k] = { solar: opts.baseAdd[k].solar || 0, wind: opts.baseAdd[k].wind || 0 }; });
+    var P = powerSeries({ add: add, nuclearMW: opts.nuclearMW || 0 });
     var cur = new Float64Array(H);
     for (var h = 0; h < H; h++) cur[h] = look(CH.co2, h, P[h]);
-    var add = {};
     var co2 = T[CH.co2];
     var lastS = (S - 1);
     // Bir adayın kazancı: Σ_h co2(P + b·cf) − co2(P)
@@ -178,8 +181,8 @@
           var best = -Infinity, bp = -1, bk = 0;
           for (var p = 0; p < NP; p++) {
             var ap = add[p + 1] || { solar: 0, wind: 0 };
-            if (ap.solar + block <= cap) { var gs = gain(cfS, p * H); if (gs > best) { best = gs; bp = p; bk = 0; } }
-            if (ap.wind + block <= cap) { var gw = gain(cfW, p * H); if (gw > best) { best = gw; bp = p; bk = 1; } }
+            if (useS && ap.solar + block <= cap) { var gs = gain(cfS, p * H); if (gs > best) { best = gs; bp = p; bk = 0; } }
+            if (useW && ap.wind + block <= cap) { var gw = gain(cfW, p * H); if (gw > best) { best = gw; bp = p; bk = 1; } }
           }
           if (bp < 0 || best <= 0) { step = nSteps; break; }
           var arr = bk ? cfW : cfS, o = bp * H;

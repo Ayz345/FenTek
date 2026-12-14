@@ -1,6 +1,7 @@
-# docs/data şeması (v1.1)
+# docs/data şeması (v1.2)
 
 v1.1: `model_metrics.json` eklendi (bölüm 6). Diğer dosyalar v1 ile aynıdır.
+v1.2: `costs.json` eklendi (bölüm 7). `provinces.json`'a rüzgâr alanları eklendi: `wind_series`, `cf_wind_raw`, `tco2_per_mw_wind_raw`, `cf_wind_center`, `cf_wind_grid`; üst düzeyde `wind_calibration {k, label_tr}`. `cf_wind` ve `tco2_per_mw_wind` artık kalibre değerlerdir.
 
 Üreten: `scripts/build_model.py` (veri/model oturumu). Site bu dosyaları yalnızca okur.
 Şema değişirse sürüm numarası artar ve site oturumuna haber verilir.
@@ -161,6 +162,25 @@ Koordinatlar boyut için 3 ondalığa yuvarlanmıştır.
 ```
 - Paylar 0..1 arasındadır, `diff_pts` puan cinsindendir.
 - Önerilen tablo: satırlar kaynak; sütunlar `empirical` (saatlik fark), `daily_mean_diffs`, `anomaly_from_month_hour_mean` ve `model_normalized`.
+
+## 7. `costs.json` (v1.2'de eklendi)
+
+Teknoloji başına yatırım maliyeti, "eşit yatırım" kıyası için.
+```json
+{
+  "version": 1, "unit": "USD/kW ...", "note_tr": "Yalnızca yatırım maliyetidir; ...",
+  "technologies": {
+    "solar" | "wind" | "nuclear": {
+      "capex_usd_per_kw": sayı|null, "low": sayı|null, "high": sayı|null, "turkiye_usd_per_kw": sayı|null,
+      "kaynak": "metin", "sayfa_tablo": "metin", "yil": sayı, "para_birimi_yili": "USD 2023", "not": "metin"
+    }
+  },
+  "akkuyu": { "toplam_usd": sayı|null, "kapasite_mw": 4800, "capex_usd_per_kw": sayı|null, "kaynak": "metin", "tarih": "metin", "not": "metin" }
+}
+```
+- `null` değer bulunamadı demektir; `not` alanında "doğrulanamadı" yazar.
+- Eşit yatırımda kurulu güç (MW) = `yatırım_USD / (capex_usd_per_kw × 1000)`.
+- `solar` şebeke ölçekli PV, `wind` kara rüzgârıdır.
 
 ## Atıf (sitede gösterilmeli)
 Open-Meteo (CC BY 4.0, ERA5 yeniden analiz; Copernicus), EPİAŞ verisinin Kaggle derlemesi, geoBoundaries/OpenStreetMap (CC BY-SA), Ember (CC BY 4.0), IPCC AR5 WGIII Ek III. Ayrıntı: `VERI_KAYNAKLARI.md`.

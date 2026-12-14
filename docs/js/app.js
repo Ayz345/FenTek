@@ -242,6 +242,7 @@
           '<td class="num">' + pct(S.model_normalized) + '</td><td' + dc + '>' + (S.diff_pts == null ? '—' : nf1.format(S.diff_pts)) + '</td></tr>';
       }).join('');
       var notes = (M.notes_tr || []).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('');
+      var limits = (M.limits_tr || []).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('');
       var dev = (M.large_deviations_gt15pts || []).map(esc).join(' · ');
       el.innerHTML = '<h3 class="method-title">Model doğrulama (2023 test yılı, olduğu gibi)</h3>' +
         '<div class="table-scroll" style="overflow-x:auto"><table class="metrics-table"><thead><tr>' +
@@ -249,6 +250,7 @@
         '<th>Marjinal pay: saatlik fark</th><th>Günlük ort. fark</th><th>Ay-saat anomalisi</th><th>Model payı</th><th>Fark (puan)</th>' +
         '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
         (dev ? '<p class="control-hint"><strong>15 puandan büyük sapmalar:</strong> ' + dev + '</p>' : '') +
+        (limits ? '<h4 class="method-title">Bilinen sınırlar (veri oturumu)</h4><ul class="limits-list">' + limits + '</ul>' : '') +
         (notes ? '<ul class="limits-list">' + notes + '</ul>' : '');
       el.hidden = false;
     }).catch(function () { el.hidden = true; });
