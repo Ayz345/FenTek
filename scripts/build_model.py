@@ -287,43 +287,102 @@ def main():
         V1 = np.append(V[1:], V[-1])
         cf_w = (pc(V) + pc(V1)) / 2   # anlık hız, aralığın iki ucunun ortalaması
         prof[p, :, 0], prof[p, :, 1] = cf_s, cf_w
-    # rüzgâr: il içi ERA5 ızgara noktaları (varsa) — seçilen noktaların saatlik CF ortalaması
+    # rüzgâr: iki seri (il merkezi, il içi ızgara noktası); il başına ham CF'si yüksek olan seçilir,
+    # sonra tüm illere aynı tek hız çarpanı k ile ulusal filo CF'sine kalibre edilir.
     def pc2(v):
         return np.where((v < 3) | (v >= 25), 0.0, np.where(v >= 12, 1.0, (v**3 - 27) / (12**3 - 27)))
-    wind_center = prof[:, :, 1].copy()
-    wind_pts = {pl: 0 for pl in range(1, 82)}
+
+    def cfw(V, k=1.0):
+        V = V * k
+        V1 = np.append(V[1:], V[-1])
+        return (pc2(V) + pc2(V1)) / 2   # anlık hız, aralığın iki ucunun ortalaması
+    Vc = {p: om[om.plaka == p + 1].sort_values("time").ws100.to_numpy(float) for p in range(81)}
+    Vg = {}
     gdir = RAW / "openmeteo_wind_grid"
     if (gdir / "selection.csv").exists() and list((gdir / "full").glob("*.json")):
         sel = {int(r["pid"]): int(r["plaka"]) for r in csv.DictReader(open(gdir / "selection.csv", encoding="utf-8"))
                if r["selected"] == "1"}
-        acc = {}
         for f in sorted((gdir / "full").glob("*.json")):
             j = json.load(open(f, encoding="utf-8"))
             assert len(j["time"]) == H and j["time"][0] == "2023-01-01T00:00"
             for pid, ws in zip(j["pids"], j["ws"]):
-                V = np.array(ws, dtype=float)
-                V1 = np.append(V[1:], V[-1])
-                acc.setdefault(sel[pid], []).append((pc2(V) + pc2(V1)) / 2)
-        for pl, arrs in acc.items():
-            prof[pl - 1, :, 1] = np.mean(arrs, axis=0)
-            wind_pts[pl] = len(arrs)
-        missing = [pl for pl, n in wind_pts.items() if n == 0]
-        if missing:
-            print("UYARI: izgara ruzgari olmayan iller (merkez kullanildi):", missing)
-    WIND_GRID = any(wind_pts.values())
+                Vg[sel[pid] - 1] = np.array(ws, dtype=float)
+    WIND_GRID = bool(Vg)
+    wind_series, Vs, cf_center, cf_grid = {}, {}, {}, {}
+    for p in range(81):
+        cf_center[p] = float(cfw(Vc[p]).mean())
+        cf_grid[p] = float(cfw(Vg[p]).mean()) if p in Vg else None
+        if cf_grid[p] is not None and cf_grid[p] > cf_center[p]:
+            wind_series[p], Vs[p] = "izgara", Vg[p]
+        else:
+            wind_series[p], Vs[p] = "merkez", Vc[p]
+    cf_raw = {p: cfw(Vs[p]) for p in range(81)}
+    raw_mean = pd.Series({p: v.mean() for p, v in cf_raw.items()})
+    TOPN = 15
+    top = list(raw_mean.sort_values(ascending=False).index[:TOPN])
+    fleet_cf = 33.88e6 / (11.81e3 * H)   # Ember 2023: rüzgâr üretimi / yıl sonu kapasite
+    lo, hi = 1.0, 3.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if np.mean([cfw(Vs[p], mid).mean() for p in top]) < fleet_cf:
+            lo = mid
+        else:
+            hi = mid
+    K_WIND = round((lo + hi) / 2, 4)
+    if K_WIND > 1.8:
+        sys.exit(f"k={K_WIND} > 1,8: kalibrasyon savunulamaz, durduruldu")
+    for p in range(81):
+        prof[p, :, 1] = cfw(Vs[p], K_WIND)
+    # doğrulama: en iyi 15 ilin kalibre ortalaması vs ulusal rüzgâr CF (kapasite 2022→2023 doğrusal)
+    ycap = pd.read_csv(RAW / "ember" / "ember_yearly_turkey.csv")
+    wcap = ycap[ycap["Electricity source"] == "Wind"].set_index("Year")["Capacity (GW)"]
+    capt = np.linspace(float(wcap[2022]), float(wcap[2023]), H) * 1000
+    nat = b["wind"].to_numpy(float) / capt
+    sim = np.mean([prof[p, :, 1] for p in top], axis=0)
+    simraw = np.mean([cf_raw[p] for p in top], axis=0)
+    dmean = lambda x: pd.Series(x).groupby(np.arange(H) // 24).mean()
+    wind_validation = {
+        "k": K_WIND, "target_fleet_cf": round(fleet_cf, 4), "top_n": TOPN,
+        "top_provinces": [provs[p]["il"] for p in top],
+        "top_raw_mean_cf": round(float(raw_mean[top].mean()), 4),
+        "national_cf_mean_linear_capacity": round(float(nat.mean()), 4),
+        "capacity_gw_2022_end": float(wcap[2022]), "capacity_gw_2023_end": float(wcap[2023]),
+        "hourly_r_calibrated": round(float(np.corrcoef(sim, nat)[0, 1]), 3),
+        "hourly_r_raw": round(float(np.corrcoef(simraw, nat)[0, 1]), 3),
+        "daily_r_calibrated": round(float(np.corrcoef(dmean(sim), dmean(nat))[0, 1]), 3),
+        "monthly": {int(m): {"national": round(float(a), 3), "top15_calibrated": round(float(c), 3)}
+                    for m, a, c in zip(range(1, 13), pd.Series(nat).groupby(b.month).mean(),
+                                       pd.Series(sim).groupby(b.month).mean())},
+        "note_tr": ("Ulusal CF = EPİAŞ saatlik rüzgâr üretimi / kurulu güç (Ember yıl sonu 2022 → 2023 doğrusal ara değer). "
+                    "Kalibrasyon ölçütü: ham CF'ye göre en iyi 15 ilin ortalama yıllık CF'si = Ember 2023 filo CF'si."),
+    }
+    WIND_LABEL = ("Rüzgâr hızları, iller arası sıralama korunarak, ülke filo kapasite faktörüne (Ember 2023) "
+                  f"tek katsayıyla (k = {K_WIND}) kalibre edilmiştir; il değerleri saha ölçümü değildir.")
+    LIMITS = [
+        WIND_LABEL,
+        f"Rüzgâr doğrulaması: en iyi 15 ilin kalibre saatlik CF'si ile ulusal rüzgâr CF'si arasında saatlik r = {wind_validation['hourly_r_calibrated']}, günlük r = {wind_validation['daily_r_calibrated']}.",
+        "Güneş: Open-Meteo/ERA5 tabanlı CF, PVGIS'e göre ortalamada %7 yüksek; Karadeniz illerinde %20-29 yüksek tahmin (Giresun, Rize, Trabzon).",
+        "Güneş verisi yalnızca lisanslı santralleri içerir; lisanssız güneş kalan yükte talep gibi görünür.",
+        "Emisyon katsayıları doğrudan (baca) CO2'dir; gaz ve ithal kömür verimleri varsayımdır.",
+    ]
+    for mp in (PROC / "model_metrics.json", DD / "model_metrics.json"):
+        mm = json.loads(mp.read_text(encoding="utf-8"))
+        mm["wind_calibration"] = wind_validation
+        mm["limits_tr"] = LIMITS
+        mp.write_text(json.dumps(mm, indent=1, ensure_ascii=False), encoding="utf-8")
     q = np.clip(np.round(prof * 255), 0, 255).astype(np.uint8)
     q.tofile(DD / "profiles.bin")
     prof_q = q.astype(float) / 255
     (DD / "profiles_meta.json").write_text(json.dumps({
         "version": 1, "provinces": 81, "hours": H, "kinds": ["solar", "wind"],
         "layout": "index=(p*hours+h)*2+k", "dtype": "uint8", "scale": 1 / 255, "order": "plaka 1..81",
-        "source": "Open-Meteo Historical Weather API, ERA5 yeniden analiz (0,25°), 2023; güneş: il merkezi, rüzgâr: " + ("il içi ızgara noktaları" if WIND_GRID else "il merkezi"),
+        "source": "Open-Meteo Historical Weather API, ERA5 yeniden analiz (0,25°), 2023; güneş: il merkezi, rüzgâr: il merkezi ya da il içi ızgara noktası (ham CF'si yüksek olan)",
+        "wind_calibration": {"k": K_WIND, "label_tr": WIND_LABEL, "validation": wind_validation},
         "method_tr": {
             "solar": "CF = G/1000 × (1 − 0,004 × (T_hücre − 25)) × 0,85; T_hücre = T + 0,03 × G. G yatay toplam ışınım (GHI); eğim/izleme yok, yaklaşık.",
             "wind": ("100 m rüzgâr hızı; devreye girme 3, anma 12, kesme 25 m/s, arası kübik. Kayıp, yoğunluk ve yükseklik düzeltmesi yok. "
-                     + ("Profil, il poligonu içindeki ERA5 ızgara noktalarından (0,25°) seçilen noktanın saatlik CF'sidir: iki haftalık elemede ilk %20'ye giren grubun ortadaki noktası (en iyi hücre değil). Kota nedeniyle il başına 1 tam-yıl noktası; sayı provinces.json'da wind_points. "
-                        if WIND_GRID else "İl merkezi noktası en iyi rüzgâr sahalarını temsil etmez. ")
-                     + "ERA5 engebeli arazide rüzgârı düşük verir; ölçek düzeltmesi uygulanmadı."),
+                     + "İl başına iki seriden (il merkezi; il poligonundaki ERA5 noktalarından iki haftalık elemede ilk %20'lik grubun ortadaki noktası) ham yıllık CF'si yüksek olan seçildi (provinces.json: wind_series). "
+                     + WIND_LABEL + " Ham (kalibrasyonsuz) değerler provinces.json'da cf_wind_raw / tco2_per_mw_wind_raw."),
             "alignment": "Saat h = [h, h+1) yerel saat (EPİAŞ ile aynı). GHI etiketi h+1 olan değer kullanıldı.",
         },
         "note_tr": "Yeniden analiz (model) verisidir, ölçüm değildir.",
@@ -343,12 +402,17 @@ def main():
             "mwh_per_mw_solar": round(float(cs.sum())), "mwh_per_mw_wind": round(float(cw.sum())),
             "tco2_per_mw_solar": round(float((cs * marg).sum()), 1),
             "tco2_per_mw_wind": round(float((cw * marg).sum()), 1),
-            "wind_points": wind_pts[pl] if WIND_GRID else 0,
-            "cf_wind_center": round(float(np.round(wind_center[p] * 255).mean() / 255), 4),
+            "wind_series": wind_series[p],
+            "wind_points": 1 if wind_series[p] == "izgara" else 0,
+            "cf_wind_raw": round(float(cf_raw[p].mean()), 4),
+            "tco2_per_mw_wind_raw": round(float((cf_raw[p] * marg).sum()), 1),
+            "cf_wind_center": round(cf_center[p], 4),
+            "cf_wind_grid": round(cf_grid[p], 4) if cf_grid[p] is not None else None,
         })
     pj = {"version": 1,
           "nuclear": {"cf": 0.90, "tco2_per_mw_year": round(float(nuc), 1), "mwh_per_mw_year": round(0.9 * H)},
           "units": {"tco2_per_mw_year": "t CO2 / (MW kurulu güç · yıl), 2023 şebekesi, ilk basamak (marjinal)"},
+          "wind_calibration": {"k": K_WIND, "label_tr": WIND_LABEL},
           "provinces": plist}
     (DD / "provinces.json").write_text(json.dumps(pj, ensure_ascii=False, indent=0), encoding="utf-8")
 
@@ -409,17 +473,26 @@ def main():
         for eta in (0.45, 0.50, 0.55)}
     sanity["gas_efficiency_note_tr"] = "Gaz verimi 0,50 varsayımdır; Ember ile gaz farkının (0,404 vs 0,508 t/MWh) nedeni doğrulanmadı."
     # rüzgâr: merkez vs ızgara, filo CF kıyası (Ember 2023: 33,88 TWh / 11,81 GW yıl sonu kapasite)
-    fleet_cf = 33.88e6 / (11.81e3 * H)
     sanity["wind_cf"] = {
-        "mean_center": round(float(pdf.cf_wind_center.mean()), 4),
-        "mean_grid": round(float(pdf.cf_wind.mean()), 4),
-        "median_grid": round(float(pdf.cf_wind.median()), 4),
-        "max_grid": round(float(pdf.cf_wind.max()), 4),
+        "mean_center_raw": round(float(pdf.cf_wind_center.mean()), 4),
+        "mean_grid_raw": round(float(pdf.cf_wind_grid.mean()), 4),
+        "mean_selected_raw": round(float(pdf.cf_wind_raw.mean()), 4),
+        "mean_calibrated": round(float(pdf.cf_wind.mean()), 4),
+        "calibrated_distribution": {k_: round(float(v_), 4) for k_, v_ in pdf.cf_wind.describe().items() if k_ != "count"},
+        "series_choice": pdf.wind_series.value_counts().to_dict(),
         "fleet_cf_ember_2023": round(fleet_cf, 4),
-        "fleet_note_tr": "Ember 2023 üretim/kapasite; kapasite yıl sonu değeri olduğundan gerçek CF biraz daha yüksektir. ERA5 engebeli arazide rüzgârı düşük verir; ölçek düzeltmesi uygulanmadı.",
-        "grid_used": bool(WIND_GRID),
+        "validation": wind_validation,
+        "label_tr": WIND_LABEL,
     }
-    pdf[["plaka", "il", "wind_points", "cf_wind_center", "cf_wind", "tco2_per_mw_wind"]].to_csv(
+    sanity["best_wind_raw"] = pdf.nlargest(5, "tco2_per_mw_wind_raw")[["il", "cf_wind_raw", "tco2_per_mw_wind_raw"]].to_dict("records")
+    # MWh başına önlenen CO2 (t/MWh): kaynak bazında, üretim ağırlıklı marjinal değer
+    sanity["avoided_t_per_mwh"] = {
+        "nuclear_flat": round(float(marg.mean()), 3),
+        "solar_mean_81": round(float((pdf.tco2_per_mw_solar / pdf.mwh_per_mw_solar).mean()), 3),
+        "wind_mean_81_calibrated": round(float((pdf.tco2_per_mw_wind / pdf.mwh_per_mw_wind).mean()), 3),
+        "wind_top15_calibrated": round(float((pdf.tco2_per_mw_wind / pdf.mwh_per_mw_wind)[pdf.plaka.isin([t + 1 for t in top])].mean()), 3),
+    }
+    pdf[["plaka", "il", "wind_series", "cf_wind_center", "cf_wind_grid", "cf_wind_raw", "cf_wind", "tco2_per_mw_wind_raw", "tco2_per_mw_wind"]].to_csv(
         PROC / "wind_cf_comparison.csv", index=False, encoding="utf-8")
     # PVGIS kıyası (yatay 1 kWp, %14 kayıp, SARAH3 2005-2023 ortalaması) — bizim: ERA5 2023, yatay GHI
     pvp = RAW / "pvgis" / "pvgis_yearly.csv"

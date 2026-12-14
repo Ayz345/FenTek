@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canlı Gün · Türkiye 3B Temiz Enerji Atlası (Taslak B)</title>
+  <meta name="description" content="24 saat boyunca nefes alan 3B Türkiye temiz enerji haritası: güneş, rüzgâr ve nükleerle şebekenin saatlik dönüşümü.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="b.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Tam ekran 3B sahne -->
+  <div id="scene-host" class="scene-host" aria-label="3 boyutlu Türkiye 81 il canlı gün haritası"></div>
+
+  <!-- Minimal üst bilgi katmanı (yalnız başlık + 3 ana sayı) -->
+  <header class="hud-top">
+    <div class="hud-brand">
+      <div class="brand-line">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>Canlı Gün · Türkiye</h1>
+      </div>
+      <p id="story-caption" class="story-caption">24 saat boyunca güneş, rüzgâr ve nükleerle nefes alan 81 il · haritadan bir ile tıkla (+200 MW ekle)</p>
+    </div>
+
+    <div class="hud-metrics" role="region" aria-label="Anlık ve yıllık model çıktıları">
+      <div class="metric-item metric-hero">
+        <span class="metric-label">Önlenen CO₂ <em class="tag">model tahmini</em></span>
+        <strong id="m-avoided" class="metric-val">—</strong>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Şebeke yoğunluğu <em class="tag">model tahmini</em></span>
+        <strong id="m-ci" class="metric-val">—</strong>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Anlık üretim fazlası <em class="tag">model tahmini</em></span>
+        <strong id="m-surplus" class="metric-val">—</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- İmleç üzerindeki il etiketi (yalnız hover'da görünür) -->
+  <div id="map-hover" class="map-hover" hidden></div>
+
+  <!-- Dairesel 24 Saat Zaman Kadranı (Sol alt) -->
+  <section class="dial-dock" aria-label="24 saatlik zaman kadranı">
+    <div class="dial-shell">
+      <svg id="clock-dial" class="clock-dial" viewBox="0 0 180 180" role="slider" tabindex="0"
+           aria-label="Günün saati" aria-valuemin="0" aria-valuemax="23" aria-valuenow="12">
+        <!-- Dış çember, 24 saatlik üretim fazlası/karbon yayı ve sürüklenebilir kol b.js tarafından çizilir -->
+      </svg>
+      <div class="dial-center">
+        <span id="dial-hour" class="dial-hour">12:00</span>
+        <span id="dial-phase" class="dial-phase">Öğle zirvesi</span>
+        <button type="button" id="btn-play" class="dial-play" aria-label="Oynat veya duraklat">Duraklat</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal Kontrol Şeridi (Alt orta) — en fazla 3 küçük kontrol -->
+  <nav class="control-dock" aria-label="Harita ve portföy kontrolleri">
+    <div class="pill-group" role="group" aria-label="Eklenen enerji türü">
+      <button type="button" class="pill-btn is-active" data-tech="solar" aria-pressed="true">Güneş</button>
+      <button type="button" class="pill-btn" data-tech="wind" aria-pressed="false">Rüzgâr</button>
+    </div>
+
+    <button type="button" id="btn-nuclear" class="pill-toggle" aria-pressed="false">
+      <span class="toggle-dot" aria-hidden="true"></span>
+      <span id="nuclear-txt">Akkuyu 0 GW</span>
+    </button>
+
+    <button type="button" id="btn-optimize" class="pill-action">Önerimiz (10 GW)</button>
+    <button type="button" id="btn-clear" class="pill-ghost">Sıfırla</button>
+  </nav>
+
+  <!-- Sağ alt: küçük renk ölçeği + veri etiketi -->
+  <footer class="hud-foot">
+    <div class="scale-bar" aria-label="Sonbahar renk ve yükselti ölçeği">
+      <span>Düşük üretim</span>
+      <i class="swatch" style="background:#2a1608"></i>
+      <i class="swatch" style="background:#6b2e0e"></i>
+      <i class="swatch" style="background:#b4471a"></i>
+      <i class="swatch" style="background:#e2711d"></i>
+      <i class="swatch" style="background:#f4a43a"></i>
+      <i class="swatch" style="background:#ffd27a"></i>
+      <span>Yüksek</span>
+      <span class="scale-sep">·</span>
+      <i class="swatch swatch-accent"></i>
+      <span>Eklenen güç / fazla</span>
+    </div>
+    <div class="foot-meta">
+      <span id="data-status">Veri yükleniyor…</span>
+      <span>·</span>
+      <span id="added-summary">0 MW eklendi</span>
+    </div>
+  </footer>
+
+  <!-- Yükleme katmanı -->
+  <div id="loader" class="loader" role="status" aria-live="polite">
+    <div class="loader-ring"></div>
+    <p id="loader-text">2023 saatlik şebeke ve 81 il profilleri hazırlanıyor…</p>
+  </div>
+
+  <!-- Ortak veri yolu + motor (klasik script, derlemesiz) -->
+  <script>window.SIM_DATA_BASE = '../../data/';</script>
+  <script src="../../js/data.js"></script>
+  <script src="../../js/engine.js"></script>
+  <script type="module" src="b.js"></script>
+</body>
+</html>

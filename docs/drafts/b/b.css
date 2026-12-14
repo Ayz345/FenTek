@@ -1,0 +1,621 @@
+/* ==========================================================================
+   Taslak B — "Canlı Gün" (3B Türkiye Haritası)
+   Palet:
+     1) Siyah zemin:       #0a0a0b / #141416
+     2) Sonbahar rampası:  #2a1608 -> #6b2e0e -> #b4471a -> #e2711d -> #f4a43a -> #ffd27a
+     3) Tek vurucu renk:   Sıcak macenta #ff3d7f
+     Metin:                #f3ece2 (ana), #a39a8f (ikincil)
+   ========================================================================== */
+
+:root {
+  --bg: #0a0a0b;
+  --surface: #141416;
+  --surface-translucent: rgba(20, 20, 22, 0.84);
+  --border: rgba(243, 236, 226, 0.12);
+  --border-strong: rgba(243, 236, 226, 0.24);
+
+  --ink: #f3ece2;
+  --muted: #a39a8f;
+
+  --autumn-0: #2a1608;
+  --autumn-1: #6b2e0e;
+  --autumn-2: #b4471a;
+  --autumn-3: #e2711d;
+  --autumn-4: #f4a43a;
+  --autumn-5: #ffd27a;
+
+  --accent: #ff3d7f;
+  --accent-dim: rgba(255, 61, 127, 0.16);
+  --accent-border: rgba(255, 61, 127, 0.55);
+
+  --font-display: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Tam ekran 3B WebGL Tuval */
+.scene-host {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  cursor: grab;
+}
+
+.scene-host:active {
+  cursor: grabbing;
+}
+
+.scene-host.is-hovering {
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Üst Minimal Bilgi Şeridi
+   ========================================================================== */
+
+.hud-top {
+  position: fixed;
+  top: 24px;
+  left: 28px;
+  right: 28px;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  pointer-events: none;
+}
+
+.hud-brand {
+  max-width: 440px;
+  pointer-events: auto;
+}
+
+.brand-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.story-caption {
+  margin: 6px 0 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* 3 Ana Sayı — Tek temiz satır, kutu kalabalığı yok */
+.hud-metrics {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  padding: 12px 20px;
+  background: var(--surface-translucent);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  pointer-events: auto;
+}
+
+.metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 124px;
+}
+
+.metric-label {
+  font-size: 11.5px;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.tag {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0 4px;
+  line-height: 1.5;
+}
+
+.metric-val {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.metric-hero .metric-val {
+  color: var(--autumn-5);
+  font-size: 26px;
+}
+
+.metric-val.is-alert {
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   Hover İl Kartı (Yalnız fare bir ilin üstündeyken)
+   ========================================================================== */
+
+.map-hover {
+  position: fixed;
+  z-index: 25;
+  pointer-events: none;
+  background: rgba(10, 10, 11, 0.94);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 10px 13px;
+  min-width: 196px;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-hover strong {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+
+.map-hover .mh-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.map-hover .mh-row span:last-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.map-hover .mh-accent {
+  color: var(--accent) !important;
+  font-weight: 600 !important;
+}
+
+.map-hover .mh-hint {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--autumn-4);
+}
+
+/* ==========================================================================
+   Dairesel 24 Saat Zaman Kadranı (Sol Alt)
+   ========================================================================== */
+
+.dial-dock {
+  position: fixed;
+  left: 28px;
+  bottom: 28px;
+  z-index: 12;
+}
+
+.dial-shell {
+  position: relative;
+  width: 172px;
+  height: 172px;
+  border-radius: 50%;
+  background: var(--surface-translucent);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clock-dial {
+  width: 172px;
+  height: 172px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.clock-dial:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+.dial-center {
+  position: absolute;
+  inset: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.dial-hour {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dial-phase {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--autumn-4);
+}
+
+.dial-play {
+  margin-top: 8px;
+  pointer-events: auto;
+  appearance: none;
+  background: rgba(243, 236, 226, 0.08);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.dial-play:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   Alt Orta Minimal Kontrol Şeridi
+   ========================================================================== */
+
+.control-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  background: var(--surface-translucent);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.pill-group {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+  padding: 2px;
+}
+
+.pill-btn,
+.pill-toggle,
+.pill-action,
+.pill-ghost {
+  appearance: none;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pill-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.pill-btn:hover {
+  color: var(--ink);
+}
+
+.pill-btn.is-active {
+  background: var(--autumn-3);
+  color: #0a0a0b;
+  font-weight: 600;
+}
+
+.pill-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+}
+
+.pill-toggle:hover {
+  border-color: var(--border-strong);
+}
+
+.pill-toggle.is-on {
+  border-color: var(--accent-border);
+  background: var(--accent-dim);
+  color: var(--ink);
+}
+
+.toggle-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.pill-toggle.is-on .toggle-dot {
+  background: var(--accent);
+}
+
+.pill-action {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #0a0a0b;
+  font-weight: 600;
+}
+
+.pill-action:hover:not(:disabled) {
+  background: #ff5c93;
+  border-color: #ff5c93;
+}
+
+.pill-action:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.pill-ghost {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.pill-ghost:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ==========================================================================
+   Sağ Alt Ölçek ve Veri Durumu
+   ========================================================================== */
+
+.hud-foot {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.scale-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  background: var(--surface-translucent);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.swatch-accent {
+  background: var(--accent);
+}
+
+.scale-sep {
+  margin: 0 3px;
+  color: var(--border-strong);
+}
+
+.foot-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.foot-meta .is-mock-text {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Yükleme Ekranı
+   ========================================================================== */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  transition: opacity 0.35s ease;
+}
+
+.loader.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
+}
+
+.loader p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   Odak ve Mobil / Tablet Uyum
+   ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1080px) {
+  .hud-top {
+    flex-direction: column;
+    gap: 12px;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+  }
+
+  .hud-metrics {
+    gap: 18px;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+  }
+
+  .metric-val {
+    font-size: 18px;
+  }
+
+  .metric-hero .metric-val {
+    font-size: 21px;
+  }
+
+  .hud-foot {
+    display: none;
+  }
+
+  .dial-dock {
+    left: 16px;
+    bottom: 84px;
+  }
+
+  .dial-shell,
+  .clock-dial {
+    width: 136px;
+    height: 136px;
+  }
+
+  .dial-center {
+    inset: 26px;
+  }
+
+  .dial-hour {
+    font-size: 22px;
+  }
+
+  .control-dock {
+    bottom: 16px;
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .story-caption {
+    display: none;
+  }
+
+  .metric-item {
+    min-width: 0;
+  }
+
+  .dial-dock {
+    bottom: 76px;
+    left: 12px;
+  }
+
+  .control-dock {
+    gap: 5px;
+    padding: 5px;
+  }
+
+  .pill-btn,
+  .pill-toggle,
+  .pill-action,
+  .pill-ghost {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}

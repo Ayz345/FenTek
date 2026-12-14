@@ -5,7 +5,7 @@
   'use strict';
   var Sim = (global.Sim = global.Sim || {});
   var H = 8760, S = 31, NP = 81;
-  var BASE = 'data/';
+  var BASE = global.SIM_DATA_BASE || 'data/';   // taslak sayfalar ../../data/ verebilir
 
   function fetchOk(url, kind) {
     return fetch(url, { cache: 'no-cache' }).then(function (r) {

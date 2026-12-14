@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karbonsuz Şebeke · Taslak A: Hikâye</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="a.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-label="Türkiye'nin 81 ilini gösteren 3B harita"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="tip" class="tip" hidden></div>
+
+  <header class="brand">
+    <span class="brand-dot"></span>
+    <span class="brand-name">Karbonsuz Şebeke</span>
+    <span id="badge" class="badge">veri yükleniyor…</span>
+  </header>
+
+  <!-- Hikâye kartı -->
+  <section id="story" class="story" aria-live="polite">
+    <div class="story-step"><span id="st-num">01</span><span class="st-of">/ 05</span></div>
+    <h1 id="st-title">Bir sonraki temiz santrali nereye kurmalı?</h1>
+    <p id="st-text">2023'ün 8.760 saati, 81 il ve şebekenin gerçek tepkisi.</p>
+    <div class="story-figure">
+      <strong id="st-value">—</strong>
+      <span id="st-unit"></span>
+      <span class="tag">model tahmini</span>
+    </div>
+    <p id="st-foot" class="story-foot"></p>
+    <nav class="story-nav">
+      <button id="prev" type="button" aria-label="Önceki bölüm">←</button>
+      <div id="dots" class="dots"></div>
+      <button id="next" type="button" class="next">Devam →</button>
+    </nav>
+  </section>
+
+  <!-- Sen dene: üç sayı + iki seçim -->
+  <section id="hud" class="hud" hidden aria-live="polite">
+    <div class="hud-row">
+      <div class="hud-cell"><span class="hud-k">Önlenen CO₂</span><strong id="h-avoided">—</strong><span class="tag">model tahmini</span></div>
+      <div class="hud-cell"><span class="hud-k">Şebeke yoğunluğu</span><strong id="h-ci">—</strong></div>
+      <div class="hud-cell"><span class="hud-k">Üretim fazlası</span><strong id="h-surplus">—</strong></div>
+    </div>
+    <div id="h-vs" class="hud-vs"></div>
+  </section>
+
+  <section id="tools" class="tools" hidden>
+    <div class="chips" role="group" aria-label="Tıklayınca eklenecek teknoloji">
+      <button type="button" class="chip is-on" data-kind="solar">☀ Güneş</button>
+      <button type="button" class="chip" data-kind="wind">≋ Rüzgâr</button>
+    </div>
+    <p class="tools-hint">İle tıkla: +100 MW · sağ tık: −100 MW · Akkuyu sütunu: +1 ünite</p>
+    <div class="tools-actions">
+      <button type="button" id="t-best" class="link">Bizim çözümü yükle</button>
+      <button type="button" id="t-reset" class="link">Sıfırla</button>
+      <button type="button" id="t-story" class="link">Hikâyeye dön</button>
+    </div>
+  </section>
+
+  <footer class="foot">Model tahmini · 2023 EPİAŞ (Kaggle), Open-Meteo ERA5 (CC BY 4.0), geoBoundaries (CC BY-SA), Wikidata · İl merkezi verisi iller arası kıyas içindir; iletim kısıtı modellenmedi.</footer>
+
+  <div id="loader" class="loader"><span></span>Şebeke hesaplanıyor…</div>
+
+  <script>window.SIM_DATA_BASE = '../../data/';</script>
+  <script src="../../js/data.js"></script>
+  <script src="../../js/engine.js"></script>
+  <script type="module" src="a.js"></script>
+</body>
+</html>
