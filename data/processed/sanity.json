@@ -4,16 +4,33 @@
  "ember_2023_g_per_kwh": 494.9,
  "fossil_co2_2023_Mt": 140.61,
  "marginal_mean_t_per_mwh": 0.445,
- "const_4800MW": {
+ "akkuyu_4x1200MW_cf90": {
+  "label_tr": "Akkuyu 4 ünite (4,8 GW), %90 kapasite faktörü (sabit 4,32 GW) — ana değer",
+  "avoided_MtCO2": 17.87,
+  "TWh_added": 37.84,
+  "by_channel_TWh": {
+   "natural_gas_mwh": 23.23,
+   "coal_imported_mwh": 6.97,
+   "lignite_mwh": 1.82,
+   "hard_coal_mwh": 0.39,
+   "other_mwh": 0.71,
+   "hydro_deferred_mwh": 4.61,
+   "surplus_mwh": 0.12
+  }
+ },
+ "const_4800MW_cf100_comparison": {
+  "label_tr": "4,8 GW kesintisiz (%100), yalnız kıyas için",
   "avoided_MtCO2": 20.0,
   "TWh_added": 42.05,
-  "natural_gas_mwh": 25.48,
-  "coal_imported_mwh": 7.95,
-  "lignite_mwh": 2.08,
-  "hard_coal_mwh": 0.45,
-  "other_mwh": 0.81,
-  "hydro_deferred_mwh": 5.1,
-  "surplus_mwh": 0.17
+  "by_channel_TWh": {
+   "natural_gas_mwh": 25.48,
+   "coal_imported_mwh": 7.95,
+   "lignite_mwh": 2.08,
+   "hard_coal_mwh": 0.45,
+   "other_mwh": 0.81,
+   "hydro_deferred_mwh": 5.1,
+   "surplus_mwh": 0.17
+  }
  },
  "surplus_onset_const_MW": 3000,
  "nuclear_1MW_tco2": 3509.5,
@@ -128,19 +145,70 @@
  "quant_err_co2_t_max": 0.108,
  "csv_solar_peak_hour": 12,
  "profile_solar_peak_hour_ankara": 12,
- "gas_efficiency_sensitivity_4800MW": {
+ "gas_efficiency_sensitivity_akkuyu_cf90": {
   "eta_0.45": {
    "gas_t_per_mwh": 0.4488,
-   "avoided_MtCO2": 21.14
+   "avoided_MtCO2": 18.92
   },
   "eta_0.50": {
    "gas_t_per_mwh": 0.4039,
-   "avoided_MtCO2": 20.0
+   "avoided_MtCO2": 17.87
   },
   "eta_0.55": {
    "gas_t_per_mwh": 0.3672,
-   "avoided_MtCO2": 19.07
+   "avoided_MtCO2": 17.02
   }
+ },
+ "baseline_comparison": {
+  "rows": [
+   {
+    "added_GW": 1,
+    "added_TWh": 8.76,
+    "simple_avg_intensity_MtCO2": 4.03,
+    "model_MtCO2": 3.9,
+    "model_over_simple": 0.968,
+    "surplus_TWh": 0.0,
+    "hydro_deferred_TWh": 1.16
+   },
+   {
+    "added_GW": 5,
+    "added_TWh": 43.8,
+    "simple_avg_intensity_MtCO2": 20.15,
+    "model_MtCO2": 20.89,
+    "model_over_simple": 1.037,
+    "surplus_TWh": 0.19,
+    "hydro_deferred_TWh": 5.31
+   },
+   {
+    "added_GW": 10,
+    "added_TWh": 87.6,
+    "simple_avg_intensity_MtCO2": 40.29,
+    "model_MtCO2": 42.3,
+    "model_over_simple": 1.05,
+    "surplus_TWh": 2.72,
+    "hydro_deferred_TWh": 12.29
+   },
+   {
+    "added_GW": 20,
+    "added_TWh": 175.2,
+    "simple_avg_intensity_MtCO2": 80.59,
+    "model_MtCO2": 66.61,
+    "model_over_simple": 0.827,
+    "surplus_TWh": 38.3,
+    "hydro_deferred_TWh": 28.74
+   },
+   {
+    "added_GW": 30,
+    "added_TWh": 262.8,
+    "simple_avg_intensity_MtCO2": 120.88,
+    "model_MtCO2": 69.23,
+    "model_over_simple": 0.573,
+    "surplus_TWh": 116.13,
+    "hydro_deferred_TWh": 34.45
+   }
+  ],
+  "avg_intensity_t_per_mwh_2023": 0.46,
+  "note_tr": "Sabit (%100 KF) eklenen güç, yalnız bu tabloda. Basit yöntem = eklenen MWh × 2023 ortalama şebeke yoğunluğu (doğrudan CO2 / yurt içi üretim). Model = saatlik marjinal tepki (yerinden edilebilecek fosil, barajlı hidro ertelemesi ve üretim fazlası ayrıldıktan sonra)."
  },
  "gas_efficiency_note_tr": "Gaz verimi 0,50 varsayımdır; Ember ile gaz farkının (0,404 vs 0,508 t/MWh) nedeni doğrulanmadı.",
  "wind_cf": {
@@ -310,6 +378,15 @@
     "akkuyu": 5104.17
    }
   },
+  "lifetime_MtCO2": {
+   "nuclear": 62.46,
+   "nuclear_akkuyu_cost": 41.28,
+   "wind_best5_mean": 47.0,
+   "solar_best5_mean": 24.57,
+   "wind_best5_turkiye_cost": 34.1,
+   "solar_best5_turkiye_cost": 14.97
+  },
+  "lifetime_note_tr": "Ömür boyu = yıllık değer × teknik ömür (güneş/rüzgâr 25, nükleer 60 yıl; IEA/NEA 2020). İskonto yok; şebeke 2023'teki gibi sabit varsayıldı. Şebeke temizlendikçe gerçek ömür boyu değer düşer. Nükleer LTO (ömür uzatma) dahil değil; bozulma ve bakım duruşları dahil değil.",
   "note_tr": "1 milyar USD yatırımın kurduğu kapasitenin yılda önlediği MtCO2 (2023 şebekesi, ilk basamak marjinal değer). Yalnızca yatırım maliyetidir; işletme, yakıt, ömür ve finansman dahil değildir. Rüzgâr değerleri kalibre (k) profillerdendir."
  }
 }

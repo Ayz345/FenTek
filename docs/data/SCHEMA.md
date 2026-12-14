@@ -1,4 +1,6 @@
-# docs/data şeması (v1.2)
+# docs/data şeması (v1.3)
+
+v1.3: `province_energy.json` eklendi (bölüm 8). `costs.json`'a `lifetime_years`, `lifetime_kaynak` ve `lifetime_note_tr` eklendi.
 
 v1.1: `model_metrics.json` eklendi (bölüm 6). Diğer dosyalar v1 ile aynıdır.
 v1.2: `costs.json` eklendi (bölüm 7). `provinces.json`'a rüzgâr alanları eklendi: `wind_series`, `cf_wind_raw`, `tco2_per_mw_wind_raw`, `cf_wind_center`, `cf_wind_grid`; üst düzeyde `wind_calibration {k, label_tr}`. `cf_wind` ve `tco2_per_mw_wind` artık kalibre değerlerdir.
@@ -163,6 +165,10 @@ Koordinatlar boyut için 3 ondalığa yuvarlanmıştır.
 - Paylar 0..1 arasındadır, `diff_pts` puan cinsindendir.
 - Önerilen tablo: satırlar kaynak; sütunlar `empirical` (saatlik fark), `daily_mean_diffs`, `anomaly_from_month_hour_mean` ve `model_normalized`.
 
+v1.3 eki (model_metrics.json):
+- `baseline_comparison`: `rows[]` {added_GW, added_TWh, simple_avg_intensity_MtCO2, model_MtCO2, model_over_simple, surplus_TWh, hydro_deferred_TWh}, `avg_intensity_t_per_mwh_2023`, `note_tr`. Yalnız bu tabloda sabit güç %100 KF'dir.
+- `mae_label_tr`: `MAE_MWh` saatlik ortalama mutlak hatadır, MW ile aynı sayıdır; sitede "ortalama saatlik hata, MW" diye gösterilir.
+
 ## 7. `costs.json` (v1.2'de eklendi)
 
 Teknoloji başına yatırım maliyeti, "eşit yatırım" kıyası için.
@@ -172,7 +178,8 @@ Teknoloji başına yatırım maliyeti, "eşit yatırım" kıyası için.
   "technologies": {
     "solar" | "wind" | "nuclear": {
       "capex_usd_per_kw": sayı|null, "low": sayı|null, "high": sayı|null, "turkiye_usd_per_kw": sayı|null,
-      "kaynak": "metin", "sayfa_tablo": "metin", "yil": sayı, "para_birimi_yili": "USD 2023", "not": "metin"
+      "kaynak": "metin", "sayfa_tablo": "metin", "yil": sayı, "para_birimi_yili": "USD 2023", "not": "metin",
+      "lifetime_years": sayı, "lifetime_kaynak": "metin"
     }
   },
   "akkuyu": { "toplam_usd": sayı|null, "kapasite_mw": 4800, "capex_usd_per_kw": sayı|null, "kaynak": "metin", "tarih": "metin", "not": "metin" }
@@ -181,6 +188,28 @@ Teknoloji başına yatırım maliyeti, "eşit yatırım" kıyası için.
 - `null` değer bulunamadı demektir; `not` alanında "doğrulanamadı" yazar.
 - Eşit yatırımda kurulu güç (MW) = `yatırım_USD / (capex_usd_per_kw × 1000)`.
 - `solar` şebeke ölçekli PV, `wind` kara rüzgârıdır.
+
+## 8. `province_energy.json` (v1.3'te eklendi)
+
+Üreten: `scripts/build_province_energy.py`.
+```json
+{
+  "version": 1, "year": 2025, "source_tr": "metin", "note_tr": ["metin", ...],
+  "provinces": [  // plaka 1..81 sırası
+    { "plaka": 1, "il": "Adana",
+      "consumption_mwh": sayı, "consumption_year": 2025, "consumption_mwh_prev_year": sayı,
+      "consumption_by_sector_mwh": { "mesken", "kamu_ozel_hizmet_diger", "sanayi", "tarimsal_faaliyetler", "aydinlatma" },
+      "population": sayı, "population_year": 2025, "per_capita_kwh": sayı,
+      "capacity_mw": { "<kaynak>": MW, ..., "toplam": MW } | null, "capacity_year": sayı | null, "renewable_capacity_mw": sayı | null,
+      "generation_mwh": sayı | null, "renewable_generation_mwh": sayı | null, "generation_year": sayı | null,
+      "renewable_share_of_consumption": 0..n | null, "consumption_minus_generation_mwh": sayı | null }
+  ]
+}
+```
+- Tüketim faturalanan tüketimdir (kayıplar ve iç ihtiyaç hariç).
+- Üretim alanları yalnızca il bazında gerçek üretim verisi varsa doludur; kurulu güçten türetilmez.
+- `consumption_minus_generation_mwh > 0` ise il net alıcıdır (açık); bu bir göstergedir, elektrik ulusal şebekede dolaşır.
+- İl bazında emisyon alanı yoktur (bkz. `note_tr`).
 
 ## Atıf (sitede gösterilmeli)
 Open-Meteo (CC BY 4.0, ERA5 yeniden analiz; Copernicus), EPİAŞ verisinin Kaggle derlemesi, geoBoundaries/OpenStreetMap (CC BY-SA), Ember (CC BY 4.0), IPCC AR5 WGIII Ek III. Ayrıntı: `VERI_KAYNAKLARI.md`.

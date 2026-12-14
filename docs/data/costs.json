@@ -2,6 +2,7 @@
  "version": 1,
  "unit": "USD/kW (toplam kurulu maliyet / gece maliyeti)",
  "note_tr": "Yalnızca yatırım (kurulum) maliyetidir; işletme-bakım, yakıt, ömür, finansman ve şebeke bağlantısı dahil değildir.",
+ "lifetime_note_tr": "Ömür boyu = yıllık değer × teknik ömür (güneş/rüzgâr 25, nükleer 60 yıl; IEA/NEA 2020). İskonto yok; şebeke 2023'teki gibi sabit varsayıldı. Şebeke temizlendikçe gerçek ömür boyu değer düşer. Nükleer LTO (ömür uzatma) dahil değil; bozulma ve bakım duruşları dahil değil.",
  "technologies": {
   "solar": {
    "capex_usd_per_kw": 667,
@@ -12,7 +13,9 @@
    "sayfa_tablo": "Global: p.61, section 3.3 text + Figure 3.1 (TICs of utility-scale solar PV projects and global weighted-average, 2010-2025). Türkiye: p.63, Figure 3.2 (Year-on-year changes in the top 15 markets in utility-scale solar PV TICs, 2024-2025), data label read from rendered figure.",
    "yil": 2025,
    "para_birimi_yili": "USD 2025",
-   "not": "low/high = 5th/95th percentile of newly commissioned projects, 2025. IMPORTANT: IRENA solar PV TIC is per kW DC (footnote 13, p.61: 'TIC data in this report are expressed as per kW of direct current (DC) for solar PV only'). Türkiye 1 095 USD/kW = 2025 weighted average, +4% vs 2024 (figure label, not in body text). Previous edition (IRENA 2025, Renewable Power Generation Costs in 2024, p.92 Fig 3.2 / p.15 Table S1): global 691 USD/kW (2024 USD), 5th-95th 489-1 610; Türkiye 1 033 USD/kW (p.94 text)."
+   "not": "low/high = 5th/95th percentile of newly commissioned projects, 2025. IMPORTANT: IRENA solar PV TIC is per kW DC (footnote 13, p.61: 'TIC data in this report are expressed as per kW of direct current (DC) for solar PV only'). Türkiye 1 095 USD/kW = 2025 weighted average, +4% vs 2024 (figure label, not in body text). Previous edition (IRENA 2025, Renewable Power Generation Costs in 2024, p.92 Fig 3.2 / p.15 Table S1): global 691 USD/kW (2024 USD), 5th-95th 489-1 610; Türkiye 1 033 USD/kW (p.94 text).",
+   "lifetime_years": 25,
+   "lifetime_kaynak": "IEA & OECD-NEA (2020), Projected Costs of Generating Electricity 2020, Bölüm 2.2 'Lifetimes', basılı s. 36 (PDF s. 38): 'Solar PV, onshore and offshore wind: 25 years ... Nuclear power plants: 60 years'"
   },
   "wind": {
    "capex_usd_per_kw": 976,
@@ -23,7 +26,9 @@
    "sayfa_tablo": "Global: p.45, section 2.3 text + Figure 2.3 (TICs of onshore wind projects and global weighted-average, 2010-2025). Türkiye: p.47, Figure 2.4 (Onshore wind weighted-average TICs in selected markets, 2024-2025), data label read from rendered figure.",
    "yil": 2025,
    "para_birimi_yili": "USD 2025",
-   "not": "low/high = 5th/95th percentile of projects commissioned in 2025. Türkiye 1 345 USD/kW = 2025 weighted average, -8% vs 2024 (figure label only). Europe regional 2025 weighted average 1 725 (Table 2.1, p.46). Previous edition (Renewable Power Generation Costs in 2024, p.69 Fig 2.5 / p.15 Table S1): global 1 041 USD/kW (2024 USD), 5th-95th 727-2 110; Türkiye shown only as an unlabelled line in Fig 2.6 there."
+   "not": "low/high = 5th/95th percentile of projects commissioned in 2025. Türkiye 1 345 USD/kW = 2025 weighted average, -8% vs 2024 (figure label only). Europe regional 2025 weighted average 1 725 (Table 2.1, p.46). Previous edition (Renewable Power Generation Costs in 2024, p.69 Fig 2.5 / p.15 Table S1): global 1 041 USD/kW (2024 USD), 5th-95th 727-2 110; Türkiye shown only as an unlabelled line in Fig 2.6 there.",
+   "lifetime_years": 25,
+   "lifetime_kaynak": "IEA & OECD-NEA (2020), Projected Costs of Generating Electricity 2020, Bölüm 2.2 'Lifetimes', basılı s. 36 (PDF s. 38): 'Solar PV, onshore and offshore wind: 25 years ... Nuclear power plants: 60 years'"
   },
   "nuclear": {
    "capex_usd_per_kw": 3370,
@@ -34,7 +39,9 @@
    "sayfa_tablo": "Table 3.1 Summary statistics for different generating technologies, printed p.43 (PDF p.45); country values in Table 3.4a Nuclear generating technologies - New build, printed p.49 (PDF p.51).",
    "yil": 2020,
    "para_birimi_yili": "USD 2018",
-   "not": "capex = median overnight cost across 8 countries (one median case per country); low/high = min/max across countries; mean 3 606. Overnight = owner's + EPC + contingency, excludes interest during construction. Table 3.4a: France EPR 4 013; Japan ALWR 3 963; Korea ALWR 2 157; Russia VVER 1 122 MWe 2 271; Slovak Republic 6 920; United States LWR 4 250; China 2 500; India 2 778. Türkiye: doğrulanamadı: Turkey not among the countries in Table 3.4a. Price base is USD 2018 (not USD 2019 as assumed in the brief); edition year 2020, plants assumed commissioned 2025."
+   "not": "capex = median overnight cost across 8 countries (one median case per country); low/high = min/max across countries; mean 3 606. Overnight = owner's + EPC + contingency, excludes interest during construction. Table 3.4a: France EPR 4 013; Japan ALWR 3 963; Korea ALWR 2 157; Russia VVER 1 122 MWe 2 271; Slovak Republic 6 920; United States LWR 4 250; China 2 500; India 2 778. Türkiye: doğrulanamadı: Turkey not among the countries in Table 3.4a. Price base is USD 2018 (not USD 2019 as assumed in the brief); edition year 2020, plants assumed commissioned 2025.",
+   "lifetime_years": 60,
+   "lifetime_kaynak": "IEA & OECD-NEA (2020), Projected Costs of Generating Electricity 2020, Bölüm 2.2 'Lifetimes', basılı s. 36 (PDF s. 38): 'Solar PV, onshore and offshore wind: 25 years ... Nuclear power plants: 60 years'"
   }
  },
  "akkuyu": {

@@ -440,7 +440,7 @@
     ]
    }
   },
-  "decision_tr": "DENENDİ, KABUL EDİLMEDİ: akarsu hidro üretiminin geriye dönük 30 günlük ortalaması (hidroloji vekili) ek girdi olarak denendi. 2024'te gaz ve barajlı hidro payları rampa ayıklanmış ampirik ölçülere belirgin yaklaştı (gaz 8,2→4,7, hidro 6,2→1,0 puan), ancak temel yıl 2023'te barajlı hidro uzaklaştı (8,6→11,4 puan; gaz 10,4→8,5) ve gaz/linyit düzey R2 düştü; ölçüt (2023 kötüleşmesin) sağlanmadığından eski model kullanılıyor.",
+  "decision_tr": "DENENDİ, KABUL EDİLMEDİ: akarsu hidro üretiminin geriye dönük 30 günlük ortalaması (hidroloji vekili) ek girdi olarak denendi. 2024'te gaz ve barajlı hidro payları rampa ayıklanmış ampirik ölçülere belirgin yaklaştı (gaz 8,2→4,7, hidro 6,2→1,0 puan), ancak temel yıl 2023'te barajlı hidro uzaklaştı (8,6→11,4 puan; gaz 10,4→8,5) ve gaz/linyit düzey R2 düştü; ölçüt (2023 kötüleşmesin) sağlanmadığından eski model kullanılıyor. Karar sınırdadır: 2024'te belirgin iyileşme, 2023'te barajlı hidro payında kötüleşme (toplam uzaklık 19,0→19,9 puan); barajlı hidro düzey R2 iki yılda da yükseldi.",
   "script": "scripts/experiment_hydro.py"
  },
  "notes_tr": [
@@ -862,6 +862,59 @@
   "Güneş: Open-Meteo/ERA5 tabanlı CF, PVGIS'e göre ortalamada %7 yüksek; Karadeniz illerinde %20-29 yüksek tahmin (Giresun, Rize, Trabzon).",
   "Güneş verisi yalnızca lisanslı santralleri içerir; lisanssız güneş kalan yükte talep gibi görünür.",
   "Emisyon katsayıları doğrudan (baca) CO2'dir; gaz ve ithal kömür verimleri varsayımdır.",
+  "Şebeke yoğunluğumuz (2023: 460 g/kWh) yalnız fosil yakıtların doğrudan baca CO2'si / yurt içi üretimdir; Ember'in 495 g/kWh değeri yaşam döngüsü CO2e'dir (yukarı akış metan, tedarik zinciri ve imalat dahil, yenilenebilir ve nükleere de sıfırdan büyük katsayı; net üretim başına; Ember Electricity Data Methodology, PDF s. 95). Fark bu kapsam farkıyla tutarlıdır; bileşenlerine ayrıştırılmadı.",
   "Model yılın hidroloji (yağış) koşulunu bilmiyor. Yağışlı 2024'te gazın marjinal payını rampa ayıklanmış ampirik ölçülere göre yaklaşık 8 puan fazla, barajlı hidronunkini az veriyor; bu tür yıllarda önlenen CO2 kabaca %5-10 fazla tahmin ediliyor olabilir (model_metrics.json → test_2024)."
- ]
+ ],
+ "baseline_comparison": {
+  "rows": [
+   {
+    "added_GW": 1,
+    "added_TWh": 8.76,
+    "simple_avg_intensity_MtCO2": 4.03,
+    "model_MtCO2": 3.9,
+    "model_over_simple": 0.968,
+    "surplus_TWh": 0.0,
+    "hydro_deferred_TWh": 1.16
+   },
+   {
+    "added_GW": 5,
+    "added_TWh": 43.8,
+    "simple_avg_intensity_MtCO2": 20.15,
+    "model_MtCO2": 20.89,
+    "model_over_simple": 1.037,
+    "surplus_TWh": 0.19,
+    "hydro_deferred_TWh": 5.31
+   },
+   {
+    "added_GW": 10,
+    "added_TWh": 87.6,
+    "simple_avg_intensity_MtCO2": 40.29,
+    "model_MtCO2": 42.3,
+    "model_over_simple": 1.05,
+    "surplus_TWh": 2.72,
+    "hydro_deferred_TWh": 12.29
+   },
+   {
+    "added_GW": 20,
+    "added_TWh": 175.2,
+    "simple_avg_intensity_MtCO2": 80.59,
+    "model_MtCO2": 66.61,
+    "model_over_simple": 0.827,
+    "surplus_TWh": 38.3,
+    "hydro_deferred_TWh": 28.74
+   },
+   {
+    "added_GW": 30,
+    "added_TWh": 262.8,
+    "simple_avg_intensity_MtCO2": 120.88,
+    "model_MtCO2": 69.23,
+    "model_over_simple": 0.573,
+    "surplus_TWh": 116.13,
+    "hydro_deferred_TWh": 34.45
+   }
+  ],
+  "avg_intensity_t_per_mwh_2023": 0.46,
+  "note_tr": "Sabit (%100 KF) eklenen güç, yalnız bu tabloda. Basit yöntem = eklenen MWh × 2023 ortalama şebeke yoğunluğu (doğrudan CO2 / yurt içi üretim). Model = saatlik marjinal tepki (yerinden edilebilecek fosil, barajlı hidro ertelemesi ve üretim fazlası ayrıldıktan sonra)."
+ },
+ "mae_label_tr": "MAE_MWh saatlik ortalama mutlak hatadır; saatlik MWh ortalama MW'a eşittir. Sitede 'ortalama saatlik hata, MW' olarak gösterilir."
 }

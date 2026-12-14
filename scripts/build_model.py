@@ -195,7 +195,8 @@ def main():
                  "decision_tr": ("DENENDİ, KABUL EDİLMEDİ: akarsu hidro üretiminin geriye dönük 30 günlük ortalaması (hidroloji vekili) ek girdi olarak denendi. "
                                  "2024'te gaz ve barajlı hidro payları rampa ayıklanmış ampirik ölçülere belirgin yaklaştı (gaz 8,2→4,7, hidro 6,2→1,0 puan), "
                                  "ancak temel yıl 2023'te barajlı hidro uzaklaştı (8,6→11,4 puan; gaz 10,4→8,5) ve gaz/linyit düzey R2 düştü; "
-                                 "ölçüt (2023 kötüleşmesin) sağlanmadığından eski model kullanılıyor."),
+                                 "ölçüt (2023 kötüleşmesin) sağlanmadığından eski model kullanılıyor. Karar sınırdadır: 2024'te belirgin iyileşme, "
+                                 "2023'te barajlı hidro payında kötüleşme (toplam uzaklık 19,0→19,9 puan); barajlı hidro düzey R2 iki yılda da yükseldi."),
                  "script": "scripts/experiment_hydro.py"}
     metrics = {
         "level_test_2023": level,
@@ -448,6 +449,9 @@ def main():
         "Güneş: Open-Meteo/ERA5 tabanlı CF, PVGIS'e göre ortalamada %7 yüksek; Karadeniz illerinde %20-29 yüksek tahmin (Giresun, Rize, Trabzon).",
         "Güneş verisi yalnızca lisanslı santralleri içerir; lisanssız güneş kalan yükte talep gibi görünür.",
         "Emisyon katsayıları doğrudan (baca) CO2'dir; gaz ve ithal kömür verimleri varsayımdır.",
+        ("Şebeke yoğunluğumuz (2023: 460 g/kWh) yalnız fosil yakıtların doğrudan baca CO2'si / yurt içi üretimdir; Ember'in 495 g/kWh değeri "
+         "yaşam döngüsü CO2e'dir (yukarı akış metan, tedarik zinciri ve imalat dahil, yenilenebilir ve nükleere de sıfırdan büyük katsayı; "
+         "net üretim başına; Ember Electricity Data Methodology, PDF s. 95). Fark bu kapsam farkıyla tutarlıdır; bileşenlerine ayrıştırılmadı."),
         ("Model yılın hidroloji (yağış) koşulunu bilmiyor. Yağışlı 2024'te gazın marjinal payını rampa ayıklanmış ampirik ölçülere göre "
          "yaklaşık 8 puan fazla, barajlı hidronunkini az veriyor; bu tür yıllarda önlenen CO2 kabaca %5-10 fazla tahmin ediliyor olabilir "
          "(model_metrics.json → test_2024)."),
@@ -525,7 +529,10 @@ def main():
         f = xmw / STEP; s0 = int(np.floor(f)); s1 = min(s0 + 1, S - 1); w = f - s0
         lin = lambda a: (1 - w) * a[:, s0] + w * a[:, s1]
         return {c[0]: float(lin(deq[i]).sum()) for i, c in enumerate(chans)}
+    NUC_CF = 0.90
+    AKK_MW = 4800 * NUC_CF                                      # Akkuyu 4 × 1200 MW, %90 KF → sabit 4320 MW
     add48 = const_add(4800)
+    addak = const_add(AKK_MW)
     onset = None
     for k in range(1, S):
         if deq[7][:, k].sum() > 0.001 * xs[k] * H:
@@ -537,9 +544,14 @@ def main():
         "ember_2023_g_per_kwh": 494.9,
         "fossil_co2_2023_Mt": round(float(emis.sum()) / 1e6, 2),
         "marginal_mean_t_per_mwh": round(float(marg.mean()), 3),
-        "const_4800MW": {"avoided_MtCO2": round(add48["avoided_co2_t"] / 1e6, 2),
-                         "TWh_added": round(4800 * H / 1e6, 2),
-                         **{k: round(v / 1e6, 2) for k, v in add48.items() if k != "avoided_co2_t"}},
+        "akkuyu_4x1200MW_cf90": {"label_tr": "Akkuyu 4 ünite (4,8 GW), %90 kapasite faktörü (sabit 4,32 GW) — ana değer",
+                                 "avoided_MtCO2": round(addak["avoided_co2_t"] / 1e6, 2),
+                                 "TWh_added": round(AKK_MW * H / 1e6, 2),
+                                 "by_channel_TWh": {k: round(v / 1e6, 2) for k, v in addak.items() if k != "avoided_co2_t"}},
+        "const_4800MW_cf100_comparison": {"label_tr": "4,8 GW kesintisiz (%100), yalnız kıyas için",
+                                          "avoided_MtCO2": round(add48["avoided_co2_t"] / 1e6, 2),
+                                          "TWh_added": round(4800 * H / 1e6, 2),
+                                          "by_channel_TWh": {k: round(v / 1e6, 2) for k, v in add48.items() if k != "avoided_co2_t"}},
         "surplus_onset_const_MW": onset,
         "nuclear_1MW_tco2": round(float(nuc), 1),
         "best_solar": pdf.nlargest(5, "tco2_per_mw_solar")[["il", "cf_solar", "tco2_per_mw_solar"]].to_dict("records"),
@@ -550,14 +562,37 @@ def main():
         "csv_solar_peak_hour": int(b.groupby("hour").solar.mean().idxmax()),
         "profile_solar_peak_hour_ankara": int(pd.Series(prof[5, :, 0]).groupby(np.arange(H) % 24).mean().idxmax()),
     }
-    # gaz verimi duyarlılığı (4,8 GW sabit): yalnız gaz katsayısı değişir, dağıtım aynı
-    f = 4.8; s0, w = int(f), f - int(f)
+    # gaz verimi duyarlılığı (Akkuyu %90 KF = sabit 4,32 GW): yalnız gaz katsayısı değişir, dağıtım aynı
+    f = AKK_MW / 1000; s0, w = int(f), f - int(f)
     red48 = {s_: float(((1 - w) * red[idx[s_]][:, s0] + w * red[idx[s_]][:, s0 + 1]).sum()) for s_ in FOSSIL}
     base_other = sum(red48[s_] * EF[s_] for s_ in FOSSIL if s_ != "natural_gas")
-    sanity["gas_efficiency_sensitivity_4800MW"] = {
+    sanity["gas_efficiency_sensitivity_akkuyu_cf90"] = {
         f"eta_{eta:.2f}": {"gas_t_per_mwh": round(ef["natural_gas"] * 0.50 / eta, 4),
                            "avoided_MtCO2": round((base_other + red48["natural_gas"] * ef["natural_gas"] * 0.50 / eta) / 1e6, 2)}
         for eta in (0.45, 0.50, 0.55)}
+    ci_ann = float(emis.sum() / gen_dom.sum())                  # t/MWh, 2023 yıllık ortalama
+    bl_rows = []
+    for gw in (1, 5, 10, 20, 30):
+        r_ = const_add(gw * 1000)
+        mwh = gw * 1000 * H
+        bl_rows.append({"added_GW": gw, "added_TWh": round(mwh / 1e6, 2),
+                        "simple_avg_intensity_MtCO2": round(mwh * ci_ann / 1e6, 2),
+                        "model_MtCO2": round(r_["avoided_co2_t"] / 1e6, 2),
+                        "model_over_simple": round(r_["avoided_co2_t"] / (mwh * ci_ann), 3),
+                        "surplus_TWh": round(r_["surplus_mwh"] / 1e6, 2),
+                        "hydro_deferred_TWh": round(r_["hydro_deferred_mwh"] / 1e6, 2)})
+    baseline = {"rows": bl_rows, "avg_intensity_t_per_mwh_2023": round(ci_ann, 4),
+                "note_tr": ("Sabit (%100 KF) eklenen güç, yalnız bu tabloda. Basit yöntem = eklenen MWh × 2023 ortalama şebeke yoğunluğu "
+                            "(doğrudan CO2 / yurt içi üretim). Model = saatlik marjinal tepki (yerinden edilebilecek fosil, barajlı hidro "
+                            "ertelemesi ve üretim fazlası ayrıldıktan sonra).")}
+    sanity["baseline_comparison"] = baseline
+    MAE_LABEL = ("MAE_MWh saatlik ortalama mutlak hatadır; saatlik MWh ortalama MW'a eşittir. "
+                 "Sitede 'ortalama saatlik hata, MW' olarak gösterilir.")
+    for mp in (PROC / "model_metrics.json", DD / "model_metrics.json"):
+        mm = json.loads(mp.read_text(encoding="utf-8"))
+        mm["baseline_comparison"] = baseline
+        mm["mae_label_tr"] = MAE_LABEL
+        mp.write_text(json.dumps(mm, indent=1, ensure_ascii=False), encoding="utf-8")
     sanity["gas_efficiency_note_tr"] = "Gaz verimi 0,50 varsayımdır; Ember ile gaz farkının (0,404 vs 0,508 t/MWh) nedeni doğrulanmadı."
     # rüzgâr: merkez vs ızgara, filo CF kıyası (Ember 2023: 33,88 TWh / 11,81 GW yıl sonu kapasite)
     sanity["wind_cf"] = {
@@ -603,8 +638,15 @@ def main():
     if cxp.exists():
         cx = json.loads(cxp.read_text(encoding="utf-8"))
         keys = {"solar_pv_utility": "solar", "wind_onshore": "wind", "nuclear": "nuclear"}
+        # IEA/NEA Projected Costs 2020, Bölüm 2.2 "Lifetimes" (basılı s. 36, PDF s. 38): uyumlaştırılmış teknik ömür
+        LIFETIME = {"solar": 25, "wind": 25, "nuclear": 60}
+        LIFETIME_SRC = ("IEA & OECD-NEA (2020), Projected Costs of Generating Electricity 2020, Bölüm 2.2 'Lifetimes', "
+                        "basılı s. 36 (PDF s. 38): 'Solar PV, onshore and offshore wind: 25 years ... Nuclear power plants: 60 years'")
         costs = {"version": 1, "unit": "USD/kW (toplam kurulu maliyet / gece maliyeti)",
                  "note_tr": "Yalnızca yatırım (kurulum) maliyetidir; işletme-bakım, yakıt, ömür, finansman ve şebeke bağlantısı dahil değildir.",
+                 "lifetime_note_tr": ("Ömür boyu = yıllık değer × teknik ömür (güneş/rüzgâr 25, nükleer 60 yıl; IEA/NEA 2020). İskonto yok; "
+                                      "şebeke 2023'teki gibi sabit varsayıldı. Şebeke temizlendikçe gerçek ömür boyu değer düşer. "
+                                      "Nükleer LTO (ömür uzatma) dahil değil; bozulma ve bakım duruşları dahil değil."),
                  "technologies": {}}
         for src, k_ in keys.items():
             r = cx.get(src, {})
@@ -614,6 +656,8 @@ def main():
                 "kaynak": r.get("kaynak"), "sayfa_tablo": r.get("sayfa_tablo"), "yil": r.get("yil"),
                 "para_birimi_yili": r.get("para_birimi_yili"),
                 "not": r.get("not") or ("" if r.get("capex_usd_per_kw") else "doğrulanamadı"),
+                "lifetime_years": LIFETIME[k_],
+                "lifetime_kaynak": LIFETIME_SRC,
             }
         ak = cx.get("akkuyu", {})
         costs["akkuyu"] = {k_: ak.get(k_) for k_ in ("toplam_usd", "toplam_usd_low", "toplam_usd_high", "kapasite_mw",
@@ -644,9 +688,21 @@ def main():
             "solar_best5_turkiye_cost": mt_per_bn(t["solar"].get("turkiye_usd_per_kw"), best_s),
             "inputs": {"tco2_per_mw_year": {"nuclear": round(float(nuc), 1), "wind_best5": round(best_w, 1), "solar_best5": round(best_s, 1)},
                        "capex_usd_per_kw": {k_: v_["capex_usd_per_kw"] for k_, v_ in t.items()} | {"akkuyu": costs["akkuyu"].get("capex_usd_per_kw")}},
+            "lifetime_MtCO2": {
+                "nuclear": None, "nuclear_akkuyu_cost": None, "wind_best5_mean": None, "solar_best5_mean": None,
+                "wind_best5_turkiye_cost": None, "solar_best5_turkiye_cost": None,
+            },
+            "lifetime_note_tr": ("Ömür boyu = yıllık değer × teknik ömür (güneş/rüzgâr 25, nükleer 60 yıl; IEA/NEA 2020). İskonto yok; "
+                                 "şebeke 2023'teki gibi sabit varsayıldı. Şebeke temizlendikçe gerçek ömür boyu değer düşer. "
+                                 "Nükleer LTO (ömür uzatma) dahil değil; bozulma ve bakım duruşları dahil değil."),
             "note_tr": ("1 milyar USD yatırımın kurduğu kapasitenin yılda önlediği MtCO2 (2023 şebekesi, ilk basamak marjinal değer). "
                         "Yalnızca yatırım maliyetidir; işletme, yakıt, ömür ve finansman dahil değildir. Rüzgâr değerleri kalibre (k) profillerdendir."),
         }
+    if "mtco2_per_bn_usd_year" in sanity:
+        mt = sanity["mtco2_per_bn_usd_year"]
+        life = {"nuclear": 60, "nuclear_akkuyu_cost": 60, "wind_best5_mean": 25, "solar_best5_mean": 25,
+                "wind_best5_turkiye_cost": 25, "solar_best5_turkiye_cost": 25}
+        mt["lifetime_MtCO2"] = {k_: (round(mt[k_] * L_, 2) if mt.get(k_) is not None else None) for k_, L_ in life.items()}
     (PROC / "sanity.json").write_text(json.dumps(sanity, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(sanity, indent=1, ensure_ascii=False))
 

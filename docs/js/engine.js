@@ -152,6 +152,7 @@
     var nSteps = Math.round(budget / block);
     var kinds = opts.kinds || ['solar', 'wind'];
     var useS = kinds.indexOf('solar') >= 0, useW = kinds.indexOf('wind') >= 0;
+    var noW = {}; (opts.noWind || []).forEach(function (pk) { noW[pk - 1] = true; });
     var add = {};
     Object.keys(opts.baseAdd || {}).forEach(function (k) { add[k] = { solar: opts.baseAdd[k].solar || 0, wind: opts.baseAdd[k].wind || 0 }; });
     var P = powerSeries({ add: add, nuclearMW: opts.nuclearMW || 0 });
@@ -182,7 +183,7 @@
           for (var p = 0; p < NP; p++) {
             var ap = add[p + 1] || { solar: 0, wind: 0 };
             if (useS && ap.solar + block <= cap) { var gs = gain(cfS, p * H); if (gs > best) { best = gs; bp = p; bk = 0; } }
-            if (useW && ap.wind + block <= cap) { var gw = gain(cfW, p * H); if (gw > best) { best = gw; bp = p; bk = 1; } }
+            if (useW && !noW[p] && ap.wind + block <= cap) { var gw = gain(cfW, p * H); if (gw > best) { best = gw; bp = p; bk = 1; } }
           }
           if (bp < 0 || best <= 0) { step = nSteps; break; }
           var arr = bk ? cfW : cfS, o = bp * H;
@@ -205,6 +206,73 @@
     });
   }
 
+  /* Eşit yatırım: her adımda "eklenen dolar başına en çok önlenen CO2" veren adayı seçer.
+     Adaylar: il + güneş/rüzgâr (blockMW), nükleer ünite (unitMW tek blok, sabit güç).
+     opts: { budgetUSD, usdPerKW:{solar,wind,nuclear}, blockMW, capMW, unitMW, maxUnits, baseNuclearMW, kinds, onProgress } */
+  function optimizeUSD(opts) {
+    opts = opts || {};
+    var budget = Math.max(0, opts.budgetUSD || 0), block = opts.blockMW || 100;
+    var cap = opts.capMW > 0 ? opts.capMW : Infinity;
+    var usd = opts.usdPerKW || {};
+    var kinds = opts.kinds || ['solar', 'wind', 'nuclear'];
+    var costS = usd.solar > 0 && kinds.indexOf('solar') >= 0 ? block * 1000 * usd.solar : Infinity;
+    var costW = usd.wind > 0 && kinds.indexOf('wind') >= 0 ? block * 1000 * usd.wind : Infinity;
+    var unitMW = opts.unitMW || 1200, maxUnits = opts.maxUnits == null ? Infinity : opts.maxUnits;
+    var costN = usd.nuclear > 0 && kinds.indexOf('nuclear') >= 0 ? unitMW * 1000 * usd.nuclear : Infinity;
+    var noW = {}; (opts.noWind || []).forEach(function (pk) { noW[pk - 1] = true; });
+    var P = powerSeries({ add: {}, nuclearMW: opts.baseNuclearMW || 0 });
+    var cur = new Float64Array(H);
+    for (var h = 0; h < H; h++) cur[h] = look(CH.co2, h, P[h]);
+    var add = {}, units = 0, spent = 0;
+    var co2 = T[CH.co2], lastS = S - 1;
+    function val(h, x) {
+      var f = x / STEP;
+      if (f >= lastS) return co2[h * S + lastS];
+      var s0 = f | 0, b = h * S + s0; return co2[b] + (f - s0) * (co2[b + 1] - co2[b]);
+    }
+    function gainCF(cf, o) {
+      var g = 0;
+      for (var h = 0; h < H; h++) { var c = cf[o + h]; if (c === 0) continue; g += val(h, P[h] + block * c) - cur[h]; }
+      return g;
+    }
+    function gainNuc() {
+      var d = unitMW * nucCF, g = 0;
+      for (var h = 0; h < H; h++) g += val(h, P[h] + d) - cur[h];
+      return g;
+    }
+    return new Promise(function (resolve) {
+      function tick() {
+        var t0 = Date.now(), done = false;
+        while (!done && Date.now() - t0 < 40) {
+          var left = budget - spent, best = 0, bp = -1, bk = -1;
+          for (var p = 0; p < NP; p++) {
+            var ap = add[p + 1] || { solar: 0, wind: 0 };
+            if (costS <= left && ap.solar + block <= cap) { var gs = gainCF(cfS, p * H) / costS; if (gs > best) { best = gs; bp = p; bk = 0; } }
+            if (costW <= left && !noW[p] && ap.wind + block <= cap) { var gw = gainCF(cfW, p * H) / costW; if (gw > best) { best = gw; bp = p; bk = 1; } }
+          }
+          if (costN <= left && units < maxUnits) { var gn = gainNuc() / costN; if (gn > best) { best = gn; bp = -1; bk = 2; } }
+          if (bk < 0) { done = true; break; }
+          if (bk === 2) {
+            var d = unitMW * nucCF;
+            for (var h2 = 0; h2 < H; h2++) { P[h2] += d; cur[h2] = val(h2, P[h2]); }
+            units++; spent += costN;
+          } else {
+            var arr = bk ? cfW : cfS, o = bp * H;
+            for (var h3 = 0; h3 < H; h3++) { var c = arr[o + h3]; if (c === 0) continue; P[h3] += block * c; cur[h3] = val(h3, P[h3]); }
+            var key = bp + 1;
+            if (!add[key]) add[key] = { solar: 0, wind: 0 };
+            add[key][bk ? 'wind' : 'solar'] += block;
+            spent += bk ? costW : costS;
+          }
+        }
+        if (opts.onProgress) opts.onProgress(budget ? Math.min(1, spent / budget) : 1);
+        if (!done) setTimeout(tick, 0);
+        else resolve({ add: add, nuclearUnits: units, nuclearMW: units * unitMW, spentUSD: spent });
+      }
+      tick();
+    });
+  }
+
   /* İl için 24 saatlik ortalama CF (güneş, rüzgâr). */
   function provinceDaily(plaka) {
     var p = plaka - 1, s = zeros24(), w = zeros24(), days = H / 24;
@@ -219,7 +287,7 @@
   }
 
   Sim.engine = {
-    init: init, evaluate: evaluate, optimize: optimize, marginal: marginal,
+    init: init, evaluate: evaluate, optimize: optimize, optimizeUSD: optimizeUSD, marginal: marginal,
     nuclearEquivalent: nuclearEquivalent, provinceDaily: provinceDaily, annualCF: annualCF,
     nuclearCF: function () { return nucCF; }
   };

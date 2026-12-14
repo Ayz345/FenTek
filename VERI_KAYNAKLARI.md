@@ -19,6 +19,7 @@ Model ya da yeniden analiz verileri ölçüm değildir; aşağıda **[MODEL]** d
 | 12 | Linyit santral verimi (EÜAŞ %33,9, özel %31,5; 0,33 alındı) | https://ember-energy.org/latest-insights/domestic-coal-dontprovideabaseload/ | CC BY 4.0 | t CO2/TJ → t CO2/MWh dönüşümü. Diğer yakıtların verimi **VARSAYIM**: ithal kömür 0,39, taş kömürü 0,35, asfaltit 0,33, gaz 0,50, fuel-oil 0,35 | `data/raw/emission_factors_direct.csv` |
 | 13 | Open-Meteo ERA5 **[MODEL]**, il içi ızgara noktalarında `wind_speed_100m` (eleme: 1.300 nokta × 2 hafta; tam yıl: il başına 1 seçilmiş nokta) | https://archive-api.open-meteo.com/v1/archive | CC BY 4.0 | İl rüzgâr profilleri (merkez noktası yerine) | `data/raw/openmeteo_wind_grid/` |
 | 14 | Türkiye rüzgâr filosu kapasite faktörü 2023 ≈ %32,8 (33,88 TWh / 11,81 GW yıl sonu kapasite) | Ember yıllık veri (#6) | CC BY 4.0 | Rüzgâr CF'si için makullük kıyası (ölçek düzeltmesi uygulanmadı) | `data/raw/ember/ember_yearly_turkey.csv` |
+| 14b | Ember emisyon yöntemi: katsayılar yaşam döngüsü CO2e (yukarı akış metan, tedarik zinciri, imalat; tüm gazlar, 100 yıllık), net üretim başına; hidro 24, güneş 48 g/kWh vb. | Ember, *Electricity Data Methodology*, PDF s. 95 (https://files.ember-energy.org/public-downloads/ember_electricity_data_methodology.pdf), erişim 14.12.2026 | Ember verisiyle aynı (CC BY 4.0) | Bizim 460 g/kWh (doğrudan CO2) ile Ember 495 g/kWh farkının kapsam açıklaması |
 
 ## Yatırım maliyetleri (`docs/data/costs.json`; ham: `data/raw/capex_sources.json`, `capex_sources_SOURCE.txt`)
 
@@ -28,7 +29,15 @@ Model ya da yeniden analiz verileri ölçüm değildir; aşağıda **[MODEL]** d
 | 22 | Nükleer gece maliyeti (8 ülke, USD 2018) | IEA ve OECD-NEA (2020), *Projected Costs of Generating Electricity 2020*, Tablo 3.1 (s. 43) ve Tablo 3.4a (s. 49) | ÇELİŞKİLİ: PDF künyesi yazılı izin istiyor, IEA web sayfası CC BY 4.0 diyor | Medyan 3.370 USD/kWe (2.157-6.920) |
 | 23 | Akkuyu NGS açıklanan proje bedeli | Interfax, 13.06.2024 (Rosatom Genel Müdürü açıklaması; TASS aynı tarih) | Haber; yalnızca atıf | 24-25 milyar USD "cari fiyatlarla", 4 × 1.200 MW → 5.000-5.208 USD/kW (orta değer 5.104). Denetlenmiş proje maliyeti değildir |
 
+Ekonomik/teknik ömür: IEA ve OECD-NEA (2020) Bölüm 2.2 "Lifetimes" (basılı s. 36, PDF s. 38). Güneş PV ve kara rüzgârı 25 yıl, nükleer 60 yıl (`costs.json` → `lifetime_years`).
+
 Kıyaslanabilirlik: para birimi yılları farklıdır (2025 / 2018 / 2024 cari) ve aynı yıla çevrilmedi. Değerler yalnızca yatırım maliyetidir; işletme, yakıt, ömür ve finansman dahil değildir.
+
+## İl bazında enerji (`docs/data/province_energy.json`)
+
+| # | Veri | Kaynak | Lisans | Not |
+|---|------|--------|--------|-----|
+| 24 | İl bazında faturalanan elektrik tüketimi 2025 ve 2024, 5 tüketici türü (MWh) | EPDK, *2025 Yılı Elektrik Piyasası Gelişim Raporu*, Excel eki "Tablo 3" (PDF Tablo 1.14). Liste sayfası: https://www.epdk.gov.tr/Detay/Icerik/3-0-24/elektrikyillik-sektor-raporu | "Bu raporda yer alan tüm bilgi, tablo ve şekillerin her hakkı saklıdır. Kaynak gösterilmeden kullanılamaz." Atıfla kullanılır, açık lisans değildir | 81 il toplamı 288.479,96 GWh, rapor toplamıyla aynı. Kayıplar ve iç ihtiyaç hariç. Ham dosya: `data/raw/province_consumption.csv`, `province_energy_src/` |
 
 ## Ek Kaggle setleri (14.12.2026, planlama oturumu indirdi)
 

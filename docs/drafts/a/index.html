@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Karbonsuz Şebeke · Taslak A: Hikâye</title>
+  <title>Karbonsuz Şebeke · Taslak A</title>
+  <meta name="description" content="Bir sonraki temiz santrali Türkiye'de nereye ve hangi türde kurmalı? 81 il, 2023'ün 8.760 saati, şebekenin gerçek tepkisi.">
   <link rel="icon" href="data:,">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../vendor/fonts/fonts.css">
   <link rel="stylesheet" href="a.css">
   <script type="importmap">
   { "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      "three": "../../vendor/three@0.160.0/build/three.module.js",
+      "three/addons/": "../../vendor/three@0.160.0/examples/jsm/"
   } }
   </script>
 </head>
@@ -27,28 +26,35 @@
       <span class="brand-name">Karbonsuz Şebeke</span>
       <span id="badge" class="badge">veri yükleniyor…</span>
     </div>
-    <!-- Nerede olduğunu gösteren yol çubuğu -->
     <nav id="route" class="route" aria-label="Bölümler"></nav>
+    <div class="top-actions">
+      <button type="button" id="btn-auto" class="pill" aria-pressed="false" title="Hikâyeyi otomatik oynat (yaklaşık 55 sn)">▶ Oynat</button>
+      <button type="button" class="pill" data-drawer="details">Ayrıntı</button>
+      <button type="button" class="pill" data-drawer="rank">Hangi illere?</button>
+      <button type="button" class="pill" data-drawer="method">Veri ve yöntem</button>
+    </div>
   </header>
 
   <!-- Hikâye kartı (sol alt) -->
   <section id="story" class="card story" aria-live="polite">
-    <div class="story-step"><span id="st-num">01</span><span class="st-of">/ 05</span><span id="st-kicker" class="st-kicker"></span></div>
+    <div class="story-step"><span id="st-num">01</span><span class="st-of">/ 06</span><span id="st-kicker" class="st-kicker"></span></div>
     <h1 id="st-title">Bir sonraki temiz santrali nereye kurmalı?</h1>
     <p id="st-text"></p>
+    <div id="recs" class="recs" hidden></div>
     <div class="story-figure">
       <strong id="st-value">—</strong>
       <span id="st-unit"></span>
-      <span class="tag">model tahmini</span>
+      <span id="st-tag" class="tag">model tahmini</span>
     </div>
     <p id="st-foot" class="story-foot"></p>
     <nav class="story-nav">
       <button id="prev" type="button" aria-label="Önceki bölüm">←</button>
+      <button id="try" type="button" class="ghost">Bu senaryoyu dene</button>
       <button id="next" type="button" class="next">Devam →</button>
     </nav>
   </section>
 
-  <!-- Sağ kart: haritada ne görüyorsun / senin portföyün -->
+  <!-- Sağ kart -->
   <aside id="side" class="card side" aria-live="polite">
     <h2 id="sd-title" class="side-title">Haritada ne görüyorsun?</h2>
     <div id="sd-legend" class="legend"></div>
@@ -56,7 +62,7 @@
     <p id="sd-note" class="side-note"></p>
   </aside>
 
-  <!-- Sen dene: sayılar (sağ üst kartın içinde gösterilir) + araçlar (sol alt) -->
+  <!-- Sen dene araçları -->
   <section id="tools" class="card tools" hidden>
     <ol class="steps">
       <li><b>1</b> Teknoloji seç
@@ -66,25 +72,44 @@
         </div>
       </li>
       <li><b>2</b> Işıldayan bir ile tıkla <span class="mute">(+100 MW · sağ tık −100 · Akkuyu sütunu +1 ünite)</span></li>
-      <li><b>3</b> Sonucu sağda izle, bizim çözümle kıyasla</li>
+      <li><b>3</b> Sonucu sağda izle · ya da otomatik yerleştir:
+        <div class="opt-row">
+          <label>Bütçe <select id="opt-budget"><option value="5000">5 GW</option><option value="10000" selected>10 GW</option><option value="15000">15 GW</option><option value="20000">20 GW</option><option value="usd5">5 milyar $</option><option value="usd10">10 milyar $</option><option value="usd20">20 milyar $</option></select></label>
+          <label>İl başına üst sınır <span class="tag tag-assume">varsayım</span> <select id="opt-cap"><option value="1000">1 GW</option><option value="2000" selected>2 GW</option><option value="5000">5 GW</option><option value="0">Sınırsız</option></select></label>
+          <button type="button" id="opt-run" class="pill pill-solid">En iyi yerleşimi bul</button>
+        </div>
+        <div id="opt-progress" class="opt-progress" hidden><div class="track"><div class="fill"></div></div><span></span></div>
+      </li>
     </ol>
     <div class="tools-actions">
-      <button type="button" id="t-best" class="link">Bizim çözümü yükle</button>
+      <button type="button" id="t-best" class="link">Önerimizi yükle</button>
       <button type="button" id="t-reset" class="link">Sıfırla</button>
       <button type="button" id="t-story" class="link">← Hikâyeye dön</button>
     </div>
   </section>
 
-  <!-- Şimdi ne yap? -->
+  <!-- Harita katmanı seçici -->
+  <div id="layers" class="layers" role="group" aria-label="Harita renklendirme ölçütü"></div>
+
+  <!-- Kenardan açılan çekmece -->
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 id="drawer-title">Ayrıntı</h2>
+      <button type="button" id="drawer-close" class="pill" aria-label="Kapat">✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
   <div id="hint" class="hint"><i></i><span id="hint-text">Yükleniyor…</span></div>
 
-  <footer class="foot">Model tahmini · 2023 EPİAŞ (Kaggle), Open-Meteo ERA5 (CC BY 4.0), geoBoundaries (CC BY-SA), Wikidata · iletim kısıtı modellenmedi</footer>
+  <footer class="foot">Model tahmini · 2023 EPİAŞ (Kaggle), Open-Meteo ERA5 (CC BY 4.0), geoBoundaries (CC BY-SA), WRI GPPD, Wikidata · iletim kısıtı modellenmedi · <a href="../../klasik/">klasik görünüm</a></footer>
 
   <div id="loader" class="loader"><span></span>Şebeke hesaplanıyor…</div>
 
   <script>window.SIM_DATA_BASE = '../../data/';</script>
   <script src="../../js/data.js"></script>
   <script src="../../js/engine.js"></script>
+  <script src="../../js/panels.js"></script>
   <script type="module" src="a.js"></script>
 </body>
 </html>
