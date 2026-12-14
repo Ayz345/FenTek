@@ -213,3 +213,26 @@ button { font: inherit; color: inherit; }
 .nogl a { color: var(--hit); }
 .opt-row input[type=checkbox] { accent-color: #e9cf9c; }
 .tip .flag { margin-top: 6px; font-size: 11px; color: #e9a86a; max-width: 260px; white-space: normal; }
+
+/* ---- v5 yerleşim düzeltmeleri ---- */
+.layers { gap: 6px; padding: 5px 6px 5px 4px; }
+.layers select { background: transparent; color: var(--ink); border: 0; font: inherit; font-size: 12.5px; padding: 4px 6px; cursor: pointer; max-width: 230px; }
+.layers select option { background: #141416; color: var(--ink); }
+.top { gap: 12px; }
+.top-actions .pill { padding: 7px 11px; }
+.hint { max-width: min(520px, calc(100vw - 2 * 470px)); }
+@media (max-width: 1520px) { .route button span { display: none; } .route button.on span { display: inline; } .brand .badge { display: none; } }
+@media (max-width: 1180px) { .hint { display: none; } .layers { top: auto; bottom: 58px; right: 28px; } .side { top: 78px; } }
+@media (max-width: 900px) { .top-actions [data-drawer="rank"], #btn-auto { display: none; } }
+@media (max-width: 720px) {
+  .top { flex-wrap: wrap; flex-direction: row; align-items: center; padding: 10px 12px; gap: 8px; }
+  .brand-name { font-size: 16px; }
+  .route { order: 3; width: 100%; justify-content: space-between; overflow-x: auto; }
+  .route button { padding: 6px 8px; }
+  .top-actions { margin-left: auto; }
+  .side, .hint, #labels { display: none !important; }
+  .story, .tools { bottom: 52px; max-height: 52vh; overflow-y: auto; }
+  .story h1 { font-size: 21px; }
+  .layers { bottom: 10px; left: 12px; right: 12px; justify-content: space-between; }
+  .foot { display: none; }
+}

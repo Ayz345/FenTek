@@ -677,7 +677,24 @@ def main():
             mw = 1e9 / (capex * 1000)
             return round(mw * t_per_mw / 1e6, 3)
         t = costs["technologies"]
-        best_w = float(pdf.nlargest(5, "tco2_per_mw_wind").tco2_per_mw_wind.mean())
+        # il alanı (km²): sadeleştirilmiş geoBoundaries poligonu, enlem ölçekli düzlem yaklaşımı
+        def ring_area(rg):
+            lat0 = np.radians(np.mean([pt[1] for pt in rg]))
+            xs_ = [np.radians(pt[0]) * 6371.0 * np.cos(lat0) for pt in rg]
+            ys_ = [np.radians(pt[1]) * 6371.0 for pt in rg]
+            return 0.5 * abs(sum(xs_[i] * ys_[i + 1] - xs_[i + 1] * ys_[i] for i in range(len(rg) - 1)))
+        area = {}
+        for f_ in json.loads((RAW / "tr_provinces_adm1_simplified.geojson").read_text(encoding="utf-8"))["features"]:
+            g_ = f_["geometry"]
+            polys = [g_["coordinates"]] if g_["type"] == "Polygon" else g_["coordinates"]
+            area[int(f_["properties"]["shapeISO"][3:])] = sum(ring_area(pg[0]) - sum(ring_area(h) for h in pg[1:]) for pg in polys)
+        pdf["area_km2"] = pdf.plaka.map(area)
+        pdf["density"] = pdf.nufus / pdf.area_km2
+        DENSE = 1000                                                  # kişi/km²; site motorundaki "yoğun kent" kuralı
+        wsel = pdf[pdf.density <= DENSE].nlargest(5, "tco2_per_mw_wind")
+        wall = pdf.nlargest(5, "tco2_per_mw_wind")
+        best_w = float(wsel.tco2_per_mw_wind.mean())
+        best_w_all = float(wall.tco2_per_mw_wind.mean())
         best_s = float(pdf.nlargest(5, "tco2_per_mw_solar").tco2_per_mw_solar.mean())
         sanity["mtco2_per_bn_usd_year"] = {
             "nuclear": mt_per_bn(t["nuclear"]["capex_usd_per_kw"], nuc),
@@ -686,7 +703,14 @@ def main():
             "solar_best5_mean": mt_per_bn(t["solar"]["capex_usd_per_kw"], best_s),
             "wind_best5_turkiye_cost": mt_per_bn(t["wind"].get("turkiye_usd_per_kw"), best_w),
             "solar_best5_turkiye_cost": mt_per_bn(t["solar"].get("turkiye_usd_per_kw"), best_s),
-            "inputs": {"tco2_per_mw_year": {"nuclear": round(float(nuc), 1), "wind_best5": round(best_w, 1), "solar_best5": round(best_s, 1)},
+            "wind_best5_mean_incl_istanbul": mt_per_bn(t["wind"]["capex_usd_per_kw"], best_w_all),
+            "wind_best5_turkiye_cost_incl_istanbul": mt_per_bn(t["wind"].get("turkiye_usd_per_kw"), best_w_all),
+            "wind_rule_tr": (f"Rüzgâr 'en iyi 5 il': nüfus yoğunluğu {DENSE} kişi/km² üstündeki iller hariç (yalnız İstanbul; varsayım, "
+                             "İstanbul'un kalibre rüzgâr verimi doğrulanmadı). İstanbul dahil eski değer *_incl_istanbul alanlarında."),
+            "wind_best5_provinces": [{"il": r_.il, "tco2_per_mw": round(float(r_.tco2_per_mw_wind), 1)} for r_ in wsel.itertuples()],
+            "excluded_dense": [{"il": r_.il, "density": round(float(r_.density))} for r_ in pdf[pdf.density > DENSE].itertuples()],
+            "inputs": {"tco2_per_mw_year": {"nuclear": round(float(nuc), 1), "wind_best5": round(best_w, 1),
+                                            "wind_best5_incl_istanbul": round(best_w_all, 1), "solar_best5": round(best_s, 1)},
                        "capex_usd_per_kw": {k_: v_["capex_usd_per_kw"] for k_, v_ in t.items()} | {"akkuyu": costs["akkuyu"].get("capex_usd_per_kw")}},
             "lifetime_MtCO2": {
                 "nuclear": None, "nuclear_akkuyu_cost": None, "wind_best5_mean": None, "solar_best5_mean": None,
@@ -701,7 +725,8 @@ def main():
     if "mtco2_per_bn_usd_year" in sanity:
         mt = sanity["mtco2_per_bn_usd_year"]
         life = {"nuclear": 60, "nuclear_akkuyu_cost": 60, "wind_best5_mean": 25, "solar_best5_mean": 25,
-                "wind_best5_turkiye_cost": 25, "solar_best5_turkiye_cost": 25}
+                "wind_best5_turkiye_cost": 25, "solar_best5_turkiye_cost": 25,
+                "wind_best5_mean_incl_istanbul": 25, "wind_best5_turkiye_cost_incl_istanbul": 25}
         mt["lifetime_MtCO2"] = {k_: (round(mt[k_] * L_, 2) if mt.get(k_) is not None else None) for k_, L_ in life.items()}
     (PROC / "sanity.json").write_text(json.dumps(sanity, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(sanity, indent=1, ensure_ascii=False))

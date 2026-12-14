@@ -157,16 +157,21 @@
           if (!(usdkw > 0)) return Promise.resolve();
           var mw = 1e9 / (usdkw * 1000);
           if (kind === 'nuclear') { var R = E().evaluate({ add: {}, nuclearMW: mw }); rows.push({ label: label, mw: mw, R: R, life: life, src: src }); return Promise.resolve(); }
-          var mw100 = Math.floor(mw / 100) * 100;
-          return E().optimize({ budgetMW: mw100, capMW: 2000, kinds: [kind], noWind: noWind }).then(function (a) { rows.push({ label: label, mw: mw100, R: E().evaluate({ add: a }), life: life, src: src, add: a }); });
+          /* En iyi 5 il (yoğun kent kuralıyla): her ile ayrı ayrı 1 milyar $ konur, yıllık önlenen CO2 ortalanır */
+          var marg = E().marginal(kind), ex = {}; (kind === 'wind' ? noWind : []).forEach(function (pk) { ex[pk] = true; });
+          var best5 = Array.prototype.map.call(marg, function (v, i) { return { pk: i + 1, v: ex[i + 1] ? -1 : v }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
+          var sum = 0;
+          best5.forEach(function (b) { var add = {}; add[b.pk] = { solar: kind === 'solar' ? mw : 0, wind: kind === 'wind' ? mw : 0 }; sum += E().evaluate({ add: add }).avoided_t; });
+          rows.push({ label: label, mw: mw, R: { avoided_mt: sum / best5.length / 1e6 }, life: life, src: src });
+          return Promise.resolve();
         }
         var A = costs.akkuyu;
         return one('Nükleer (IEA/NEA)', 'nuclear', T.nuclear.capex_usd_per_kw, T.nuclear.lifetime_years, nf0.format(T.nuclear.capex_usd_per_kw) + ' $/kW')
           .then(function () { return A ? one('Nükleer (Akkuyu açıklaması)', 'nuclear', A.capex_usd_per_kw, T.nuclear.lifetime_years, nf0.format(A.capex_usd_per_kw) + ' $/kW') : null; })
-          .then(function () { return one('Rüzgâr, en iyi il (IRENA)', 'wind', T.wind.capex_usd_per_kw, T.wind.lifetime_years, nf0.format(T.wind.capex_usd_per_kw) + ' $/kW'); })
-          .then(function () { return one('Rüzgâr, en iyi il (Türkiye maliyeti)', 'wind', T.wind.turkiye_usd_per_kw, T.wind.lifetime_years, nf0.format(T.wind.turkiye_usd_per_kw || 0) + ' $/kW'); })
-          .then(function () { return one('Güneş, en iyi il (IRENA)', 'solar', T.solar.capex_usd_per_kw, T.solar.lifetime_years, nf0.format(T.solar.capex_usd_per_kw) + ' $/kW'); })
-          .then(function () { return one('Güneş, en iyi il (Türkiye maliyeti)', 'solar', T.solar.turkiye_usd_per_kw, T.solar.lifetime_years, nf0.format(T.solar.turkiye_usd_per_kw || 0) + ' $/kW'); })
+          .then(function () { return one('Rüzgâr, en iyi 5 il ort. (IRENA)', 'wind', T.wind.capex_usd_per_kw, T.wind.lifetime_years, nf0.format(T.wind.capex_usd_per_kw) + ' $/kW'); })
+          .then(function () { return one('Rüzgâr, en iyi 5 il ort. (Türkiye maliyeti)', 'wind', T.wind.turkiye_usd_per_kw, T.wind.lifetime_years, nf0.format(T.wind.turkiye_usd_per_kw || 0) + ' $/kW'); })
+          .then(function () { return one('Güneş, en iyi 5 il ort. (IRENA)', 'solar', T.solar.capex_usd_per_kw, T.solar.lifetime_years, nf0.format(T.solar.capex_usd_per_kw) + ' $/kW'); })
+          .then(function () { return one('Güneş, en iyi 5 il ort. (Türkiye maliyeti)', 'solar', T.solar.turkiye_usd_per_kw, T.solar.lifetime_years, nf0.format(T.solar.turkiye_usd_per_kw || 0) + ' $/kW'); })
           .then(function () { return rows; });
       })());
       run.then(function (rows) {

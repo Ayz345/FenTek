@@ -361,14 +361,46 @@
  "mtco2_per_bn_usd_year": {
   "nuclear": 1.041,
   "nuclear_akkuyu_cost": 0.688,
-  "wind_best5_mean": 1.88,
+  "wind_best5_mean": 1.791,
   "solar_best5_mean": 0.983,
-  "wind_best5_turkiye_cost": 1.364,
+  "wind_best5_turkiye_cost": 1.3,
   "solar_best5_turkiye_cost": 0.599,
+  "wind_best5_mean_incl_istanbul": 1.88,
+  "wind_best5_turkiye_cost_incl_istanbul": 1.364,
+  "wind_rule_tr": "Rüzgâr 'en iyi 5 il': nüfus yoğunluğu 1000 kişi/km² üstündeki iller hariç (yalnız İstanbul; varsayım, İstanbul'un kalibre rüzgâr verimi doğrulanmadı). İstanbul dahil eski değer *_incl_istanbul alanlarında.",
+  "wind_best5_provinces": [
+   {
+    "il": "Tekirdağ",
+    "tco2_per_mw": 1856.7
+   },
+   {
+    "il": "Çanakkale",
+    "tco2_per_mw": 1829.4
+   },
+   {
+    "il": "İzmir",
+    "tco2_per_mw": 1741.9
+   },
+   {
+    "il": "Kırklareli",
+    "tco2_per_mw": 1677.6
+   },
+   {
+    "il": "Edirne",
+    "tco2_per_mw": 1635.2
+   }
+  ],
+  "excluded_dense": [
+   {
+    "il": "İstanbul",
+    "density": 2886
+   }
+  ],
   "inputs": {
    "tco2_per_mw_year": {
     "nuclear": 3509.5,
-    "wind_best5": 1834.5,
+    "wind_best5": 1748.2,
+    "wind_best5_incl_istanbul": 1834.5,
     "solar_best5": 655.7
    },
    "capex_usd_per_kw": {
@@ -381,10 +413,12 @@
   "lifetime_MtCO2": {
    "nuclear": 62.46,
    "nuclear_akkuyu_cost": 41.28,
-   "wind_best5_mean": 47.0,
+   "wind_best5_mean": 44.77,
    "solar_best5_mean": 24.57,
-   "wind_best5_turkiye_cost": 34.1,
-   "solar_best5_turkiye_cost": 14.97
+   "wind_best5_turkiye_cost": 32.5,
+   "solar_best5_turkiye_cost": 14.97,
+   "wind_best5_mean_incl_istanbul": 47.0,
+   "wind_best5_turkiye_cost_incl_istanbul": 34.1
   },
   "lifetime_note_tr": "Ömür boyu = yıllık değer × teknik ömür (güneş/rüzgâr 25, nükleer 60 yıl; IEA/NEA 2020). İskonto yok; şebeke 2023'teki gibi sabit varsayıldı. Şebeke temizlendikçe gerçek ömür boyu değer düşer. Nükleer LTO (ömür uzatma) dahil değil; bozulma ve bakım duruşları dahil değil.",
   "note_tr": "1 milyar USD yatırımın kurduğu kapasitenin yılda önlediği MtCO2 (2023 şebekesi, ilk basamak marjinal değer). Yalnızca yatırım maliyetidir; işletme, yakıt, ömür ve finansman dahil değildir. Rüzgâr değerleri kalibre (k) profillerdendir."

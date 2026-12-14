@@ -242,7 +242,8 @@ const LAYERS = [
 const GRID_NOTE = 'Elektrik ulusal şebekede dolaşır; bir ilin tükettiği elektrik o ilde üretilenle sınırlı değildir. Bu oran yerel üretimin tüketime oranıdır, ilin “temizliği” değildir.';
 let layerOverride = null;
 function renderLayerButtons() {
-  $('layers').innerHTML = '<span class="layers-k">Harita:</span>' + LAYERS.filter(L => L.ok()).map(L => `<button type="button" data-layer="${L.id}" class="${layerOverride === L.id ? 'on' : ''}">${L.label}</button>`).join('');
+  $('layers').innerHTML = '<label class="layers-k" for="layer-select">Harita</label><select id="layer-select"><option value="">Bölümün haritası</option>' +
+    LAYERS.filter(L => L.ok()).map(L => `<option value="${L.id}"${layerOverride === L.id ? ' selected' : ''}>${L.label}</option>`).join('') + '</select>';
 }
 function applyLayer(id) {
   const L = LAYERS.find(x => x.id === id); if (!L) return;
@@ -329,7 +330,7 @@ const chapters = [
     $('sd-legend').innerHTML += mwhCard();
     return { kicker: 'Nükleer', title: 'Akkuyu: 4 ünite, her saat aynı güç', value: nf1.format(Rn.avoided_mt), unit: 'Mt CO₂ / yıl', hit: true,
       text: `Akkuyu ölçeğinde 1 MW nükleer yılda ${nf0.format(Rn.avoided_t / Rn.nuclear_mw)} t CO₂ önler; gece de, rüzgârsız günde de çalışır.`,
-      foot: lens ? `Dolar başına: yıllık bakınca rüzgâr önde (1 milyar $ → ${nf2.format(lens.windY)} / ${nf2.format(lens.nucY)} Mt), ömür boyu bakınca nükleer (${nf0.format(lens.nucL)} / ${nf0.format(lens.windL)} Mt). Yalnız yatırım maliyeti, varsayım.` : '',
+      foot: lens ? `Dolar başına (rüzgâr: en iyi 5 il ort.): yıllık bakınca rüzgâr önde (1 milyar $ → ${nf2.format(lens.windY)} / ${nf2.format(lens.nucY)} Mt), ömür boyu bakınca nükleer (${nf0.format(lens.nucL)} / ${nf0.format(lens.windL)} Mt). Yalnız yatırım maliyeti, varsayım.` : '',
       hint: 'Ayrıntı çekmecesinde 1 milyar $ tablosu var' };
   } },
   { scenario: () => ({ add: recs ? JSON.parse(JSON.stringify(recs[recPick].add)) : {}, units: BEST.akkuyuUnits, kind: 'wind' }), enter() {
@@ -582,7 +583,7 @@ $('sd-list').addEventListener('click', e => {
   if (b.dataset.focus) focusProv(+b.dataset.focus);
 });
 $('recs').addEventListener('click', e => { const b = e.target.closest('[data-rec]'); if (b) { recPick = b.dataset.rec; show(4); } });
-$('layers').addEventListener('click', e => { const b = e.target.closest('[data-layer]'); if (!b) return; if (layerOverride === b.dataset.layer) { layerOverride = null; mode === 'play' ? renderPlay() : show(chapter); } else applyLayer(b.dataset.layer); });
+$('layers').addEventListener('change', e => { const v = e.target.value; if (!v) { layerOverride = null; mode === 'play' ? renderPlay() : show(chapter); } else applyLayer(v); });
 document.querySelectorAll('[data-drawer]').forEach(b => b.addEventListener('click', () => drawerOpen === b.dataset.drawer ? closeDrawer() : openDrawer(b.dataset.drawer)));
 $('drawer-close').addEventListener('click', closeDrawer);
 $('drawer-body').addEventListener('click', e => { const r = e.target.closest('[data-focus]'); if (r) focusProv(+r.dataset.focus); });
@@ -627,9 +628,10 @@ Sim.data.load().then(data => {
     const T = c && c.technologies;
     if (T && T.wind && T.wind.capex_usd_per_kw > 0 && T.nuclear && T.nuclear.capex_usd_per_kw > 0) {
       costs = c;
-      const best = top(margW.map((v, i) => noWind().includes(i + 1) ? -1 : v), 1)[0].plaka, mwW = 1e9 / (T.wind.capex_usd_per_kw * 1000), mwN = 1e9 / (T.nuclear.capex_usd_per_kw * 1000);
-      const add = {}; add[best] = { solar: 0, wind: mwW };
-      const RW = E.evaluate({ add }), RN = E.evaluate({ add: {}, nuclearMW: mwN });
+      const mwW = 1e9 / (T.wind.capex_usd_per_kw * 1000), mwN = 1e9 / (T.nuclear.capex_usd_per_kw * 1000);
+      const best5 = top(margW.map((v, i) => noWind().includes(i + 1) ? -1 : v), 5);
+      const windY = best5.reduce((t, b) => { const add = {}; add[b.plaka] = { solar: 0, wind: mwW }; return t + E.evaluate({ add }).avoided_mt; }, 0) / best5.length;
+      const RW = { avoided_mt: windY }, RN = E.evaluate({ add: {}, nuclearMW: mwN });
       lens = { windY: RW.avoided_mt, nucY: RN.avoided_mt, windL: RW.avoided_mt * (T.wind.lifetime_years || 0), nucL: RN.avoided_mt * (T.nuclear.lifetime_years || 0) };
       if (mode === 'story' && chapter === 3) show(3, true);
     } else document.querySelectorAll('#opt-budget option[value^="usd"]').forEach(o => o.remove());
