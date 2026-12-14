@@ -163,6 +163,7 @@ def main():
             "Düzey R2 kömür ve ithalatta düşük: bu kaynaklar dar bantta neredeyse sabit çalışıyor (küçük std) ve 2023 ortalaması eğitim yıllarından kaydı (mean_train vs mean_2023); küçük varyansta küçük bir düzey kayması R2'yi negatife iter.",
             "Ampirik pay: 2023 saatlik farklarında Δkaynak'ın ΔL üzerine eğimi (toplam = 1, çünkü ayarlanabilirlerin toplamı L'ye eşit). Saatten saate değişim günlük rampayı da içerir; model payı ise saat/ay sabitken L'nin 1 GW azalmasına tepkidir. İkisi aynı şeyi ölçmez, yön ve büyüklük kıyası içindir.",
             "Alternatif ampirik paylar gün içi rampayı ayıklar: (a) günlük ortalamaların günden güne farkı, (b) aynı ay-saat ortalamasından sapma. Saatlik farkta barajlı hidronun payı yüksek çıkar, çünkü gün içi puantı hidro takip eder; günlük ve sapma ölçülerinde gaz payı artar, hidro payı düşer.",
+            "Sabit üretim (ör. nükleer) için sürekli tepkiyi ölçen günlük ortalama farkı, gün içi şekli olan güneş için saatlik fark daha ilgili ölçü olabilir; model ikisinin arasında kaldığından nükleerin önlediği CO2'yi biraz düşük, güneşinkini biraz yüksek tahmin ediyor olabilir (kesin değil).",
             "Model payı: 2018-2022 modelinde [f(L) − f(L − 1000 MW)] / 1000, 2023 saatleri ortalaması; model_normalized toplamı 1'e ölçeklenmiş halidir.",
         ],
     }
@@ -286,16 +287,43 @@ def main():
         V1 = np.append(V[1:], V[-1])
         cf_w = (pc(V) + pc(V1)) / 2   # anlık hız, aralığın iki ucunun ortalaması
         prof[p, :, 0], prof[p, :, 1] = cf_s, cf_w
+    # rüzgâr: il içi ERA5 ızgara noktaları (varsa) — seçilen noktaların saatlik CF ortalaması
+    def pc2(v):
+        return np.where((v < 3) | (v >= 25), 0.0, np.where(v >= 12, 1.0, (v**3 - 27) / (12**3 - 27)))
+    wind_center = prof[:, :, 1].copy()
+    wind_pts = {pl: 0 for pl in range(1, 82)}
+    gdir = RAW / "openmeteo_wind_grid"
+    if (gdir / "selection.csv").exists() and list((gdir / "full").glob("*.json")):
+        sel = {int(r["pid"]): int(r["plaka"]) for r in csv.DictReader(open(gdir / "selection.csv", encoding="utf-8"))
+               if r["selected"] == "1"}
+        acc = {}
+        for f in sorted((gdir / "full").glob("*.json")):
+            j = json.load(open(f, encoding="utf-8"))
+            assert len(j["time"]) == H and j["time"][0] == "2023-01-01T00:00"
+            for pid, ws in zip(j["pids"], j["ws"]):
+                V = np.array(ws, dtype=float)
+                V1 = np.append(V[1:], V[-1])
+                acc.setdefault(sel[pid], []).append((pc2(V) + pc2(V1)) / 2)
+        for pl, arrs in acc.items():
+            prof[pl - 1, :, 1] = np.mean(arrs, axis=0)
+            wind_pts[pl] = len(arrs)
+        missing = [pl for pl, n in wind_pts.items() if n == 0]
+        if missing:
+            print("UYARI: izgara ruzgari olmayan iller (merkez kullanildi):", missing)
+    WIND_GRID = any(wind_pts.values())
     q = np.clip(np.round(prof * 255), 0, 255).astype(np.uint8)
     q.tofile(DD / "profiles.bin")
     prof_q = q.astype(float) / 255
     (DD / "profiles_meta.json").write_text(json.dumps({
         "version": 1, "provinces": 81, "hours": H, "kinds": ["solar", "wind"],
         "layout": "index=(p*hours+h)*2+k", "dtype": "uint8", "scale": 1 / 255, "order": "plaka 1..81",
-        "source": "Open-Meteo Historical Weather API, ERA5 yeniden analiz (0,25°), 2023; il merkezi koordinatı",
+        "source": "Open-Meteo Historical Weather API, ERA5 yeniden analiz (0,25°), 2023; güneş: il merkezi, rüzgâr: " + ("il içi ızgara noktaları" if WIND_GRID else "il merkezi"),
         "method_tr": {
             "solar": "CF = G/1000 × (1 − 0,004 × (T_hücre − 25)) × 0,85; T_hücre = T + 0,03 × G. G yatay toplam ışınım (GHI); eğim/izleme yok, yaklaşık.",
-            "wind": "100 m rüzgâr hızı; devreye girme 3, anma 12, kesme 25 m/s, arası kübik. Kayıp, yoğunluk ve yükseklik düzeltmesi yok; il merkezi noktası en iyi rüzgâr sahalarını temsil etmez.",
+            "wind": ("100 m rüzgâr hızı; devreye girme 3, anma 12, kesme 25 m/s, arası kübik. Kayıp, yoğunluk ve yükseklik düzeltmesi yok. "
+                     + ("Profil, il poligonu içindeki ERA5 ızgara noktalarından (0,25°) seçilen noktanın saatlik CF'sidir: iki haftalık elemede ilk %20'ye giren grubun ortadaki noktası (en iyi hücre değil). Kota nedeniyle il başına 1 tam-yıl noktası; sayı provinces.json'da wind_points. "
+                        if WIND_GRID else "İl merkezi noktası en iyi rüzgâr sahalarını temsil etmez. ")
+                     + "ERA5 engebeli arazide rüzgârı düşük verir; ölçek düzeltmesi uygulanmadı."),
             "alignment": "Saat h = [h, h+1) yerel saat (EPİAŞ ile aynı). GHI etiketi h+1 olan değer kullanıldı.",
         },
         "note_tr": "Yeniden analiz (model) verisidir, ölçüm değildir.",
@@ -315,6 +343,8 @@ def main():
             "mwh_per_mw_solar": round(float(cs.sum())), "mwh_per_mw_wind": round(float(cw.sum())),
             "tco2_per_mw_solar": round(float((cs * marg).sum()), 1),
             "tco2_per_mw_wind": round(float((cw * marg).sum()), 1),
+            "wind_points": wind_pts[pl] if WIND_GRID else 0,
+            "cf_wind_center": round(float(np.round(wind_center[p] * 255).mean() / 255), 4),
         })
     pj = {"version": 1,
           "nuclear": {"cf": 0.90, "tco2_per_mw_year": round(float(nuc), 1), "mwh_per_mw_year": round(0.9 * H)},
@@ -369,6 +399,45 @@ def main():
         "csv_solar_peak_hour": int(b.groupby("hour").solar.mean().idxmax()),
         "profile_solar_peak_hour_ankara": int(pd.Series(prof[5, :, 0]).groupby(np.arange(H) % 24).mean().idxmax()),
     }
+    # gaz verimi duyarlılığı (4,8 GW sabit): yalnız gaz katsayısı değişir, dağıtım aynı
+    f = 4.8; s0, w = int(f), f - int(f)
+    red48 = {s_: float(((1 - w) * red[idx[s_]][:, s0] + w * red[idx[s_]][:, s0 + 1]).sum()) for s_ in FOSSIL}
+    base_other = sum(red48[s_] * EF[s_] for s_ in FOSSIL if s_ != "natural_gas")
+    sanity["gas_efficiency_sensitivity_4800MW"] = {
+        f"eta_{eta:.2f}": {"gas_t_per_mwh": round(ef["natural_gas"] * 0.50 / eta, 4),
+                           "avoided_MtCO2": round((base_other + red48["natural_gas"] * ef["natural_gas"] * 0.50 / eta) / 1e6, 2)}
+        for eta in (0.45, 0.50, 0.55)}
+    sanity["gas_efficiency_note_tr"] = "Gaz verimi 0,50 varsayımdır; Ember ile gaz farkının (0,404 vs 0,508 t/MWh) nedeni doğrulanmadı."
+    # rüzgâr: merkez vs ızgara, filo CF kıyası (Ember 2023: 33,88 TWh / 11,81 GW yıl sonu kapasite)
+    fleet_cf = 33.88e6 / (11.81e3 * H)
+    sanity["wind_cf"] = {
+        "mean_center": round(float(pdf.cf_wind_center.mean()), 4),
+        "mean_grid": round(float(pdf.cf_wind.mean()), 4),
+        "median_grid": round(float(pdf.cf_wind.median()), 4),
+        "max_grid": round(float(pdf.cf_wind.max()), 4),
+        "fleet_cf_ember_2023": round(fleet_cf, 4),
+        "fleet_note_tr": "Ember 2023 üretim/kapasite; kapasite yıl sonu değeri olduğundan gerçek CF biraz daha yüksektir. ERA5 engebeli arazide rüzgârı düşük verir; ölçek düzeltmesi uygulanmadı.",
+        "grid_used": bool(WIND_GRID),
+    }
+    pdf[["plaka", "il", "wind_points", "cf_wind_center", "cf_wind", "tco2_per_mw_wind"]].to_csv(
+        PROC / "wind_cf_comparison.csv", index=False, encoding="utf-8")
+    # PVGIS kıyası (yatay 1 kWp, %14 kayıp, SARAH3 2005-2023 ortalaması) — bizim: ERA5 2023, yatay GHI
+    pvp = RAW / "pvgis" / "pvgis_yearly.csv"
+    if pvp.exists():
+        pv = pd.read_csv(pvp)
+        cmp_ = pdf[["plaka", "il", "cf_solar"]].merge(pv[["plaka", "CF_horizontal", "CF_optimal"]], on="plaka")
+        cmp_["ratio_vs_pvgis_horizontal"] = (cmp_.cf_solar / cmp_.CF_horizontal).round(3)
+        cmp_.to_csv(PROC / "solar_cf_vs_pvgis.csv", index=False, encoding="utf-8")
+        sanity["solar_vs_pvgis"] = {
+            "n": int(len(cmp_)),
+            "mean_ours": round(float(cmp_.cf_solar.mean()), 4),
+            "mean_pvgis_horizontal": round(float(cmp_.CF_horizontal.mean()), 4),
+            "mean_pvgis_optimal": round(float(cmp_.CF_optimal.mean()), 4),
+            "ratio_mean": round(float(cmp_.ratio_vs_pvgis_horizontal.mean()), 3),
+            "ratio_min_max": [float(cmp_.ratio_vs_pvgis_horizontal.min()), float(cmp_.ratio_vs_pvgis_horizontal.max())],
+            "pearson_r": round(float(cmp_.cf_solar.corr(cmp_.CF_horizontal)), 3),
+            "note_tr": "Yıllar farklı (bizim 2023 ERA5, PVGIS 2005-2023 SARAH3 uydu ortalaması); kayıp varsayımları farklı (bizde 0,85 + sıcaklık, PVGIS %14 + sıcaklık/açısal). Optimum eğim yatayın üzerindedir; sitedeki güneş değerleri yatay kurulum için muhafazakârdır.",
+        }
     (PROC / "sanity.json").write_text(json.dumps(sanity, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(sanity, indent=1, ensure_ascii=False))
 

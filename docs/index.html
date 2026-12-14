@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Türkiye Karbonsuz Şebeke Simülatörü — Temiz Enerji Konumlandırma</title>
   <meta name="description" content="Bir sonraki temiz enerji santralini Türkiye'de nereye ve hangi türde kurmalı? 81 il ve 8.760 saatlik saatlik marjinal emisyon simülatörü.">
+  <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -50,11 +51,34 @@
           </div>
           <div class="hero-metric">
             <div class="hero-metric-label">
-              <span>Yıllık önlenen emisyon</span>
+              <span>Birlikte yıllık önlenen emisyon</span>
               <span class="model-tag">model tahmini</span>
             </div>
             <div class="hero-metric-value-row">
               <strong id="hero-value" class="hero-value">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fable kararı: 3 senaryo yan yana (Akkuyu / 10 GW Yenilenebilir / Birlikte) + çakışma farkı -->
+        <div class="hero-trio" role="region" aria-label="Ana senaryo karşılaştırması">
+          <div class="trio-card">
+            <div class="trio-label">Yalnız Akkuyu (4 ünite) <span class="model-tag">model tahmini</span></div>
+            <div id="hero-nuclear" class="trio-value">—</div>
+            <p id="hero-nuclear-sub" class="trio-sub">4,8 GW sabit baz yük (%90 KF)</p>
+          </div>
+          <div class="trio-card">
+            <div class="trio-label">Yalnız 10 GW güneş + rüzgâr <span class="model-tag">model tahmini</span></div>
+            <div id="hero-renew" class="trio-value">—</div>
+            <p id="hero-renew-sub" class="trio-sub">81 ilde matematiksel optimizasyon</p>
+          </div>
+          <div class="trio-card trio-card-primary">
+            <div class="trio-label">İkisi birlikte (Akkuyu + 10 GW) <span class="model-tag">model tahmini</span></div>
+            <div id="hero-combined" class="trio-value">—</div>
+            <p id="hero-combined-sub" class="trio-sub">Ana bileşik etki</p>
+            <div class="trio-overlap">
+              <span class="trio-overlap-label">Ayrı ayrı toplama göre fark:</span>
+              <strong id="hero-overlap">—</strong>
             </div>
           </div>
         </div>
@@ -151,7 +175,9 @@
               <div class="range-ticks" aria-hidden="true">
                 <span>0</span><span>1,2 GW</span><span>2,4 GW</span><span>3,6 GW</span><span>4,8 GW</span>
               </div>
-              <p id="nuclear-hint" class="control-hint">Sabit %90 kapasite faktörüyle yıl boyu kesintisiz baz yük olarak modele eklenir.</p>
+              <p id="nuclear-hint" class="control-hint">Sabit %90 kapasite faktörüyle yıl boyu kesintisiz baz yük olarak modele eklenir (4,8 GW için yıllık ~37,8 TWh).</p>
+              <!-- Diğer nükleer aday sahalar (Sinop, İğneada) app.js tarafından doldurulur -->
+              <div id="nuclear-extra" class="nuclear-extra"></div>
             </div>
 
             <!-- Yenilenebilir Bütçe & Açgözlü Optimizasyon -->
@@ -163,6 +189,19 @@
               <input type="range" id="budget-range" min="500" max="20000" step="500" value="5000">
               <div class="range-ticks" aria-hidden="true">
                 <span>0,5 GW</span><span>5 GW</span><span>10 GW</span><span>15 GW</span><span>20 GW</span>
+              </div>
+
+              <div class="cap-row">
+                <div class="cap-head">
+                  <label for="cap-select" class="control-label">İl + teknoloji başına üst sınır <span class="assume-tag">varsayım</span></label>
+                  <select id="cap-select" class="cap-select">
+                    <option value="1000">1 GW</option>
+                    <option value="2000" selected>2 GW</option>
+                    <option value="5000">5 GW</option>
+                    <option value="0">Sınırsız</option>
+                  </select>
+                </div>
+                <p class="control-hint">Model iletim kısıtını bilmez; sınırsızda bütçe en iyi rüzgâr iline (Çanakkale) yığılır.</p>
               </div>
 
               <div class="action-row">
@@ -248,12 +287,12 @@
         <div class="method-grid">
           <article class="panel method-card">
             <h3 class="method-title">1. Makine öğrenmesi: saatlik marjinal emisyon</h3>
-            <p>2018–2023 EPİAŞ/Kaggle saatlik verisiyle kalan yükten (tüketim eksi rüzgâr, güneş, akarsu hidro, jeotermal, biyokütle) fosil kaynakların tepkisi öğrenilir. Fiyat (PTF) senaryoda içsel değiştiği için modele verilmez. 2023 yılı doğrulama ve simülasyon yılıdır; tarayıcı 0–30 GW arasında 31 güç basamağında saat saat doğrusal ara değer alır.</p>
+            <p>2018–2023 EPİAŞ/Kaggle saatlik verisiyle kalan yükten (tüketim eksi rüzgâr, güneş, akarsu hidro, jeotermal, biyokütle) fosil kaynakların tepkisi öğrenilir. Fiyat (PTF) senaryoda içsel değiştiği için modele verilmez. 2023 yılı doğrulama ve simülasyon yılıdır; tarayıcı 0–30 GW arasında 31 güç basamağında saat saat doğrusal ara değer alır. Nükleer: sabit %90 kapasite faktörü (4,8 GW için yıllık ~37,8 TWh). Olası açıklama: nükleer devredeyken gaz payı tükendikçe yenilenebilir daha çok kömürü yerinden eder; fark modelin marjinal pay belirsizliğinin (gaz payı %46–73) çok altındadır.</p>
           </article>
 
           <article class="panel method-card">
             <h3 class="method-title">2. Konum ve matematiksel optimizasyon</h3>
-            <p>81 il merkezinin 2023 saatlik güneş ışınımı, sıcaklık (PV verim kaybı) ve 100 m rüzgâr hızı profilleri saatlik kapasite faktörüne çevrilir. "En iyi yerleşimi bul" aracı bütçeyi 100 MW adımlarla o an en yüksek net CO₂ düşüşünü veren (il, teknoloji) çiftine atayan matematiksel açgözlü optimizasyon kullanır; bu bir optimizasyon algoritmasıdır, yapay zekâ olarak sunulmaz. İletim kısıtı modellenmediği için optimizasyon bir ile teknoloji başına en fazla 2 GW koyar (varsayım).</p>
+            <p>81 il merkezinin 2023 saatlik güneş ışınımı, sıcaklık (PV verim kaybı) ve 100 m rüzgâr hızı profilleri saatlik kapasite faktörüne çevrilir. "En iyi yerleşimi bul" aracı bütçeyi 100 MW adımlarla o an en yüksek net CO₂ düşüşünü veren (il, teknoloji) çiftine atayan matematiksel açgözlü optimizasyon kullanır; bu bir optimizasyon algoritmasıdır, yapay zekâ olarak sunulmaz. Model iletim kısıtını bilmediği için sınırsız seçimde tüm bütçe en yüksek rüzgâr KF'li ile (Çanakkale) gider; bu yüzden varsayılan 2 GW sınır kullanıyoruz.</p>
           </article>
 
           <article class="panel method-card">
@@ -265,6 +304,9 @@
             </ul>
           </article>
         </div>
+
+        <!-- Model doğrulama tablosu (docs/data/model_metrics.json, zayıf değerler dahil) -->
+        <div id="model-metrics" class="panel metrics-panel"></div>
 
         <!-- Veri/Model oturumundan gelen doğrulama grafikleri (varsa görünür) -->
         <div id="validation-images" class="validation-gallery" hidden></div>

@@ -288,6 +288,7 @@
   "Düzey R2 kömür ve ithalatta düşük: bu kaynaklar dar bantta neredeyse sabit çalışıyor (küçük std) ve 2023 ortalaması eğitim yıllarından kaydı (mean_train vs mean_2023); küçük varyansta küçük bir düzey kayması R2'yi negatife iter.",
   "Ampirik pay: 2023 saatlik farklarında Δkaynak'ın ΔL üzerine eğimi (toplam = 1, çünkü ayarlanabilirlerin toplamı L'ye eşit). Saatten saate değişim günlük rampayı da içerir; model payı ise saat/ay sabitken L'nin 1 GW azalmasına tepkidir. İkisi aynı şeyi ölçmez, yön ve büyüklük kıyası içindir.",
   "Alternatif ampirik paylar gün içi rampayı ayıklar: (a) günlük ortalamaların günden güne farkı, (b) aynı ay-saat ortalamasından sapma. Saatlik farkta barajlı hidronun payı yüksek çıkar, çünkü gün içi puantı hidro takip eder; günlük ve sapma ölçülerinde gaz payı artar, hidro payı düşer.",
+  "Sabit üretim (ör. nükleer) için sürekli tepkiyi ölçen günlük ortalama farkı, gün içi şekli olan güneş için saatlik fark daha ilgili ölçü olabilir; model ikisinin arasında kaldığından nükleerin önlediği CO2'yi biraz düşük, güneşinkini biraz yüksek tahmin ediyor olabilir (kesin değil).",
   "Model payı: 2018-2022 modelinde [f(L) − f(L − 1000 MW)] / 1000, 2023 saatleri ortalaması; model_normalized toplamı 1'e ölçeklenmiş halidir."
  ]
 }

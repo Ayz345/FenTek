@@ -21,7 +21,9 @@
 "mwh_per_mw_solar": 1425,
 "mwh_per_mw_wind": 356,
 "tco2_per_mw_solar": 610.2,
-"tco2_per_mw_wind": 156.0
+"tco2_per_mw_wind": 156.0,
+"wind_points": 0,
+"cf_wind_center": 0.0406
 },
 {
 "plaka": 2,
@@ -35,7 +37,9 @@
 "mwh_per_mw_solar": 1467,
 "mwh_per_mw_wind": 198,
 "tco2_per_mw_solar": 630.9,
-"tco2_per_mw_wind": 89.5
+"tco2_per_mw_wind": 89.5,
+"wind_points": 0,
+"cf_wind_center": 0.0226
 },
 {
 "plaka": 3,
@@ -49,7 +53,9 @@
 "mwh_per_mw_solar": 1387,
 "mwh_per_mw_wind": 360,
 "tco2_per_mw_solar": 588.3,
-"tco2_per_mw_wind": 175.8
+"tco2_per_mw_wind": 175.8,
+"wind_points": 0,
+"cf_wind_center": 0.0411
 },
 {
 "plaka": 4,
@@ -63,7 +69,9 @@
 "mwh_per_mw_solar": 1430,
 "mwh_per_mw_wind": 297,
 "tco2_per_mw_solar": 618.8,
-"tco2_per_mw_wind": 131.8
+"tco2_per_mw_wind": 131.8,
+"wind_points": 0,
+"cf_wind_center": 0.0339
 },
 {
 "plaka": 5,
@@ -77,7 +85,9 @@
 "mwh_per_mw_solar": 1220,
 "mwh_per_mw_wind": 129,
 "tco2_per_mw_solar": 519.9,
-"tco2_per_mw_wind": 59.2
+"tco2_per_mw_wind": 59.2,
+"wind_points": 0,
+"cf_wind_center": 0.0147
 },
 {
 "plaka": 6,
@@ -91,7 +101,9 @@
 "mwh_per_mw_solar": 1383,
 "mwh_per_mw_wind": 381,
 "tco2_per_mw_solar": 587.7,
-"tco2_per_mw_wind": 184.8
+"tco2_per_mw_wind": 184.8,
+"wind_points": 0,
+"cf_wind_center": 0.0435
 },
 {
 "plaka": 7,
@@ -105,7 +117,9 @@
 "mwh_per_mw_solar": 1427,
 "mwh_per_mw_wind": 328,
 "tco2_per_mw_solar": 605.2,
-"tco2_per_mw_wind": 152.8
+"tco2_per_mw_wind": 152.8,
+"wind_points": 0,
+"cf_wind_center": 0.0374
 },
 {
 "plaka": 8,
@@ -119,7 +133,9 @@
 "mwh_per_mw_solar": 1154,
 "mwh_per_mw_wind": 41,
 "tco2_per_mw_solar": 496.9,
-"tco2_per_mw_wind": 20.2
+"tco2_per_mw_wind": 20.2,
+"wind_points": 0,
+"cf_wind_center": 0.0047
 },
 {
 "plaka": 9,
@@ -133,7 +149,9 @@
 "mwh_per_mw_solar": 1397,
 "mwh_per_mw_wind": 111,
 "tco2_per_mw_solar": 589.9,
-"tco2_per_mw_wind": 50.9
+"tco2_per_mw_wind": 50.9,
+"wind_points": 0,
+"cf_wind_center": 0.0127
 },
 {
 "plaka": 10,
@@ -147,7 +165,9 @@
 "mwh_per_mw_solar": 1218,
 "mwh_per_mw_wind": 1122,
 "tco2_per_mw_solar": 512.0,
-"tco2_per_mw_wind": 536.9
+"tco2_per_mw_wind": 536.9,
+"wind_points": 0,
+"cf_wind_center": 0.1281
 },
 {
 "plaka": 11,
@@ -161,7 +181,9 @@
 "mwh_per_mw_solar": 1215,
 "mwh_per_mw_wind": 128,
 "tco2_per_mw_solar": 511.9,
-"tco2_per_mw_wind": 59.9
+"tco2_per_mw_wind": 59.9,
+"wind_points": 0,
+"cf_wind_center": 0.0146
 },
 {
 "plaka": 12,
@@ -175,7 +197,9 @@
 "mwh_per_mw_solar": 1430,
 "mwh_per_mw_wind": 110,
 "tco2_per_mw_solar": 616.3,
-"tco2_per_mw_wind": 49.4
+"tco2_per_mw_wind": 49.4,
+"wind_points": 0,
+"cf_wind_center": 0.0126
 },
 {
 "plaka": 13,
@@ -189,7 +213,9 @@
 "mwh_per_mw_solar": 1477,
 "mwh_per_mw_wind": 141,
 "tco2_per_mw_solar": 638.3,
-"tco2_per_mw_wind": 63.0
+"tco2_per_mw_wind": 63.0,
+"wind_points": 0,
+"cf_wind_center": 0.0161
 },
 {
 "plaka": 14,
@@ -203,7 +229,9 @@
 "mwh_per_mw_solar": 1246,
 "mwh_per_mw_wind": 120,
 "tco2_per_mw_solar": 527.5,
-"tco2_per_mw_wind": 63.0
+"tco2_per_mw_wind": 63.0,
+"wind_points": 0,
+"cf_wind_center": 0.0137
 },
 {
 "plaka": 15,
@@ -217,7 +245,9 @@
 "mwh_per_mw_solar": 1439,
 "mwh_per_mw_wind": 136,
 "tco2_per_mw_solar": 609.1,
-"tco2_per_mw_wind": 61.8
+"tco2_per_mw_wind": 61.8,
+"wind_points": 0,
+"cf_wind_center": 0.0155
 },
 {
 "plaka": 16,
@@ -231,7 +261,9 @@
 "mwh_per_mw_solar": 1187,
 "mwh_per_mw_wind": 195,
 "tco2_per_mw_solar": 499.8,
-"tco2_per_mw_wind": 93.9
+"tco2_per_mw_wind": 93.9,
+"wind_points": 0,
+"cf_wind_center": 0.0223
 },
 {
 "plaka": 17,
@@ -245,7 +277,9 @@
 "mwh_per_mw_solar": 1281,
 "mwh_per_mw_wind": 2305,
 "tco2_per_mw_solar": 542.3,
-"tco2_per_mw_wind": 1074.6
+"tco2_per_mw_wind": 1074.6,
+"wind_points": 0,
+"cf_wind_center": 0.2631
 },
 {
 "plaka": 18,
@@ -259,7 +293,9 @@
 "mwh_per_mw_solar": 1314,
 "mwh_per_mw_wind": 140,
 "tco2_per_mw_solar": 557.9,
-"tco2_per_mw_wind": 65.1
+"tco2_per_mw_wind": 65.1,
+"wind_points": 0,
+"cf_wind_center": 0.016
 },
 {
 "plaka": 19,
@@ -273,7 +309,9 @@
 "mwh_per_mw_solar": 1308,
 "mwh_per_mw_wind": 223,
 "tco2_per_mw_solar": 557.0,
-"tco2_per_mw_wind": 103.9
+"tco2_per_mw_wind": 103.9,
+"wind_points": 0,
+"cf_wind_center": 0.0254
 },
 {
 "plaka": 20,
@@ -287,7 +325,9 @@
 "mwh_per_mw_solar": 1397,
 "mwh_per_mw_wind": 65,
 "tco2_per_mw_solar": 591.5,
-"tco2_per_mw_wind": 29.3
+"tco2_per_mw_wind": 29.3,
+"wind_points": 0,
+"cf_wind_center": 0.0075
 },
 {
 "plaka": 21,
@@ -301,7 +341,9 @@
 "mwh_per_mw_solar": 1443,
 "mwh_per_mw_wind": 294,
 "tco2_per_mw_solar": 622.3,
-"tco2_per_mw_wind": 133.6
+"tco2_per_mw_wind": 133.6,
+"wind_points": 0,
+"cf_wind_center": 0.0335
 },
 {
 "plaka": 22,
@@ -315,7 +357,9 @@
 "mwh_per_mw_solar": 1236,
 "mwh_per_mw_wind": 1059,
 "tco2_per_mw_solar": 526.9,
-"tco2_per_mw_wind": 495.8
+"tco2_per_mw_wind": 495.8,
+"wind_points": 0,
+"cf_wind_center": 0.1209
 },
 {
 "plaka": 23,
@@ -329,7 +373,9 @@
 "mwh_per_mw_solar": 1443,
 "mwh_per_mw_wind": 94,
 "tco2_per_mw_solar": 621.6,
-"tco2_per_mw_wind": 42.4
+"tco2_per_mw_wind": 42.4,
+"wind_points": 0,
+"cf_wind_center": 0.0107
 },
 {
 "plaka": 24,
@@ -343,7 +389,9 @@
 "mwh_per_mw_solar": 1408,
 "mwh_per_mw_wind": 32,
 "tco2_per_mw_solar": 606.2,
-"tco2_per_mw_wind": 14.6
+"tco2_per_mw_wind": 14.6,
+"wind_points": 0,
+"cf_wind_center": 0.0036
 },
 {
 "plaka": 25,
@@ -357,7 +405,9 @@
 "mwh_per_mw_solar": 1436,
 "mwh_per_mw_wind": 220,
 "tco2_per_mw_solar": 620.1,
-"tco2_per_mw_wind": 100.7
+"tco2_per_mw_wind": 100.7,
+"wind_points": 0,
+"cf_wind_center": 0.0251
 },
 {
 "plaka": 26,
@@ -371,7 +421,9 @@
 "mwh_per_mw_solar": 1308,
 "mwh_per_mw_wind": 435,
 "tco2_per_mw_solar": 553.1,
-"tco2_per_mw_wind": 207.5
+"tco2_per_mw_wind": 207.5,
+"wind_points": 0,
+"cf_wind_center": 0.0497
 },
 {
 "plaka": 27,
@@ -385,7 +437,9 @@
 "mwh_per_mw_solar": 1497,
 "mwh_per_mw_wind": 838,
 "tco2_per_mw_solar": 644.0,
-"tco2_per_mw_wind": 373.6
+"tco2_per_mw_wind": 373.6,
+"wind_points": 0,
+"cf_wind_center": 0.0956
 },
 {
 "plaka": 28,
@@ -399,7 +453,9 @@
 "mwh_per_mw_solar": 1176,
 "mwh_per_mw_wind": 354,
 "tco2_per_mw_solar": 507.0,
-"tco2_per_mw_wind": 174.2
+"tco2_per_mw_wind": 174.2,
+"wind_points": 0,
+"cf_wind_center": 0.0404
 },
 {
 "plaka": 29,
@@ -413,7 +469,9 @@
 "mwh_per_mw_solar": 1331,
 "mwh_per_mw_wind": 95,
 "tco2_per_mw_solar": 573.1,
-"tco2_per_mw_wind": 47.4
+"tco2_per_mw_wind": 47.4,
+"wind_points": 0,
+"cf_wind_center": 0.0108
 },
 {
 "plaka": 30,
@@ -427,7 +485,9 @@
 "mwh_per_mw_solar": 1540,
 "mwh_per_mw_wind": 37,
 "tco2_per_mw_solar": 667.5,
-"tco2_per_mw_wind": 16.0
+"tco2_per_mw_wind": 16.0,
+"wind_points": 0,
+"cf_wind_center": 0.0042
 },
 {
 "plaka": 31,
@@ -441,7 +501,9 @@
 "mwh_per_mw_solar": 1429,
 "mwh_per_mw_wind": 233,
 "tco2_per_mw_solar": 612.0,
-"tco2_per_mw_wind": 99.3
+"tco2_per_mw_wind": 99.3,
+"wind_points": 0,
+"cf_wind_center": 0.0266
 },
 {
 "plaka": 32,
@@ -455,7 +517,9 @@
 "mwh_per_mw_solar": 1442,
 "mwh_per_mw_wind": 111,
 "tco2_per_mw_solar": 609.8,
-"tco2_per_mw_wind": 50.7
+"tco2_per_mw_wind": 50.7,
+"wind_points": 0,
+"cf_wind_center": 0.0127
 },
 {
 "plaka": 33,
@@ -469,7 +533,9 @@
 "mwh_per_mw_solar": 1460,
 "mwh_per_mw_wind": 211,
 "tco2_per_mw_solar": 624.0,
-"tco2_per_mw_wind": 92.9
+"tco2_per_mw_wind": 92.9,
+"wind_points": 0,
+"cf_wind_center": 0.0241
 },
 {
 "plaka": 34,
@@ -483,7 +549,9 @@
 "mwh_per_mw_solar": 1208,
 "mwh_per_mw_wind": 2048,
 "tco2_per_mw_solar": 511.6,
-"tco2_per_mw_wind": 947.2
+"tco2_per_mw_wind": 947.2,
+"wind_points": 0,
+"cf_wind_center": 0.2338
 },
 {
 "plaka": 35,
@@ -497,7 +565,9 @@
 "mwh_per_mw_solar": 1395,
 "mwh_per_mw_wind": 438,
 "tco2_per_mw_solar": 588.0,
-"tco2_per_mw_wind": 211.7
+"tco2_per_mw_wind": 211.7,
+"wind_points": 0,
+"cf_wind_center": 0.05
 },
 {
 "plaka": 36,
@@ -511,7 +581,9 @@
 "mwh_per_mw_solar": 1404,
 "mwh_per_mw_wind": 219,
 "tco2_per_mw_solar": 607.8,
-"tco2_per_mw_wind": 99.3
+"tco2_per_mw_wind": 99.3,
+"wind_points": 0,
+"cf_wind_center": 0.025
 },
 {
 "plaka": 37,
@@ -525,7 +597,9 @@
 "mwh_per_mw_solar": 1213,
 "mwh_per_mw_wind": 284,
 "tco2_per_mw_solar": 514.4,
-"tco2_per_mw_wind": 131.8
+"tco2_per_mw_wind": 131.8,
+"wind_points": 0,
+"cf_wind_center": 0.0324
 },
 {
 "plaka": 38,
@@ -539,7 +613,9 @@
 "mwh_per_mw_solar": 1461,
 "mwh_per_mw_wind": 167,
 "tco2_per_mw_solar": 622.8,
-"tco2_per_mw_wind": 76.4
+"tco2_per_mw_wind": 76.4,
+"wind_points": 0,
+"cf_wind_center": 0.019
 },
 {
 "plaka": 39,
@@ -553,7 +629,9 @@
 "mwh_per_mw_solar": 1255,
 "mwh_per_mw_wind": 1593,
 "tco2_per_mw_solar": 534.3,
-"tco2_per_mw_wind": 738.8
+"tco2_per_mw_wind": 738.8,
+"wind_points": 0,
+"cf_wind_center": 0.1818
 },
 {
 "plaka": 40,
@@ -567,7 +645,9 @@
 "mwh_per_mw_solar": 1446,
 "mwh_per_mw_wind": 453,
 "tco2_per_mw_solar": 615.9,
-"tco2_per_mw_wind": 214.1
+"tco2_per_mw_wind": 214.1,
+"wind_points": 0,
+"cf_wind_center": 0.0517
 },
 {
 "plaka": 41,
@@ -581,7 +661,9 @@
 "mwh_per_mw_solar": 1164,
 "mwh_per_mw_wind": 272,
 "tco2_per_mw_solar": 490.9,
-"tco2_per_mw_wind": 127.2
+"tco2_per_mw_wind": 127.2,
+"wind_points": 0,
+"cf_wind_center": 0.0311
 },
 {
 "plaka": 42,
@@ -595,7 +677,9 @@
 "mwh_per_mw_solar": 1478,
 "mwh_per_mw_wind": 394,
 "tco2_per_mw_solar": 629.2,
-"tco2_per_mw_wind": 183.6
+"tco2_per_mw_wind": 183.6,
+"wind_points": 0,
+"cf_wind_center": 0.045
 },
 {
 "plaka": 43,
@@ -609,7 +693,9 @@
 "mwh_per_mw_solar": 1313,
 "mwh_per_mw_wind": 533,
 "tco2_per_mw_solar": 556.0,
-"tco2_per_mw_wind": 259.5
+"tco2_per_mw_wind": 259.5,
+"wind_points": 0,
+"cf_wind_center": 0.0608
 },
 {
 "plaka": 44,
@@ -623,7 +709,9 @@
 "mwh_per_mw_solar": 1480,
 "mwh_per_mw_wind": 106,
 "tco2_per_mw_solar": 636.5,
-"tco2_per_mw_wind": 45.2
+"tco2_per_mw_wind": 45.2,
+"wind_points": 0,
+"cf_wind_center": 0.0121
 },
 {
 "plaka": 45,
@@ -637,7 +725,9 @@
 "mwh_per_mw_solar": 1370,
 "mwh_per_mw_wind": 251,
 "tco2_per_mw_solar": 576.9,
-"tco2_per_mw_wind": 119.1
+"tco2_per_mw_wind": 119.1,
+"wind_points": 0,
+"cf_wind_center": 0.0286
 },
 {
 "plaka": 46,
@@ -651,7 +741,9 @@
 "mwh_per_mw_solar": 1452,
 "mwh_per_mw_wind": 150,
 "tco2_per_mw_solar": 623.3,
-"tco2_per_mw_wind": 63.9
+"tco2_per_mw_wind": 63.9,
+"wind_points": 0,
+"cf_wind_center": 0.0171
 },
 {
 "plaka": 47,
@@ -665,7 +757,9 @@
 "mwh_per_mw_solar": 1495,
 "mwh_per_mw_wind": 512,
 "tco2_per_mw_solar": 645.8,
-"tco2_per_mw_wind": 236.0
+"tco2_per_mw_wind": 236.0,
+"wind_points": 0,
+"cf_wind_center": 0.0584
 },
 {
 "plaka": 48,
@@ -679,7 +773,9 @@
 "mwh_per_mw_solar": 1453,
 "mwh_per_mw_wind": 300,
 "tco2_per_mw_solar": 614.8,
-"tco2_per_mw_wind": 143.6
+"tco2_per_mw_wind": 143.6,
+"wind_points": 0,
+"cf_wind_center": 0.0343
 },
 {
 "plaka": 49,
@@ -693,7 +789,9 @@
 "mwh_per_mw_solar": 1453,
 "mwh_per_mw_wind": 75,
 "tco2_per_mw_solar": 627.1,
-"tco2_per_mw_wind": 32.5
+"tco2_per_mw_wind": 32.5,
+"wind_points": 0,
+"cf_wind_center": 0.0086
 },
 {
 "plaka": 50,
@@ -707,7 +805,9 @@
 "mwh_per_mw_solar": 1487,
 "mwh_per_mw_wind": 401,
 "tco2_per_mw_solar": 633.8,
-"tco2_per_mw_wind": 184.8
+"tco2_per_mw_wind": 184.8,
+"wind_points": 0,
+"cf_wind_center": 0.0458
 },
 {
 "plaka": 51,
@@ -721,7 +821,9 @@
 "mwh_per_mw_solar": 1518,
 "mwh_per_mw_wind": 159,
 "tco2_per_mw_solar": 647.4,
-"tco2_per_mw_wind": 75.1
+"tco2_per_mw_wind": 75.1,
+"wind_points": 0,
+"cf_wind_center": 0.0181
 },
 {
 "plaka": 52,
@@ -735,7 +837,9 @@
 "mwh_per_mw_solar": 1160,
 "mwh_per_mw_wind": 348,
 "tco2_per_mw_solar": 499.5,
-"tco2_per_mw_wind": 172.0
+"tco2_per_mw_wind": 172.0,
+"wind_points": 0,
+"cf_wind_center": 0.0397
 },
 {
 "plaka": 53,
@@ -749,7 +853,9 @@
 "mwh_per_mw_solar": 1114,
 "mwh_per_mw_wind": 132,
 "tco2_per_mw_solar": 481.9,
-"tco2_per_mw_wind": 65.3
+"tco2_per_mw_wind": 65.3,
+"wind_points": 0,
+"cf_wind_center": 0.0151
 },
 {
 "plaka": 54,
@@ -763,7 +869,9 @@
 "mwh_per_mw_solar": 1172,
 "mwh_per_mw_wind": 143,
 "tco2_per_mw_solar": 494.4,
-"tco2_per_mw_wind": 71.8
+"tco2_per_mw_wind": 71.8,
+"wind_points": 0,
+"cf_wind_center": 0.0164
 },
 {
 "plaka": 55,
@@ -777,7 +885,9 @@
 "mwh_per_mw_solar": 1167,
 "mwh_per_mw_wind": 350,
 "tco2_per_mw_solar": 501.1,
-"tco2_per_mw_wind": 170.7
+"tco2_per_mw_wind": 170.7,
+"wind_points": 0,
+"cf_wind_center": 0.0399
 },
 {
 "plaka": 56,
@@ -791,7 +901,9 @@
 "mwh_per_mw_solar": 1453,
 "mwh_per_mw_wind": 102,
 "tco2_per_mw_solar": 627.9,
-"tco2_per_mw_wind": 47.5
+"tco2_per_mw_wind": 47.5,
+"wind_points": 0,
+"cf_wind_center": 0.0116
 },
 {
 "plaka": 57,
@@ -805,7 +917,9 @@
 "mwh_per_mw_solar": 1214,
 "mwh_per_mw_wind": 1385,
 "tco2_per_mw_solar": 517.0,
-"tco2_per_mw_wind": 624.7
+"tco2_per_mw_wind": 624.7,
+"wind_points": 0,
+"cf_wind_center": 0.1581
 },
 {
 "plaka": 58,
@@ -819,7 +933,9 @@
 "mwh_per_mw_solar": 1412,
 "mwh_per_mw_wind": 684,
 "tco2_per_mw_solar": 604.1,
-"tco2_per_mw_wind": 313.6
+"tco2_per_mw_wind": 313.6,
+"wind_points": 0,
+"cf_wind_center": 0.078
 },
 {
 "plaka": 59,
@@ -833,7 +949,9 @@
 "mwh_per_mw_solar": 1234,
 "mwh_per_mw_wind": 1730,
 "tco2_per_mw_solar": 523.7,
-"tco2_per_mw_wind": 802.8
+"tco2_per_mw_wind": 802.8,
+"wind_points": 0,
+"cf_wind_center": 0.1975
 },
 {
 "plaka": 60,
@@ -847,7 +965,9 @@
 "mwh_per_mw_solar": 1294,
 "mwh_per_mw_wind": 189,
 "tco2_per_mw_solar": 551.6,
-"tco2_per_mw_wind": 90.3
+"tco2_per_mw_wind": 90.3,
+"wind_points": 0,
+"cf_wind_center": 0.0216
 },
 {
 "plaka": 61,
@@ -861,7 +981,9 @@
 "mwh_per_mw_solar": 1147,
 "mwh_per_mw_wind": 222,
 "tco2_per_mw_solar": 494.9,
-"tco2_per_mw_wind": 108.9
+"tco2_per_mw_wind": 108.9,
+"wind_points": 0,
+"cf_wind_center": 0.0253
 },
 {
 "plaka": 62,
@@ -875,7 +997,9 @@
 "mwh_per_mw_solar": 1431,
 "mwh_per_mw_wind": 42,
 "tco2_per_mw_solar": 616.2,
-"tco2_per_mw_wind": 18.9
+"tco2_per_mw_wind": 18.9,
+"wind_points": 0,
+"cf_wind_center": 0.0048
 },
 {
 "plaka": 63,
@@ -889,7 +1013,9 @@
 "mwh_per_mw_solar": 1493,
 "mwh_per_mw_wind": 736,
 "tco2_per_mw_solar": 643.3,
-"tco2_per_mw_wind": 337.0
+"tco2_per_mw_wind": 337.0,
+"wind_points": 0,
+"cf_wind_center": 0.084
 },
 {
 "plaka": 64,
@@ -903,7 +1029,9 @@
 "mwh_per_mw_solar": 1377,
 "mwh_per_mw_wind": 430,
 "tco2_per_mw_solar": 583.1,
-"tco2_per_mw_wind": 208.9
+"tco2_per_mw_wind": 208.9,
+"wind_points": 0,
+"cf_wind_center": 0.0491
 },
 {
 "plaka": 65,
@@ -917,7 +1045,9 @@
 "mwh_per_mw_solar": 1542,
 "mwh_per_mw_wind": 153,
 "tco2_per_mw_solar": 668.2,
-"tco2_per_mw_wind": 67.0
+"tco2_per_mw_wind": 67.0,
+"wind_points": 0,
+"cf_wind_center": 0.0175
 },
 {
 "plaka": 66,
@@ -931,7 +1061,9 @@
 "mwh_per_mw_solar": 1421,
 "mwh_per_mw_wind": 579,
 "tco2_per_mw_solar": 605.6,
-"tco2_per_mw_wind": 271.2
+"tco2_per_mw_wind": 271.2,
+"wind_points": 0,
+"cf_wind_center": 0.0661
 },
 {
 "plaka": 67,
@@ -945,7 +1077,9 @@
 "mwh_per_mw_solar": 1199,
 "mwh_per_mw_wind": 537,
 "tco2_per_mw_solar": 508.1,
-"tco2_per_mw_wind": 250.8
+"tco2_per_mw_wind": 250.8,
+"wind_points": 0,
+"cf_wind_center": 0.0613
 },
 {
 "plaka": 68,
@@ -959,7 +1093,9 @@
 "mwh_per_mw_solar": 1509,
 "mwh_per_mw_wind": 442,
 "tco2_per_mw_solar": 643.2,
-"tco2_per_mw_wind": 209.0
+"tco2_per_mw_wind": 209.0,
+"wind_points": 0,
+"cf_wind_center": 0.0505
 },
 {
 "plaka": 69,
@@ -973,7 +1109,9 @@
 "mwh_per_mw_solar": 1399,
 "mwh_per_mw_wind": 212,
 "tco2_per_mw_solar": 603.1,
-"tco2_per_mw_wind": 99.8
+"tco2_per_mw_wind": 99.8,
+"wind_points": 0,
+"cf_wind_center": 0.0242
 },
 {
 "plaka": 70,
@@ -987,7 +1125,9 @@
 "mwh_per_mw_solar": 1527,
 "mwh_per_mw_wind": 625,
 "tco2_per_mw_solar": 649.8,
-"tco2_per_mw_wind": 293.2
+"tco2_per_mw_wind": 293.2,
+"wind_points": 0,
+"cf_wind_center": 0.0714
 },
 {
 "plaka": 71,
@@ -1001,7 +1141,9 @@
 "mwh_per_mw_solar": 1391,
 "mwh_per_mw_wind": 433,
 "tco2_per_mw_solar": 591.8,
-"tco2_per_mw_wind": 211.3
+"tco2_per_mw_wind": 211.3,
+"wind_points": 0,
+"cf_wind_center": 0.0494
 },
 {
 "plaka": 72,
@@ -1015,7 +1157,9 @@
 "mwh_per_mw_solar": 1432,
 "mwh_per_mw_wind": 117,
 "tco2_per_mw_solar": 617.7,
-"tco2_per_mw_wind": 55.2
+"tco2_per_mw_wind": 55.2,
+"wind_points": 0,
+"cf_wind_center": 0.0134
 },
 {
 "plaka": 73,
@@ -1029,7 +1173,9 @@
 "mwh_per_mw_solar": 1480,
 "mwh_per_mw_wind": 91,
 "tco2_per_mw_solar": 640.3,
-"tco2_per_mw_wind": 41.4
+"tco2_per_mw_wind": 41.4,
+"wind_points": 0,
+"cf_wind_center": 0.0104
 },
 {
 "plaka": 74,
@@ -1043,7 +1189,9 @@
 "mwh_per_mw_solar": 1182,
 "mwh_per_mw_wind": 272,
 "tco2_per_mw_solar": 500.4,
-"tco2_per_mw_wind": 128.8
+"tco2_per_mw_wind": 128.8,
+"wind_points": 0,
+"cf_wind_center": 0.031
 },
 {
 "plaka": 75,
@@ -1057,7 +1205,9 @@
 "mwh_per_mw_solar": 1356,
 "mwh_per_mw_wind": 191,
 "tco2_per_mw_solar": 586.2,
-"tco2_per_mw_wind": 88.1
+"tco2_per_mw_wind": 88.1,
+"wind_points": 0,
+"cf_wind_center": 0.0218
 },
 {
 "plaka": 76,
@@ -1071,7 +1221,9 @@
 "mwh_per_mw_solar": 1420,
 "mwh_per_mw_wind": 37,
 "tco2_per_mw_solar": 615.0,
-"tco2_per_mw_wind": 15.9
+"tco2_per_mw_wind": 15.9,
+"wind_points": 0,
+"cf_wind_center": 0.0042
 },
 {
 "plaka": 77,
@@ -1085,7 +1237,9 @@
 "mwh_per_mw_solar": 1172,
 "mwh_per_mw_wind": 963,
 "tco2_per_mw_solar": 494.9,
-"tco2_per_mw_wind": 441.8
+"tco2_per_mw_wind": 441.8,
+"wind_points": 0,
+"cf_wind_center": 0.11
 },
 {
 "plaka": 78,
@@ -1099,7 +1253,9 @@
 "mwh_per_mw_solar": 1181,
 "mwh_per_mw_wind": 43,
 "tco2_per_mw_solar": 499.4,
-"tco2_per_mw_wind": 19.9
+"tco2_per_mw_wind": 19.9,
+"wind_points": 0,
+"cf_wind_center": 0.0049
 },
 {
 "plaka": 79,
@@ -1113,7 +1269,9 @@
 "mwh_per_mw_solar": 1463,
 "mwh_per_mw_wind": 385,
 "tco2_per_mw_solar": 627.0,
-"tco2_per_mw_wind": 166.1
+"tco2_per_mw_wind": 166.1,
+"wind_points": 0,
+"cf_wind_center": 0.0439
 },
 {
 "plaka": 80,
@@ -1127,7 +1285,9 @@
 "mwh_per_mw_solar": 1410,
 "mwh_per_mw_wind": 93,
 "tco2_per_mw_solar": 603.5,
-"tco2_per_mw_wind": 41.7
+"tco2_per_mw_wind": 41.7,
+"wind_points": 0,
+"cf_wind_center": 0.0106
 },
 {
 "plaka": 81,
@@ -1141,7 +1301,9 @@
 "mwh_per_mw_solar": 1216,
 "mwh_per_mw_wind": 97,
 "tco2_per_mw_solar": 514.0,
-"tco2_per_mw_wind": 51.4
+"tco2_per_mw_wind": 51.4,
+"wind_points": 0,
+"cf_wind_center": 0.0111
 }
 ]
 }

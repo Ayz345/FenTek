@@ -88,11 +88,15 @@ body.is-mock .sheet {
 
 /* Tabular figures everywhere numbers live */
 .hero-value,
+.trio-value,
+.trio-overlap strong,
 .kpi-value,
 .total-badge-val,
 .control-readout,
 .range-ticks,
 .selected-mw,
+.nx-val,
+.metrics-table td,
 .num,
 .chart-body text,
 .map-legend,
@@ -303,7 +307,8 @@ h1 {
   color: var(--accent);
 }
 
-.model-tag {
+.model-tag,
+.assume-tag {
   display: inline-block;
   font-size: 11px;
   font-weight: 500;
@@ -314,6 +319,85 @@ h1 {
   padding: 0 5px;
   line-height: 1.55;
   vertical-align: middle;
+}
+
+.assume-tag {
+  background: var(--pill-warning-bg);
+  color: var(--pill-warning-ink);
+  border-color: #f3d08a;
+}
+
+/* Fable Hero Trio: 3 ana senaryo yan yana + çakışma farkı */
+.hero-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.trio-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--raised);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.trio-card-primary {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.trio-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.trio-value {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.trio-card-primary .trio-value {
+  color: var(--accent);
+}
+
+.trio-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.trio-overlap {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+
+.trio-overlap-label {
+  color: var(--muted);
+}
+
+.trio-overlap strong {
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* Single container split by 1px dividers */
@@ -933,6 +1017,126 @@ input[type="range"] {
   color: var(--muted);
 }
 
+/* Diğer nükleer aday sahalar (Sinop, İğneada) */
+.nuclear-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.nuclear-extra:empty {
+  display: none;
+}
+
+.nx-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.nx-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.nx-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nx-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.nx-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.nx-btn {
+  appearance: none;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--control);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.nx-btn:hover:not(:disabled) {
+  background: var(--active);
+  border-color: var(--accent);
+}
+
+.nx-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.nx-val {
+  min-width: 48px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nuclear);
+}
+
+/* İl + teknoloji üst sınır seçimi */
+.cap-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.cap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cap-select {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 /* Buttons */
 .action-row {
   display: flex;
@@ -1230,7 +1434,9 @@ button.sel-name:hover {
 }
 
 .legend-line-dashed {
-  background: repeating-linear-gradient(90deg, #58615c 0 4px, transparent 4px 7px);
+  height: 0;
+  border-top: 2px dashed #58615c;
+  background: transparent;
 }
 
 .legend-box {
@@ -1336,6 +1542,75 @@ button.sel-name:hover {
   gap: var(--gap);
 }
 
+/* Model doğrulama tablosu (#model-metrics) */
+.metrics-panel {
+  padding: 18px 20px;
+  gap: 12px;
+  overflow-x: auto;
+}
+
+.metrics-panel:empty {
+  display: none;
+}
+
+.metrics-panel h3,
+.metrics-panel h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.metrics-panel p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.metrics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.metrics-table th,
+.metrics-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.metrics-table th:first-child,
+.metrics-table td:first-child {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.metrics-table th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom-color: var(--border);
+}
+
+.metrics-table tr:last-child td {
+  border-bottom: none;
+}
+
+.metrics-table .is-weak,
+.metrics-table .metric-warn {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.metrics-table .is-neg {
+  color: var(--negative);
+  font-weight: 600;
+}
+
 .validation-gallery[hidden] {
   display: none;
 }
@@ -1427,7 +1702,8 @@ button.sel-name:hover {
 
   .charts-grid,
   .method-grid,
-  .validation-gallery {
+  .validation-gallery,
+  .hero-trio {
     grid-template-columns: 1fr;
   }
 

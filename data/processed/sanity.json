@@ -127,5 +127,42 @@
  ],
  "quant_err_co2_t_max": 0.108,
  "csv_solar_peak_hour": 12,
- "profile_solar_peak_hour_ankara": 12
+ "profile_solar_peak_hour_ankara": 12,
+ "gas_efficiency_sensitivity_4800MW": {
+  "eta_0.45": {
+   "gas_t_per_mwh": 0.4488,
+   "avoided_MtCO2": 21.14
+  },
+  "eta_0.50": {
+   "gas_t_per_mwh": 0.4039,
+   "avoided_MtCO2": 20.0
+  },
+  "eta_0.55": {
+   "gas_t_per_mwh": 0.3672,
+   "avoided_MtCO2": 19.07
+  }
+ },
+ "gas_efficiency_note_tr": "Gaz verimi 0,50 varsayımdır; Ember ile gaz farkının (0,404 vs 0,508 t/MWh) nedeni doğrulanmadı.",
+ "wind_cf": {
+  "mean_center": 0.0437,
+  "mean_grid": 0.0437,
+  "median_grid": 0.0254,
+  "max_grid": 0.2631,
+  "fleet_cf_ember_2023": 0.3275,
+  "fleet_note_tr": "Ember 2023 üretim/kapasite; kapasite yıl sonu değeri olduğundan gerçek CF biraz daha yüksektir. ERA5 engebeli arazide rüzgârı düşük verir; ölçek düzeltmesi uygulanmadı.",
+  "grid_used": false
+ },
+ "solar_vs_pvgis": {
+  "n": 81,
+  "mean_ours": 0.155,
+  "mean_pvgis_horizontal": 0.1447,
+  "mean_pvgis_optimal": 0.165,
+  "ratio_mean": 1.073,
+  "ratio_min_max": [
+   0.959,
+   1.289
+  ],
+  "pearson_r": 0.869,
+  "note_tr": "Yıllar farklı (bizim 2023 ERA5, PVGIS 2005-2023 SARAH3 uydu ortalaması); kayıp varsayımları farklı (bizde 0,85 + sıcaklık, PVGIS %14 + sıcaklık/açısal). Optimum eğim yatayın üzerindedir; sitedeki güneş değerleri yatay kurulum için muhafazakârdır."
+ }
 }
