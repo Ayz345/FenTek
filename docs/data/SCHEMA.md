@@ -1,0 +1,141 @@
+# docs/data şeması (v1)
+
+Üreten: `scripts/build_model.py` (veri/model oturumu). Site bu dosyaları yalnızca okur.
+Şema değişirse sürüm numarası artar ve site oturumuna haber verilir.
+
+Ortak kurallar
+- Zaman: 2023-01-01 00:00 ile 2023-12-31 23:00 arası, yerel saat (Europe/Istanbul, sabit UTC+3, yaz saati yok). 8.760 saat; saat indeksi `h = 0..8759`, `h = (gün_no * 24) + saat`.
+- Enerji: saatlik MWh. Bir saatlik MWh, o saatteki ortalama MW'a eşittir.
+- İl sırası: plaka kodu 1..81. Dizi indeksi `p = plaka - 1`.
+- İkili dosyalar little-endian, başlıksız. Boyut ve ölçek bilgisi yanındaki `*_meta.json` dosyasında.
+
+---
+
+## 1. `response.bin` + `response_meta.json`
+
+Şebekeye bir saatte `x` MW ek, sıfır emisyonlu ve zorunlu alınan üretim eklendiğinde (2023'ün gerçek saatine göre) neyin azaldığını verir.
+
+- Tür: `Uint16`
+- Boyut: `C × H × S` = 8 kanal × 8760 saat × 31 basamak
+- Basamaklar: `s = 0..30`, eklenen güç `x = s × 1000` MW (0 ile 30 GW arası, 1 GW adım). `s = 0` her zaman 0'dır.
+- Düzen (kanal öncelikli): `index = (c * H + h) * S + s`
+- Değer: `gerçek = uint16 * meta.channels[c].scale`. Tüm kanallar pozitif büyüklüktür: düşüş miktarıdır, işareti yoktur.
+
+Kanallar (sıra sabittir):
+
+| c | key | birim | anlamı |
+|---|-----|-------|--------|
+| 0 | `avoided_co2_t` | t CO2 / saat | önlenen CO2 (ertelenen hidro hariç) |
+| 1 | `natural_gas_mwh` | MWh | doğal gaz üretimindeki düşüş |
+| 2 | `coal_imported_mwh` | MWh | ithal kömür düşüşü |
+| 3 | `lignite_mwh` | MWh | linyit düşüşü |
+| 4 | `hard_coal_mwh` | MWh | taş kömürü + asfaltit düşüşü |
+| 5 | `other_mwh` | MWh | fuel-oil + net ithalat düşüşü |
+| 6 | `hydro_deferred_mwh` | MWh | barajlı hidrodan düşen enerji (CO2 sayılmaz, su sonra kullanılır) |
+| 7 | `surplus_mwh` | MWh | yerinden edilemeyen kısım, yani üretim fazlası |
+
+Denklik: `kanal 1..7 toplamı ≈ x` (yuvarlama payı içinde).
+
+Ara değer: `x` iki basamak arasındaysa doğrusal ara değer alınır. `x > 30000` MW ise 30 GW basamağı kullanılır ve fazla `surplus` sayılır.
+```js
+const H = 8760, S = 31;
+function lookup(u16, meta, c, h, xMW) {
+  const f = Math.min(xMW / 1000, S - 1), s0 = Math.floor(f), s1 = Math.min(s0 + 1, S - 1), w = f - s0;
+  const b = (c * H + h) * S;
+  return ((1 - w) * u16[b + s0] + w * u16[b + s1]) * meta.channels[c].scale;
+}
+```
+
+`response_meta.json`:
+```json
+{
+  "version": 1, "hours": 8760, "steps": 31, "step_mw": 1000,
+  "layout": "index = (c*hours + h)*steps + s", "dtype": "uint16", "endianness": "little",
+  "time_start": "2023-01-01T00:00", "timezone": "Europe/Istanbul (UTC+3)",
+  "channels": [ { "key": "avoided_co2_t", "unit": "tCO2/h", "scale": 0.05, "label_tr": "Önlenen CO2" }, ... ],
+  "emission_factors_t_per_mwh": { "natural_gas": 0.0, "coal_imported": 0.0, "lignite": 0.0, "hard_coal": 0.0, "fuel_oil": 0.0, "international": 0.0 },
+  "notes_tr": ["..."]
+}
+```
+Değerler örnektir; gerçek ölçekler dosyadan okunmalıdır.
+
+---
+
+## 2. `grid_2023.json`
+
+```json
+{
+  "version": 1, "hours": 8760, "time_start": "2023-01-01T00:00", "timezone": "Europe/Istanbul (UTC+3)",
+  "unit": "MWh",
+  "consumption": [8760 sayı],
+  "total_generation": [8760],
+  "residual_load": [8760],
+  "carbon_intensity_g_per_kwh": [8760],
+  "sources": {
+    "natural_gas": [8760], "coal_imported": [8760], "lignite": [8760], "hard_coal": [8760],
+    "hydro_dam": [8760], "hydro_river": [8760], "wind": [8760], "solar": [8760],
+    "geothermal": [8760], "biomass": [8760], "fuel_oil": [8760], "international": [8760], "waste_heat": [8760]
+  },
+  "source_labels_tr": { "natural_gas": "Doğal gaz", ... },
+  "annual_totals_twh": { "natural_gas": 66.6, ... },
+  "notes_tr": ["Güneş yalnızca lisanslı santralleri içerir; lisanssız (çatı vb.) güneş veride yok.", "..."]
+}
+```
+- `hard_coal`, taş kömürü ile asfaltitin toplamıdır.
+- `international` net ithalattır ve negatif olabilir (ihracat).
+- `residual_load = total_generation − (wind + solar + hydro_river + geothermal + biomass + waste_heat)`.
+- Sayılar tam MWh'e, yoğunluk 1 g/kWh'e yuvarlanır.
+
+---
+
+## 3. `profiles.bin` + `profiles_meta.json`
+
+İl bazında saatlik kapasite faktörü (CF).
+
+- Tür: `Uint8`
+- Boyut: 81 il × 8760 saat × 2
+- Düzen: `index = (p * 8760 + h) * 2 + k`. `k = 0` güneş, `k = 1` rüzgâr. `p = plaka − 1`.
+- Değer: `CF = uint8 / 255` (0..1).
+- 1 MW kurulu güç o saatte `CF` MWh üretir.
+
+`profiles_meta.json`: `{ "version":1, "provinces":81, "hours":8760, "kinds":["solar","wind"], "layout":"index=(p*hours+h)*2+k", "dtype":"uint8", "scale":1/255, "order":"plaka 1..81", "method_tr":{...}, "source":"Open-Meteo ERA5 yeniden analiz, 2023" }`
+
+---
+
+## 4. `provinces.json`
+
+```json
+{
+  "version": 1,
+  "nuclear": { "cf": 0.90, "tco2_per_mw_year": 0.0, "mwh_per_mw_year": 7884 },
+  "units": { "tco2_per_mw_year": "t CO2 / (MW kurulu güç · yıl), 2023 şebekesi, ilk basamak (marjinal)" },
+  "provinces": [
+    { "plaka": 1, "il": "Adana", "lat": 36.9864, "lon": 35.3253,
+      "nufus": 2280484, "nufus_yil": 2024,
+      "cf_solar": 0.18, "cf_wind": 0.22,
+      "mwh_per_mw_solar": 1577, "mwh_per_mw_wind": 1927,
+      "tco2_per_mw_solar": 0.0, "tco2_per_mw_wind": 0.0 }
+  ]
+}
+```
+- `provinces` dizisi plaka sırasındadır.
+- `tco2_per_mw_*`, küçük ekleme için şu toplamdır: `Σ_h CF(h) × (avoided_co2 basamak 1 / 1000)`.
+- Büyük eklemeler için sitenin `response.bin` üzerinden hesap yapması gerekir. Doymayı (üretim fazlası) yalnızca o hesap gösterir.
+
+---
+
+## 5. `provinces.geojson`
+
+81 il sınırı (geoBoundaries gbOpen TUR ADM1, sadeleştirilmiş, CC BY-SA 2.0, kaynak OpenStreetMap).
+
+Her özelliğin `properties` alanı:
+- `shapeName`: il adı
+- `shapeISO`: `"TR-01"`..`"TR-81"`
+- `plaka`: tamsayı (bizim eklediğimiz alan)
+
+Koordinatlar boyut için 3 ondalığa yuvarlanmıştır.
+
+---
+
+## Atıf (sitede gösterilmeli)
+Open-Meteo (CC BY 4.0, ERA5 yeniden analiz; Copernicus), EPİAŞ verisinin Kaggle derlemesi, geoBoundaries/OpenStreetMap (CC BY-SA), Ember (CC BY 4.0), IPCC AR5 WGIII Ek III. Ayrıntı: `VERI_KAYNAKLARI.md`.

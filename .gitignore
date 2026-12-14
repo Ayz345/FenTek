@@ -1,0 +1,13 @@
+# Ham veri: kaynaklar VERI_KAYNAKLARI.md'de, scripts/ ile yeniden indirilir
+data/raw/
+*.zip
+# Proje dışı belgeler
+sartname-*.pdf
+Ekran görüntüsü*.png
+# Araç ve geçici dosyalar
+.taste-skill/
+.claude/
+__pycache__/
+*.pyc
+.venv/
+data/processed/*.csv.gz
