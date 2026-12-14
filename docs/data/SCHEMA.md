@@ -200,14 +200,19 @@ Teknoloji başına yatırım maliyeti, "eşit yatırım" kıyası için.
       "consumption_mwh": sayı, "consumption_year": 2025, "consumption_mwh_prev_year": sayı,
       "consumption_by_sector_mwh": { "mesken", "kamu_ozel_hizmet_diger", "sanayi", "tarimsal_faaliyetler", "aydinlatma" },
       "population": sayı, "population_year": 2025, "per_capita_kwh": sayı,
-      "capacity_mw": { "<kaynak>": MW, ..., "toplam": MW } | null, "capacity_year": sayı | null, "renewable_capacity_mw": sayı | null,
-      "generation_mwh": sayı | null, "renewable_generation_mwh": sayı | null, "generation_year": sayı | null,
-      "renewable_share_of_consumption": 0..n | null, "consumption_minus_generation_mwh": sayı | null }
+      "capacity_mw": { "lisansli": MW, "lisanssiz": MW, "toplam": MW } | null, "capacity_year": 2025,
+      "unlicensed_capacity_by_source_mw": { "biyokutle", "dogalgaz", "gunes", "hidro", "ruzgar", "linyit" } | null,
+      "unlicensed_renewable_capacity_mw": sayı | null,
+      "generation_mwh": sayı | null, "generation_licensed_mwh": sayı | null, "generation_year": 2025,
+      "renewable_generation_mwh": null, "renewable_share_of_consumption": null,   // il × kaynak üretim verisi yok
+      "consumption_minus_generation_mwh": sayı | null, "generation_over_consumption": sayı | null,
+      "flags_tr": ["metin", ...] }   // boş değilse il katmanında uyarı olarak gösterilmeli
   ]
 }
 ```
 - Tüketim faturalanan tüketimdir (kayıplar ve iç ihtiyaç hariç).
-- Üretim alanları yalnızca il bazında gerçek üretim verisi varsa doludur; kurulu güçten türetilmez.
+- Üretim alanları EPDK il tablolarından gelir (lisanslı + lisanssız brüt); kurulu güçten türetilmez. Kırşehir, Niğde, Aksaray ve Karaman'da `generation_mwh` null (lisanssız üretim ayrı verilmemiş).
+- Kaynak kırılımı yalnız lisanssız kurulu güç için vardır; lisanslı santraller il başına yalnız toplamdır.
 - `consumption_minus_generation_mwh > 0` ise il net alıcıdır (açık); bu bir göstergedir, elektrik ulusal şebekede dolaşır.
 - İl bazında emisyon alanı yoktur (bkz. `note_tr`).
 

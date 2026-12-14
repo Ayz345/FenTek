@@ -16,6 +16,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 DD = ROOT / "docs" / "data"
+KONYA_GROUP = {40, 51, 68, 70}   # Kırşehir, Niğde, Aksaray, Karaman
 RENEW_KEYS = ("hidro", "hydro", "ruzgar", "wind", "gunes", "solar", "jeotermal", "geothermal", "biyo", "bio")
 META_COLS = {"plaka", "il", "il_kaynakta", "yil", "kaynak", "toplam_mw", "toplam_mwh", "toplam"}
 
@@ -33,6 +34,8 @@ def main():
     pop = pd.read_csv(RAW / "province_population.csv").set_index("plaka")
     cap = pd.read_csv(RAW / "province_capacity.csv").set_index("plaka") if (RAW / "province_capacity.csv").exists() else None
     gen = pd.read_csv(RAW / "province_generation.csv").set_index("plaka") if (RAW / "province_generation.csv").exists() else None
+    up = RAW / "province_capacity_unlicensed_by_source.csv"
+    uns = pd.read_csv(up).set_index("plaka") if up.exists() else None
     sector_cols = [c for c in cons.columns if c.endswith("_mwh") and c not in ("tuketim_mwh", "tuketim_mwh_2024")]
     rows = []
     for pl in range(1, 82):
@@ -48,41 +51,57 @@ def main():
             "population": int(pop.loc[pl, "nufus"]),
             "population_year": int(pop.loc[pl, "yil"]),
             "per_capita_kwh": round(cmwh * 1000 / int(pop.loc[pl, "nufus"])) if cmwh is not None else None,
-            "capacity_mw": None, "capacity_year": None, "renewable_capacity_mw": None,
-            "generation_mwh": None, "renewable_generation_mwh": None, "generation_year": None,
-            "renewable_share_of_consumption": None, "consumption_minus_generation_mwh": None,
+            "capacity_mw": None, "capacity_year": None,
+            "unlicensed_capacity_by_source_mw": None, "unlicensed_renewable_capacity_mw": None,
+            "generation_mwh": None, "generation_licensed_mwh": None, "generation_year": None,
+            "renewable_generation_mwh": None, "renewable_share_of_consumption": None,
+            "consumption_minus_generation_mwh": None, "generation_over_consumption": None,
         }
         if cap is not None and pl in cap.index:
             k = cap.loc[pl]
-            cols = [x for x in cap.columns if x not in META_COLS and num(k[x]) is not None]
-            r["capacity_mw"] = {x: round(num(k[x]), 1) for x in cols}
-            r["renewable_capacity_mw"] = round(sum(num(k[x]) for x in cols if any(t in x for t in RENEW_KEYS)), 1)
-            r["capacity_year"] = int(k["yil"]) if "yil" in cap.columns else None
-            if "toplam_mw" in cap.columns:
-                r["capacity_mw"]["toplam"] = round(num(k["toplam_mw"]), 1)
+            r["capacity_mw"] = {"lisansli": round(num(k["lisansli_mw"]), 1), "lisanssiz": round(num(k["lisanssiz_mw"]), 1),
+                                "toplam": round(num(k["toplam_mw"]), 1)}
+            r["capacity_year"] = int(k["yil"])
+        if uns is not None and pl in uns.index:
+            u = uns.loc[pl]
+            src = {c.removeprefix("lisanssiz_").removesuffix("_mw"): round(num(u[c]), 1)
+                   for c in uns.columns if c.startswith("lisanssiz_") and c != "lisanssiz_toplam_mw"}
+            r["unlicensed_capacity_by_source_mw"] = src
+            r["unlicensed_renewable_capacity_mw"] = round(sum(v for k_, v in src.items() if k_ in ("biyokutle", "gunes", "hidro", "ruzgar")), 1)
         if gen is not None and pl in gen.index:
             g = gen.loc[pl]
-            cols = [x for x in gen.columns if x not in META_COLS and num(g[x]) is not None]
-            tot = num(g["toplam_mwh"]) if "toplam_mwh" in gen.columns else sum(num(g[x]) for x in cols)
-            ren = sum(num(g[x]) for x in cols if any(t in x for t in RENEW_KEYS))
-            r["generation_mwh"], r["renewable_generation_mwh"] = round(tot), round(ren)
-            r["generation_year"] = int(g["yil"]) if "yil" in gen.columns else None
-            if cmwh:
-                r["renewable_share_of_consumption"] = round(ren / cmwh, 4)
+            r["generation_year"] = int(g["yil"])
+            r["generation_licensed_mwh"] = round(num(g["lisansli_mwh"])) if num(g["lisansli_mwh"]) is not None else None
+            tot = num(g["toplam_mwh"])
+            r["generation_mwh"] = round(tot) if tot is not None else None
+            if tot is not None and cmwh:
                 r["consumption_minus_generation_mwh"] = round(cmwh - tot)
+                r["generation_over_consumption"] = round(tot / cmwh, 3)
+        flags = []
+        if pl in KONYA_GROUP:
+            flags.append("Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). "
+                         "Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir.")
+        if pl == 42:
+            flags.append("Lisanssız üretim muhtemelen Kırşehir, Niğde, Aksaray ve Karaman'ınkini de içeriyor (kaynakta belirtilmemiş); fark eksik çıkabilir.")
+        if pl == 79:
+            flags.append("Lisanslı kurulu güç ve üretim tablolarında Kilis yok; diğer 80 ilin toplamı tablo toplamına eşit olduğundan 0 alındı.")
+        r["flags_tr"] = flags
         rows.append(r)
     out = {
         "version": 1,
         "year": int(cons["yil"].iloc[0]),
         "source_tr": ("Tüketim: EPDK, 2025 Yılı Elektrik Piyasası Gelişim Raporu eki, Tablo 3 (Faturalanan tüketimin illere ve tüketici "
                       "türüne göre dağılımı; PDF Tablo 1.14), MWh. Nüfus: TÜİK ADNKS 2025."
-                      + (" Kurulu güç: bkz. data/raw/province_capacity_SOURCE.txt." if cap is not None else "")
-                      + (" Üretim: bkz. data/raw/province_generation_SOURCE.txt." if gen is not None else "")),
+                      + (" Kurulu güç (yıl sonu) ve üretim: aynı rapor, Tablo 1.3 (lisanslı MW), 1.6 (lisanssız MW), 1.2 (lisanslı üretim), "
+                         "1.8 (lisanssız brüt üretim). Lisanssız kaynak kırılımı: EPDK Aralık 2025 Aylık Sektör Raporu, Tablo 1.9." if cap is not None else "")),
         "note_tr": [
             "Faturalanan tüketimdir: şebeke kayıpları, üreticilerin kendi tüketimi ve santral iç ihtiyacı hariç.",
             "Elektrik ulusal şebekede dolaşır; il üretimi ile il tüketimi arasındaki fark bir 'açık' ya da 'fazla' göstergesidir, ilin kendi elektriğini kullandığı anlamına gelmez.",
             "İl bazında karbon emisyonu için resmî veri kullanılmadı; ulusal şebeke yoğunluğu × il tüketimi il emisyonu değildir ve burada hesaplanmadı.",
             "Kamu/özel hizmet ve diğer: ticarethane ile resmi daireler ayrı verilmemiştir (EPDK sınıflaması).",
+            "Kaynak türüne göre il kurulu gücü/üretimi yalnız lisanssız santraller için yayımlanıyor; lisanslı santraller (Türkiye kurulu gücünün ~%80'i) il başına yalnız toplam olarak var. Bu yüzden il yenilenebilir üretimi ve 'yenilenebilir / tüketim' oranı hesaplanmadı (null).",
+            "Lisanssız kaynak kırılımı aylık rapordan (toplam 23,3 GW), lisanssız toplam yıllık rapordan (24,0 GW); EPDK düzeltmeler nedeniyle raporlar arası fark olabileceğini belirtiyor.",
+            "Üretim − tüketim farkı fiziksel bir 'açık' değildir: üretim brüt (lisanssızda) ve santral iç tüketimi dahil, tüketim faturalanandır (kayıplar hariç). Ülke toplamında üretim (354,6 TWh) tüketimden (288,5 TWh) büyüktür.",
             "EPDK: 'Bu raporda yer alan tüm bilgi, tablo ve şekillerin her hakkı saklıdır. Kaynak gösterilmeden kullanılamaz.'",
         ],
         "provinces": rows,

@@ -1,12 +1,15 @@
 {
 "version": 1,
 "year": 2025,
-"source_tr": "Tüketim: EPDK, 2025 Yılı Elektrik Piyasası Gelişim Raporu eki, Tablo 3 (Faturalanan tüketimin illere ve tüketici türüne göre dağılımı; PDF Tablo 1.14), MWh. Nüfus: TÜİK ADNKS 2025.",
+"source_tr": "Tüketim: EPDK, 2025 Yılı Elektrik Piyasası Gelişim Raporu eki, Tablo 3 (Faturalanan tüketimin illere ve tüketici türüne göre dağılımı; PDF Tablo 1.14), MWh. Nüfus: TÜİK ADNKS 2025. Kurulu güç (yıl sonu) ve üretim: aynı rapor, Tablo 1.3 (lisanslı MW), 1.6 (lisanssız MW), 1.2 (lisanslı üretim), 1.8 (lisanssız brüt üretim). Lisanssız kaynak kırılımı: EPDK Aralık 2025 Aylık Sektör Raporu, Tablo 1.9.",
 "note_tr": [
 "Faturalanan tüketimdir: şebeke kayıpları, üreticilerin kendi tüketimi ve santral iç ihtiyacı hariç.",
 "Elektrik ulusal şebekede dolaşır; il üretimi ile il tüketimi arasındaki fark bir 'açık' ya da 'fazla' göstergesidir, ilin kendi elektriğini kullandığı anlamına gelmez.",
 "İl bazında karbon emisyonu için resmî veri kullanılmadı; ulusal şebeke yoğunluğu × il tüketimi il emisyonu değildir ve burada hesaplanmadı.",
 "Kamu/özel hizmet ve diğer: ticarethane ile resmi daireler ayrı verilmemiştir (EPDK sınıflaması).",
+"Kaynak türüne göre il kurulu gücü/üretimi yalnız lisanssız santraller için yayımlanıyor; lisanslı santraller (Türkiye kurulu gücünün ~%80'i) il başına yalnız toplam olarak var. Bu yüzden il yenilenebilir üretimi ve 'yenilenebilir / tüketim' oranı hesaplanmadı (null).",
+"Lisanssız kaynak kırılımı aylık rapordan (toplam 23,3 GW), lisanssız toplam yıllık rapordan (24,0 GW); EPDK düzeltmeler nedeniyle raporlar arası fark olabileceğini belirtiyor.",
+"Üretim − tüketim farkı fiziksel bir 'açık' değildir: üretim brüt (lisanssızda) ve santral iç tüketimi dahil, tüketim faturalanandır (kayıplar hariç). Ülke toplamında üretim (354,6 TWh) tüketimden (288,5 TWh) büyüktür.",
 "EPDK: 'Bu raporda yer alan tüm bilgi, tablo ve şekillerin her hakkı saklıdır. Kaynak gösterilmeden kullanılamaz.'"
 ],
 "provinces": [
@@ -26,14 +29,29 @@
 "population": 2283609,
 "population_year": 2025,
 "per_capita_kwh": 3754,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 5245.9,
+"lisanssiz": 591.0,
+"toplam": 5836.8
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 2.6,
+"dogalgaz": 13.1,
+"gunes": 562.4,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 12.6
+},
+"unlicensed_renewable_capacity_mw": 565.0,
+"generation_mwh": 27420290,
+"generation_licensed_mwh": 26879520,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -18846708,
+"generation_over_consumption": 3.198,
+"flags_tr": []
 },
 {
 "plaka": 2,
@@ -51,14 +69,29 @@
 "population": 617821,
 "population_year": 2025,
 "per_capita_kwh": 2420,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 258.6,
+"lisanssiz": 189.2,
+"toplam": 447.9
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 189.2,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 189.2,
+"generation_mwh": 600610,
+"generation_licensed_mwh": 353320,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 894688,
+"generation_over_consumption": 0.402,
+"flags_tr": []
 },
 {
 "plaka": 3,
@@ -76,14 +109,29 @@
 "population": 751808,
 "population_year": 2025,
 "per_capita_kwh": 3010,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 468.4,
+"lisanssiz": 611.8,
+"toplam": 1080.2
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 611.0,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 611.0,
+"generation_mwh": 2574070,
+"generation_licensed_mwh": 1595010,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -311297,
+"generation_over_consumption": 1.138,
+"flags_tr": []
 },
 {
 "plaka": 4,
@@ -101,14 +149,29 @@
 "population": 491489,
 "population_year": 2025,
 "per_capita_kwh": 1150,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 61.3,
+"lisanssiz": 181.4,
+"toplam": 242.7
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 181.4,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 181.4,
+"generation_mwh": 214770,
+"generation_licensed_mwh": 147230,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 350299,
+"generation_over_consumption": 0.38,
+"flags_tr": []
 },
 {
 "plaka": 5,
@@ -126,14 +189,29 @@
 "population": 342242,
 "population_year": 2025,
 "per_capita_kwh": 2074,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 318.2,
+"lisanssiz": 155.6,
+"toplam": 473.8
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 4.0,
+"gunes": 145.3,
+"hidro": 2.7,
+"ruzgar": 1.8,
+"linyit": 1.8
+},
+"unlicensed_renewable_capacity_mw": 149.8,
+"generation_mwh": 851350,
+"generation_licensed_mwh": 634110,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -141425,
+"generation_over_consumption": 1.199,
+"flags_tr": []
 },
 {
 "plaka": 6,
@@ -151,14 +229,29 @@
 "population": 5910320,
 "population_year": 2025,
 "per_capita_kwh": 2899,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 2464.7,
+"lisanssiz": 1174.5,
+"toplam": 3639.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.9,
+"dogalgaz": 45.1,
+"gunes": 1112.2,
+"hidro": 1.6,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 1114.7,
+"generation_mwh": 11036060,
+"generation_licensed_mwh": 9516290,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 6100624,
+"generation_over_consumption": 0.644,
+"flags_tr": []
 },
 {
 "plaka": 7,
@@ -176,14 +269,29 @@
 "population": 2777677,
 "population_year": 2025,
 "per_capita_kwh": 4173,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 1835.0,
+"lisanssiz": 542.5,
+"toplam": 2377.5
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 20.6,
+"gunes": 509.7,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 509.7,
+"generation_mwh": 6359210,
+"generation_licensed_mwh": 5780950,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 5230740,
+"generation_over_consumption": 0.549,
+"flags_tr": []
 },
 {
 "plaka": 8,
@@ -201,14 +309,29 @@
 "population": 167531,
 "population_year": 2025,
 "per_capita_kwh": 2301,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 2635.3,
+"lisanssiz": 1.2,
+"toplam": 2636.5
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 1.2,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 1.2,
+"generation_mwh": 8894390,
+"generation_licensed_mwh": 8892670,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -8508974,
+"generation_over_consumption": 23.077,
+"flags_tr": []
 },
 {
 "plaka": 9,
@@ -226,14 +349,29 @@
 "population": 1172107,
 "population_year": 2025,
 "per_capita_kwh": 3035,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 1733.6,
+"lisanssiz": 293.8,
+"toplam": 2027.5
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 2.8,
+"dogalgaz": 0.0,
+"gunes": 282.0,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 284.8,
+"generation_mwh": 8081690,
+"generation_licensed_mwh": 7716710,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -4524315,
+"generation_over_consumption": 2.272,
+"flags_tr": []
 },
 {
 "plaka": 10,
@@ -251,14 +389,29 @@
 "population": 1284517,
 "population_year": 2025,
 "per_capita_kwh": 3449,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 3143.6,
+"lisanssiz": 439.6,
+"toplam": 3583.2
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.5,
+"dogalgaz": 13.5,
+"gunes": 388.2,
+"hidro": 0.0,
+"ruzgar": 33.3,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 422.0,
+"generation_mwh": 13354050,
+"generation_licensed_mwh": 12839350,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -8923921,
+"generation_over_consumption": 3.014,
+"flags_tr": []
 },
 {
 "plaka": 11,
@@ -276,14 +429,29 @@
 "population": 228995,
 "population_year": 2025,
 "per_capita_kwh": 10234,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 279.8,
+"lisanssiz": 240.3,
+"toplam": 520.0
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 229.2,
+"hidro": 0.0,
+"ruzgar": 11.1,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 240.3,
+"generation_mwh": 860380,
+"generation_licensed_mwh": 616290,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 1483169,
+"generation_over_consumption": 0.367,
+"flags_tr": []
 },
 {
 "plaka": 12,
@@ -301,14 +469,29 @@
 "population": 282299,
 "population_year": 2025,
 "per_capita_kwh": 1326,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 1373.6,
+"lisanssiz": 50.7,
+"toplam": 1424.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 50.0,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 50.0,
+"generation_mwh": 2640740,
+"generation_licensed_mwh": 2567440,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -2266456,
+"generation_over_consumption": 7.055,
+"flags_tr": []
 },
 {
 "plaka": 13,
@@ -326,14 +509,29 @@
 "population": 360423,
 "population_year": 2025,
 "per_capita_kwh": 1561,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 135.2,
+"lisanssiz": 77.9,
+"toplam": 213.1
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 77.9,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 77.9,
+"generation_mwh": 502270,
+"generation_licensed_mwh": 373460,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 60411,
+"generation_over_consumption": 0.893,
+"flags_tr": []
 },
 {
 "plaka": 14,
@@ -351,14 +549,29 @@
 "population": 327173,
 "population_year": 2025,
 "per_capita_kwh": 3966,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 550.8,
+"lisanssiz": 83.8,
+"toplam": 634.6
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 4.3,
+"gunes": 79.2,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 79.2,
+"generation_mwh": 2527400,
+"generation_licensed_mwh": 2475090,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -1229845,
+"generation_over_consumption": 1.948,
+"flags_tr": []
 },
 {
 "plaka": 15,
@@ -376,14 +589,29 @@
 "population": 277226,
 "population_year": 2025,
 "per_capita_kwh": 3629,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 131.7,
+"lisanssiz": 297.1,
+"toplam": 428.9
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 296.7,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 296.7,
+"generation_mwh": 637080,
+"generation_licensed_mwh": 217860,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 369022,
+"generation_over_consumption": 0.633,
+"flags_tr": []
 },
 {
 "plaka": 16,
@@ -401,14 +629,29 @@
 "population": 3263011,
 "population_year": 2025,
 "per_capita_kwh": 4247,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 2636.3,
+"lisanssiz": 609.7,
+"toplam": 3246.0
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.4,
+"dogalgaz": 26.0,
+"gunes": 576.5,
+"hidro": 2.4,
+"ruzgar": 3.5,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 582.8,
+"generation_mwh": 8711320,
+"generation_licensed_mwh": 8303330,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 5146117,
+"generation_over_consumption": 0.629,
+"flags_tr": []
 },
 {
 "plaka": 17,
@@ -426,14 +669,29 @@
 "population": 573976,
 "population_year": 2025,
 "per_capita_kwh": 3249,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 5015.8,
+"lisanssiz": 94.0,
+"toplam": 5109.8
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 1.1,
+"gunes": 70.9,
+"hidro": 0.0,
+"ruzgar": 21.9,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 92.8,
+"generation_mwh": 29880590,
+"generation_licensed_mwh": 29752130,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -28015724,
+"generation_over_consumption": 16.023,
+"flags_tr": []
 },
 {
 "plaka": 18,
@@ -451,14 +709,29 @@
 "population": 200549,
 "population_year": 2025,
 "per_capita_kwh": 3288,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 98.5,
+"lisanssiz": 186.1,
+"toplam": 284.6
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 2.3,
+"gunes": 184.7,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 184.7,
+"generation_mwh": 383590,
+"generation_licensed_mwh": 152030,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 275794,
+"generation_over_consumption": 0.582,
+"flags_tr": []
 },
 {
 "plaka": 19,
@@ -476,14 +749,29 @@
 "population": 519590,
 "population_year": 2025,
 "per_capita_kwh": 1885,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 450.3,
+"lisanssiz": 311.4,
+"toplam": 761.6
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 1.2,
+"gunes": 310.9,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 310.9,
+"generation_mwh": 606870,
+"generation_licensed_mwh": 197360,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 372683,
+"generation_over_consumption": 0.62,
+"flags_tr": []
 },
 {
 "plaka": 20,
@@ -501,14 +789,29 @@
 "population": 1060975,
 "population_year": 2025,
 "per_capita_kwh": 3541,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 1593.7,
+"lisanssiz": 632.4,
+"toplam": 2226.1
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 630.4,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 630.4,
+"generation_mwh": 8027140,
+"generation_licensed_mwh": 7370540,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -4269821,
+"generation_over_consumption": 2.136,
+"flags_tr": []
 },
 {
 "plaka": 21,
@@ -526,14 +829,29 @@
 "population": 1852356,
 "population_year": 2025,
 "per_capita_kwh": 1937,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 2278.6,
+"lisanssiz": 269.5,
+"toplam": 2548.1
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 260.8,
+"hidro": 0.6,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 261.4,
+"generation_mwh": 5409510,
+"generation_licensed_mwh": 5002720,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -1821475,
+"generation_over_consumption": 1.508,
+"flags_tr": []
 },
 {
 "plaka": 22,
@@ -551,14 +869,29 @@
 "population": 422438,
 "population_year": 2025,
 "per_capita_kwh": 3403,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 190.8,
+"lisanssiz": 49.6,
+"toplam": 240.4
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.8,
+"gunes": 43.1,
+"hidro": 0.0,
+"ruzgar": 0.7,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 43.8,
+"generation_mwh": 706320,
+"generation_licensed_mwh": 647550,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 731214,
+"generation_over_consumption": 0.491,
+"flags_tr": []
 },
 {
 "plaka": 23,
@@ -576,14 +909,29 @@
 "population": 605678,
 "population_year": 2025,
 "per_capita_kwh": 2660,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 2507.1,
+"lisanssiz": 394.8,
+"toplam": 2902.0
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 376.7,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 376.7,
+"generation_mwh": 6246280,
+"generation_licensed_mwh": 5731560,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -4635101,
+"generation_over_consumption": 3.877,
+"flags_tr": []
 },
 {
 "plaka": 24,
@@ -601,14 +949,29 @@
 "population": 239625,
 "population_year": 2025,
 "per_capita_kwh": 1959,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 335.5,
+"lisanssiz": 180.9,
+"toplam": 516.5
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 175.0,
+"hidro": 6.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 181.0,
+"generation_mwh": 1032790,
+"generation_licensed_mwh": 895040,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -563416,
+"generation_over_consumption": 2.2,
+"flags_tr": []
 },
 {
 "plaka": 25,
@@ -626,14 +989,29 @@
 "population": 736877,
 "population_year": 2025,
 "per_capita_kwh": 1535,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 579.3,
+"lisanssiz": 453.4,
+"toplam": 1032.7
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 5.8,
+"gunes": 439.5,
+"hidro": 8.2,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 447.7,
+"generation_mwh": 1780400,
+"generation_licensed_mwh": 1297270,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -649488,
+"generation_over_consumption": 1.574,
+"flags_tr": []
 },
 {
 "plaka": 26,
@@ -651,14 +1029,29 @@
 "population": 927956,
 "population_year": 2025,
 "per_capita_kwh": 3926,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 690.3,
+"lisanssiz": 781.1,
+"toplam": 1471.4
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 11.3,
+"dogalgaz": 6.0,
+"gunes": 697.8,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 709.1,
+"generation_mwh": 1893010,
+"generation_licensed_mwh": 1283150,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 1750138,
+"generation_over_consumption": 0.52,
+"flags_tr": []
 },
 {
 "plaka": 27,
@@ -676,14 +1069,29 @@
 "population": 2222415,
 "population_year": 2025,
 "per_capita_kwh": 4140,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 384.6,
+"lisanssiz": 1248.7,
+"toplam": 1633.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 7.4,
+"gunes": 1241.3,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 1241.3,
+"generation_mwh": 2066820,
+"generation_licensed_mwh": 687070,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 7134000,
+"generation_over_consumption": 0.225,
+"flags_tr": []
 },
 {
 "plaka": 28,
@@ -701,14 +1109,29 @@
 "population": 455074,
 "population_year": 2025,
 "per_capita_kwh": 1770,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 907.3,
+"lisanssiz": 34.0,
+"toplam": 941.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 34.0,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 34.0,
+"generation_mwh": 2202960,
+"generation_licensed_mwh": 2159560,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -1397269,
+"generation_over_consumption": 2.734,
+"flags_tr": []
 },
 {
 "plaka": 29,
@@ -726,14 +1149,29 @@
 "population": 138807,
 "population_year": 2025,
 "per_capita_kwh": 2748,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 697.5,
+"lisanssiz": 36.0,
+"toplam": 733.5
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 36.0,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 36.0,
+"generation_mwh": 1630280,
+"generation_licensed_mwh": 1586900,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -1248869,
+"generation_over_consumption": 4.274,
+"flags_tr": []
 },
 {
 "plaka": 30,
@@ -751,14 +1189,29 @@
 "population": 279681,
 "population_year": 2025,
 "per_capita_kwh": 1324,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 67.9,
+"lisanssiz": 0.5,
+"toplam": 68.5
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 0.5,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 0.5,
+"generation_mwh": 119780,
+"generation_licensed_mwh": 119260,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 250433,
+"generation_over_consumption": 0.324,
+"flags_tr": []
 },
 {
 "plaka": 31,
@@ -776,14 +1229,29 @@
 "population": 1577531,
 "population_year": 2025,
 "per_capita_kwh": 5666,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 3118.5,
+"lisanssiz": 110.0,
+"toplam": 3228.5
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 108.3,
+"hidro": 0.0,
+"ruzgar": 1.8,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 110.1,
+"generation_mwh": 15332760,
+"generation_licensed_mwh": 15227740,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -6394520,
+"generation_over_consumption": 1.715,
+"flags_tr": []
 },
 {
 "plaka": 32,
@@ -801,14 +1269,29 @@
 "population": 445303,
 "population_year": 2025,
 "per_capita_kwh": 2306,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 346.4,
+"lisanssiz": 532.7,
+"toplam": 879.0
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 4.1,
+"gunes": 525.3,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 525.3,
+"generation_mwh": 1549240,
+"generation_licensed_mwh": 592950,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -522397,
+"generation_over_consumption": 1.509,
+"flags_tr": []
 },
 {
 "plaka": 33,
@@ -826,14 +1309,29 @@
 "population": 1956428,
 "population_year": 2025,
 "per_capita_kwh": 3577,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 1090.0,
+"lisanssiz": 508.3,
+"toplam": 1598.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 18.5,
+"dogalgaz": 30.9,
+"gunes": 444.5,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 463.0,
+"generation_mwh": 3613530,
+"generation_licensed_mwh": 2997990,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 3384479,
+"generation_over_consumption": 0.516,
+"flags_tr": []
 },
 {
 "plaka": 34,
@@ -851,14 +1349,29 @@
 "population": 15754053,
 "population_year": 2025,
 "per_capita_kwh": 2830,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 3445.2,
+"lisanssiz": 309.8,
+"toplam": 3755.0
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 78.7,
+"gunes": 219.0,
+"hidro": 0.0,
+"ruzgar": 12.1,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 231.1,
+"generation_mwh": 9420160,
+"generation_licensed_mwh": 9313120,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 35166100,
+"generation_over_consumption": 0.211,
+"flags_tr": []
 },
 {
 "plaka": 35,
@@ -876,14 +1389,29 @@
 "population": 4504185,
 "population_year": 2025,
 "per_capita_kwh": 4009,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 5525.3,
+"lisanssiz": 1024.2,
+"toplam": 6549.5
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.3,
+"dogalgaz": 28.2,
+"gunes": 953.3,
+"hidro": 0.0,
+"ruzgar": 5.3,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 958.9,
+"generation_mwh": 17938900,
+"generation_licensed_mwh": 16730600,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 118659,
+"generation_over_consumption": 0.993,
+"flags_tr": []
 },
 {
 "plaka": 36,
@@ -901,14 +1429,29 @@
 "population": 268991,
 "population_year": 2025,
 "per_capita_kwh": 1379,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 251.7,
+"lisanssiz": 85.5,
+"toplam": 337.1
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 68.5,
+"hidro": 17.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 85.5,
+"generation_mwh": 669130,
+"generation_licensed_mwh": 646410,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -298312,
+"generation_over_consumption": 1.804,
+"flags_tr": []
 },
 {
 "plaka": 37,
@@ -926,14 +1469,29 @@
 "population": 379934,
 "population_year": 2025,
 "per_capita_kwh": 3186,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 140.9,
+"lisanssiz": 50.9,
+"toplam": 191.8
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.2,
+"dogalgaz": 1.6,
+"gunes": 48.8,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 49.0,
+"generation_mwh": 244960,
+"generation_licensed_mwh": 194300,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 965538,
+"generation_over_consumption": 0.202,
+"flags_tr": []
 },
 {
 "plaka": 38,
@@ -951,14 +1509,29 @@
 "population": 1458991,
 "population_year": 2025,
 "per_capita_kwh": 3143,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 715.6,
+"lisanssiz": 1068.1,
+"toplam": 1783.7
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 1.0,
+"dogalgaz": 4.8,
+"gunes": 1013.1,
+"hidro": 0.0,
+"ruzgar": 26.4,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 1040.5,
+"generation_mwh": 3272120,
+"generation_licensed_mwh": 1741980,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 1313300,
+"generation_over_consumption": 0.714,
+"flags_tr": []
 },
 {
 "plaka": 39,
@@ -976,14 +1549,29 @@
 "population": 379595,
 "population_year": 2025,
 "per_capita_kwh": 6422,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 1996.1,
+"lisanssiz": 72.2,
+"toplam": 2068.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 6.0,
+"gunes": 56.1,
+"hidro": 0.0,
+"ruzgar": 9.2,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 65.3,
+"generation_mwh": 7952510,
+"generation_licensed_mwh": 7922340,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -5514626,
+"generation_over_consumption": 3.262,
+"flags_tr": []
 },
 {
 "plaka": 40,
@@ -1001,14 +1589,31 @@
 "population": 242777,
 "population_year": 2025,
 "per_capita_kwh": 2857,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
+"capacity_mw": {
+"lisansli": 340.6,
+"lisanssiz": 165.4,
+"toplam": 506.0
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 1.0,
+"dogalgaz": 0.0,
+"gunes": 164.4,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 165.4,
 "generation_mwh": null,
+"generation_licensed_mwh": 754520,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": null,
+"generation_over_consumption": null,
+"flags_tr": [
+"Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
+]
 },
 {
 "plaka": 41,
@@ -1026,14 +1631,29 @@
 "population": 2161171,
 "population_year": 2025,
 "per_capita_kwh": 6663,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 2152.3,
+"lisanssiz": 266.0,
+"toplam": 2418.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 2.7,
+"dogalgaz": 13.2,
+"gunes": 239.9,
+"hidro": 1.9,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 244.5,
+"generation_mwh": 6589840,
+"generation_licensed_mwh": 6184360,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 7810255,
+"generation_over_consumption": 0.458,
+"flags_tr": []
 },
 {
 "plaka": 42,
@@ -1051,14 +1671,31 @@
 "population": 2343409,
 "population_year": 2025,
 "per_capita_kwh": 4407,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 1709.3,
+"lisanssiz": 1538.3,
+"toplam": 3247.6
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 11.2,
+"gunes": 1529.8,
+"hidro": 2.8,
+"ruzgar": 0.5,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 1533.1,
+"generation_mwh": 8360410,
+"generation_licensed_mwh": 4492410,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 1967993,
+"generation_over_consumption": 0.809,
+"flags_tr": [
+"Lisanssız üretim muhtemelen Kırşehir, Niğde, Aksaray ve Karaman'ınkini de içeriyor (kaynakta belirtilmemiş); fark eksik çıkabilir."
+]
 },
 {
 "plaka": 43,
@@ -1076,14 +1713,29 @@
 "population": 570478,
 "population_year": 2025,
 "per_capita_kwh": 3200,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 1109.0,
+"lisanssiz": 327.1,
+"toplam": 1436.1
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 2.6,
+"dogalgaz": 0.0,
+"gunes": 316.5,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 319.1,
+"generation_mwh": 5611870,
+"generation_licensed_mwh": 5149640,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -3786318,
+"generation_over_consumption": 3.074,
+"flags_tr": []
 },
 {
 "plaka": 44,
@@ -1101,14 +1753,29 @@
 "population": 755854,
 "population_year": 2025,
 "per_capita_kwh": 2559,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 218.8,
+"lisanssiz": 365.1,
+"toplam": 583.9
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 1.0,
+"gunes": 290.6,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 290.6,
+"generation_mwh": 796180,
+"generation_licensed_mwh": 387630,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 1138228,
+"generation_over_consumption": 0.412,
+"flags_tr": []
 },
 {
 "plaka": 45,
@@ -1126,14 +1793,29 @@
 "population": 1477756,
 "population_year": 2025,
 "per_capita_kwh": 3970,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 2972.7,
+"lisanssiz": 934.2,
+"toplam": 3906.9
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 10.3,
+"dogalgaz": 1.2,
+"gunes": 825.5,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 835.8,
+"generation_mwh": 12503800,
+"generation_licensed_mwh": 11365030,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -6636811,
+"generation_over_consumption": 2.131,
+"flags_tr": []
 },
 {
 "plaka": 46,
@@ -1151,14 +1833,29 @@
 "population": 1146278,
 "population_year": 2025,
 "per_capita_kwh": 4074,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 4440.4,
+"lisanssiz": 663.1,
+"toplam": 5103.5
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 1.6,
+"dogalgaz": 31.0,
+"gunes": 624.4,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 626.0,
+"generation_mwh": 5984070,
+"generation_licensed_mwh": 5337370,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -1313707,
+"generation_over_consumption": 1.281,
+"flags_tr": []
 },
 {
 "plaka": 47,
@@ -1176,14 +1873,29 @@
 "population": 903576,
 "population_year": 2025,
 "per_capita_kwh": 2120,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 1423.1,
+"lisanssiz": 121.2,
+"toplam": 1544.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 139.3,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 139.3,
+"generation_mwh": 1875690,
+"generation_licensed_mwh": 1660650,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 39459,
+"generation_over_consumption": 0.979,
+"flags_tr": []
 },
 {
 "plaka": 48,
@@ -1201,14 +1913,29 @@
 "population": 1099547,
 "population_year": 2025,
 "per_capita_kwh": 4194,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 2343.8,
+"lisanssiz": 207.6,
+"toplam": 2551.4
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 206.4,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 206.4,
+"generation_mwh": 11754680,
+"generation_licensed_mwh": 11467600,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -7143168,
+"generation_over_consumption": 2.549,
+"flags_tr": []
 },
 {
 "plaka": 49,
@@ -1226,14 +1953,29 @@
 "population": 389127,
 "population_year": 2025,
 "per_capita_kwh": 1272,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 487.7,
+"lisanssiz": 47.4,
+"toplam": 535.0
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 47.4,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 47.4,
+"generation_mwh": 1009420,
+"generation_licensed_mwh": 968340,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -514638,
+"generation_over_consumption": 2.04,
+"flags_tr": []
 },
 {
 "plaka": 50,
@@ -1251,14 +1993,29 @@
 "population": 320150,
 "population_year": 2025,
 "per_capita_kwh": 3091,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 89.1,
+"lisanssiz": 274.8,
+"toplam": 363.9
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 11.8,
+"dogalgaz": 0.0,
+"gunes": 273.1,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 284.9,
+"generation_mwh": 198770,
+"generation_licensed_mwh": 194680,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 790798,
+"generation_over_consumption": 0.201,
+"flags_tr": []
 },
 {
 "plaka": 51,
@@ -1276,14 +2033,31 @@
 "population": 374492,
 "population_year": 2025,
 "per_capita_kwh": 4418,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
+"capacity_mw": {
+"lisansli": 374.9,
+"lisanssiz": 302.6,
+"toplam": 677.5
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 291.5,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 291.5,
 "generation_mwh": null,
+"generation_licensed_mwh": 715030,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": null,
+"generation_over_consumption": null,
+"flags_tr": [
+"Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
+]
 },
 {
 "plaka": 52,
@@ -1301,14 +2075,29 @@
 "population": 768087,
 "population_year": 2025,
 "per_capita_kwh": 2091,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 544.0,
+"lisanssiz": 9.6,
+"toplam": 553.5
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.9,
+"dogalgaz": 0.0,
+"gunes": 8.7,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 9.6,
+"generation_mwh": 1186380,
+"generation_licensed_mwh": 1182670,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 419552,
+"generation_over_consumption": 0.739,
+"flags_tr": []
 },
 {
 "plaka": 53,
@@ -1326,14 +2115,29 @@
 "population": 346947,
 "population_year": 2025,
 "per_capita_kwh": 2406,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 366.0,
+"lisanssiz": 10.3,
+"toplam": 376.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 7.3,
+"hidro": 3.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 10.3,
+"generation_mwh": 1233750,
+"generation_licensed_mwh": 1214230,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -399062,
+"generation_over_consumption": 1.478,
+"flags_tr": []
 },
 {
 "plaka": 54,
@@ -1351,14 +2155,29 @@
 "population": 1123693,
 "population_year": 2025,
 "per_capita_kwh": 3978,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 2922.9,
+"lisanssiz": 166.2,
+"toplam": 3089.1
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 6.3,
+"gunes": 158.8,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 158.8,
+"generation_mwh": 5598180,
+"generation_licensed_mwh": 5491580,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -1128032,
+"generation_over_consumption": 1.252,
+"flags_tr": []
 },
 {
 "plaka": 55,
@@ -1376,14 +2195,29 @@
 "population": 1392403,
 "population_year": 2025,
 "per_capita_kwh": 2938,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 3015.3,
+"lisanssiz": 151.0,
+"toplam": 3166.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 145.6,
+"hidro": 0.6,
+"ruzgar": 4.5,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 150.7,
+"generation_mwh": 10036120,
+"generation_licensed_mwh": 9857170,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -5944563,
+"generation_over_consumption": 2.453,
+"flags_tr": []
 },
 {
 "plaka": 56,
@@ -1401,14 +2235,29 @@
 "population": 332369,
 "population_year": 2025,
 "per_capita_kwh": 1629,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 793.9,
+"lisanssiz": 84.1,
+"toplam": 878.0
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 58.9,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 58.9,
+"generation_mwh": 1221800,
+"generation_licensed_mwh": 1009700,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -680337,
+"generation_over_consumption": 2.256,
+"flags_tr": []
 },
 {
 "plaka": 57,
@@ -1426,14 +2275,29 @@
 "population": 225848,
 "population_year": 2025,
 "per_capita_kwh": 1947,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 612.6,
+"lisanssiz": 19.4,
+"toplam": 631.9
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 19.4,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 19.4,
+"generation_mwh": 289860,
+"generation_licensed_mwh": 276280,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 149825,
+"generation_over_consumption": 0.659,
+"flags_tr": []
 },
 {
 "plaka": 58,
@@ -1451,14 +2315,29 @@
 "population": 631401,
 "population_year": 2025,
 "per_capita_kwh": 2345,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 1200.8,
+"lisanssiz": 268.5,
+"toplam": 1469.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 2.0,
+"gunes": 266.5,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 266.5,
+"generation_mwh": 3476640,
+"generation_licensed_mwh": 3013390,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -1995999,
+"generation_over_consumption": 2.348,
+"flags_tr": []
 },
 {
 "plaka": 59,
@@ -1476,14 +2355,29 @@
 "population": 1208441,
 "population_year": 2025,
 "per_capita_kwh": 6469,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 1494.3,
+"lisanssiz": 333.8,
+"toplam": 1828.1
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 17.1,
+"gunes": 265.1,
+"hidro": 0.0,
+"ruzgar": 32.9,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 298.0,
+"generation_mwh": 2907130,
+"generation_licensed_mwh": 2709520,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 4910730,
+"generation_over_consumption": 0.372,
+"flags_tr": []
 },
 {
 "plaka": 60,
@@ -1501,14 +2395,29 @@
 "population": 614141,
 "population_year": 2025,
 "per_capita_kwh": 1699,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 713.9,
+"lisanssiz": 93.1,
+"toplam": 807.0
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 2.3,
+"dogalgaz": 0.0,
+"gunes": 87.9,
+"hidro": 0.0,
+"ruzgar": 3.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 93.2,
+"generation_mwh": 2009380,
+"generation_licensed_mwh": 1868970,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -966016,
+"generation_over_consumption": 1.926,
+"flags_tr": []
 },
 {
 "plaka": 61,
@@ -1526,14 +2435,29 @@
 "population": 823323,
 "population_year": 2025,
 "per_capita_kwh": 2025,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 749.6,
+"lisanssiz": 28.8,
+"toplam": 778.4
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 21.6,
+"hidro": 2.5,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 24.1,
+"generation_mwh": 1627330,
+"generation_licensed_mwh": 1595840,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 39822,
+"generation_over_consumption": 0.976,
+"flags_tr": []
 },
 {
 "plaka": 62,
@@ -1551,14 +2475,29 @@
 "population": 85083,
 "population_year": 2025,
 "per_capita_kwh": 1771,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 107.0,
+"lisanssiz": 4.3,
+"toplam": 111.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 4.3,
+"hidro": 0.1,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 4.4,
+"generation_mwh": 291280,
+"generation_licensed_mwh": 283720,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -140591,
+"generation_over_consumption": 1.933,
+"flags_tr": []
 },
 {
 "plaka": 63,
@@ -1576,14 +2515,29 @@
 "population": 2265800,
 "population_year": 2025,
 "per_capita_kwh": 2442,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 3658.5,
+"lisanssiz": 1273.3,
+"toplam": 4931.8
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 1.6,
+"gunes": 1038.7,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 1038.7,
+"generation_mwh": 7522690,
+"generation_licensed_mwh": 5760370,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -1988824,
+"generation_over_consumption": 1.359,
+"flags_tr": []
 },
 {
 "plaka": 64,
@@ -1601,14 +2555,29 @@
 "population": 374405,
 "population_year": 2025,
 "per_capita_kwh": 4600,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 189.6,
+"lisanssiz": 359.8,
+"toplam": 549.4
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 2.1,
+"dogalgaz": 11.0,
+"gunes": 346.6,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 348.7,
+"generation_mwh": 1100190,
+"generation_licensed_mwh": 462090,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 622140,
+"generation_over_consumption": 0.639,
+"flags_tr": []
 },
 {
 "plaka": 65,
@@ -1626,14 +2595,29 @@
 "population": 1112013,
 "population_year": 2025,
 "per_capita_kwh": 1231,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 160.4,
+"lisanssiz": 208.3,
+"toplam": 368.7
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 3.1,
+"gunes": 176.2,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 176.2,
+"generation_mwh": 523660,
+"generation_licensed_mwh": 317520,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 845672,
+"generation_over_consumption": 0.382,
+"flags_tr": []
 },
 {
 "plaka": 66,
@@ -1651,14 +2635,29 @@
 "population": 413208,
 "population_year": 2025,
 "per_capita_kwh": 2119,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 172.4,
+"lisanssiz": 311.0,
+"toplam": 483.4
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 306.1,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 306.1,
+"generation_mwh": 674780,
+"generation_licensed_mwh": 257820,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 200765,
+"generation_over_consumption": 0.771,
+"flags_tr": []
 },
 {
 "plaka": 67,
@@ -1676,14 +2675,29 @@
 "population": 585203,
 "population_year": 2025,
 "per_capita_kwh": 3711,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 3452.0,
+"lisanssiz": 50.3,
+"toplam": 3502.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 50.3,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 50.3,
+"generation_mwh": 23011660,
+"generation_licensed_mwh": 22964460,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -20839871,
+"generation_over_consumption": 10.596,
+"flags_tr": []
 },
 {
 "plaka": 68,
@@ -1701,14 +2715,31 @@
 "population": 441136,
 "population_year": 2025,
 "per_capita_kwh": 3558,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
+"capacity_mw": {
+"lisansli": 40.3,
+"lisanssiz": 299.9,
+"toplam": 340.2
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.4,
+"dogalgaz": 0.0,
+"gunes": 301.0,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 301.4,
 "generation_mwh": null,
+"generation_licensed_mwh": 104850,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": null,
+"generation_over_consumption": null,
+"flags_tr": [
+"Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
+]
 },
 {
 "plaka": 69,
@@ -1726,14 +2757,29 @@
 "population": 82836,
 "population_year": 2025,
 "per_capita_kwh": 1409,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 89.7,
+"lisanssiz": 52.0,
+"toplam": 141.7
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 51.7,
+"hidro": 0.3,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 52.0,
+"generation_mwh": 220500,
+"generation_licensed_mwh": 173200,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -103794,
+"generation_over_consumption": 1.889,
+"flags_tr": []
 },
 {
 "plaka": 70,
@@ -1751,14 +2797,31 @@
 "population": 262355,
 "population_year": 2025,
 "per_capita_kwh": 4139,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
+"capacity_mw": {
+"lisansli": 788.3,
+"lisanssiz": 284.8,
+"toplam": 1073.1
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.9,
+"dogalgaz": 2.0,
+"gunes": 282.9,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 283.8,
 "generation_mwh": null,
+"generation_licensed_mwh": 1697250,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": null,
+"generation_over_consumption": null,
+"flags_tr": [
+"Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
+]
 },
 {
 "plaka": 71,
@@ -1776,14 +2839,29 @@
 "population": 282830,
 "population_year": 2025,
 "per_capita_kwh": 2679,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 2098.3,
+"lisanssiz": 131.6,
+"toplam": 2229.9
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 132.1,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 132.1,
+"generation_mwh": 8820210,
+"generation_licensed_mwh": 8669330,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -8062448,
+"generation_over_consumption": 11.64,
+"flags_tr": []
 },
 {
 "plaka": 72,
@@ -1801,14 +2879,29 @@
 "population": 662626,
 "population_year": 2025,
 "per_capita_kwh": 1842,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 63.2,
+"lisanssiz": 83.3,
+"toplam": 146.5
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.5,
+"dogalgaz": 0.0,
+"gunes": 67.2,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 67.7,
+"generation_mwh": 215990,
+"generation_licensed_mwh": 99840,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 1004752,
+"generation_over_consumption": 0.177,
+"flags_tr": []
 },
 {
 "plaka": 73,
@@ -1826,14 +2919,29 @@
 "population": 573666,
 "population_year": 2025,
 "per_capita_kwh": 1569,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 447.5,
+"lisanssiz": 32.9,
+"toplam": 480.4
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 31.5,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 31.5,
+"generation_mwh": 1850980,
+"generation_licensed_mwh": 1791060,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -950956,
+"generation_over_consumption": 2.057,
+"flags_tr": []
 },
 {
 "plaka": 74,
@@ -1851,14 +2959,29 @@
 "population": 206663,
 "population_year": 2025,
 "per_capita_kwh": 3555,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 34.3,
+"lisanssiz": 33.1,
+"toplam": 67.4
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 5.0,
+"gunes": 23.8,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 23.8,
+"generation_mwh": 82960,
+"generation_licensed_mwh": 58360,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 651770,
+"generation_over_consumption": 0.113,
+"flags_tr": []
 },
 {
 "plaka": 75,
@@ -1876,14 +2999,29 @@
 "population": 90392,
 "population_year": 2025,
 "per_capita_kwh": 1619,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 235.9,
+"lisanssiz": 7.2,
+"toplam": 243.2
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 7.2,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 7.2,
+"generation_mwh": 584340,
+"generation_licensed_mwh": 576750,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -438030,
+"generation_over_consumption": 3.994,
+"flags_tr": []
 },
 {
 "plaka": 76,
@@ -1901,14 +3039,29 @@
 "population": 205071,
 "population_year": 2025,
 "per_capita_kwh": 1268,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 23.8,
+"lisanssiz": 9.3,
+"toplam": 33.0
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 9.3,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 9.3,
+"generation_mwh": 51530,
+"generation_licensed_mwh": 44200,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 208418,
+"generation_over_consumption": 0.198,
+"flags_tr": []
 },
 {
 "plaka": 77,
@@ -1926,14 +3079,29 @@
 "population": 311635,
 "population_year": 2025,
 "per_capita_kwh": 3028,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 406.0,
+"lisanssiz": 23.6,
+"toplam": 429.6
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 4.2,
+"dogalgaz": 0.0,
+"gunes": 19.4,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 23.6,
+"generation_mwh": 1524690,
+"generation_licensed_mwh": 1518560,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": -581205,
+"generation_over_consumption": 1.616,
+"flags_tr": []
 },
 {
 "plaka": 78,
@@ -1951,14 +3119,29 @@
 "population": 249614,
 "population_year": 2025,
 "per_capita_kwh": 4599,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 186.0,
+"lisanssiz": 33.4,
+"toplam": 219.3
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 33.4,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 33.4,
+"generation_mwh": 921000,
+"generation_licensed_mwh": 876260,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 226953,
+"generation_over_consumption": 0.802,
+"flags_tr": []
 },
 {
 "plaka": 79,
@@ -1976,14 +3159,31 @@
 "population": 157363,
 "population_year": 2025,
 "per_capita_kwh": 3928,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 0.0,
+"lisanssiz": 125.9,
+"toplam": 125.9
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 1.2,
+"dogalgaz": 0.0,
+"gunes": 114.3,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 115.5,
+"generation_mwh": 152610,
+"generation_licensed_mwh": 0,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 465585,
+"generation_over_consumption": 0.247,
+"flags_tr": [
+"Lisanslı kurulu güç ve üretim tablolarında Kilis yok; diğer 80 ilin toplamı tablo toplamına eşit olduğundan 0 alındı."
+]
 },
 {
 "plaka": 80,
@@ -2001,14 +3201,29 @@
 "population": 564123,
 "population_year": 2025,
 "per_capita_kwh": 7363,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 1082.3,
+"lisanssiz": 280.4,
+"toplam": 1362.7
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 0.0,
+"gunes": 285.0,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 285.0,
+"generation_mwh": 1997600,
+"generation_licensed_mwh": 1784950,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 2156040,
+"generation_over_consumption": 0.481,
+"flags_tr": []
 },
 {
 "plaka": 81,
@@ -2026,14 +3241,29 @@
 "population": 415622,
 "population_year": 2025,
 "per_capita_kwh": 3285,
-"capacity_mw": null,
-"capacity_year": null,
-"renewable_capacity_mw": null,
-"generation_mwh": null,
+"capacity_mw": {
+"lisansli": 126.2,
+"lisanssiz": 76.7,
+"toplam": 202.9
+},
+"capacity_year": 2025,
+"unlicensed_capacity_by_source_mw": {
+"biyokutle": 0.0,
+"dogalgaz": 6.0,
+"gunes": 69.3,
+"hidro": 0.0,
+"ruzgar": 0.0,
+"linyit": 0.0
+},
+"unlicensed_renewable_capacity_mw": 69.3,
+"generation_mwh": 249200,
+"generation_licensed_mwh": 211430,
+"generation_year": 2025,
 "renewable_generation_mwh": null,
-"generation_year": null,
 "renewable_share_of_consumption": null,
-"consumption_minus_generation_mwh": null
+"consumption_minus_generation_mwh": 1116208,
+"generation_over_consumption": 0.183,
+"flags_tr": []
 }
 ]
 }

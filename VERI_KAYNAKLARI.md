@@ -38,6 +38,10 @@ Kıyaslanabilirlik: para birimi yılları farklıdır (2025 / 2018 / 2024 cari) 
 | # | Veri | Kaynak | Lisans | Not |
 |---|------|--------|--------|-----|
 | 24 | İl bazında faturalanan elektrik tüketimi 2025 ve 2024, 5 tüketici türü (MWh) | EPDK, *2025 Yılı Elektrik Piyasası Gelişim Raporu*, Excel eki "Tablo 3" (PDF Tablo 1.14). Liste sayfası: https://www.epdk.gov.tr/Detay/Icerik/3-0-24/elektrikyillik-sektor-raporu | "Bu raporda yer alan tüm bilgi, tablo ve şekillerin her hakkı saklıdır. Kaynak gösterilmeden kullanılamaz." Atıfla kullanılır, açık lisans değildir | 81 il toplamı 288.479,96 GWh, rapor toplamıyla aynı. Kayıplar ve iç ihtiyaç hariç. Ham dosya: `data/raw/province_consumption.csv`, `province_energy_src/` |
+| 25 | İl bazında kurulu güç 2025 yıl sonu (lisanslı ve lisanssız toplam, MW) ve üretim 2025 (lisanslı, lisanssız brüt) | EPDK, *2025 Yılı Elektrik Piyasası Gelişim Raporu*, Tablo 1.3, 1.6, 1.2, 1.8 (PDF'ten pdfplumber ile okundu) | #24 ile aynı (atıf zorunlu) | 81 il toplamı 123.168 MW ve 354,6 TWh, rapor toplamlarıyla aynı. Kilis lisanslı tabloda yok (0 alındı). Kırşehir, Niğde, Aksaray, Karaman lisanssız üretimi ayrı verilmemiş. Ham: `data/raw/province_capacity.csv`, `province_generation.csv`, `province_capacity_SOURCE.txt` |
+| 26 | İl bazında lisanssız kurulu güç, kaynak türüne göre (Aralık 2025 sonu) | EPDK, *Elektrik Piyasası Aralık 2025 Aylık Sektör Raporu*, Tablo 1.9 (.docx) | #24 ile aynı | Toplam 23.300 MW (yıllık raporda 24.033 MW; EPDK düzeltme farkı). Lisanslı santraller için il × kaynak tablosu bulunamadı |
+
+İl bazında elektrik kaynaklı CO2 için resmî veri bulunamadı (TÜİK sera gazı istatistikleri ulusal; Bakanlık yalnız ulusal şebeke emisyon katsayısı yayımlıyor). Hesaplanmadı.
 
 ## Ek Kaggle setleri (14.12.2026, planlama oturumu indirdi)
 

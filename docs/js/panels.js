@@ -64,21 +64,21 @@
   function computeRecs(opts) {
     opts = opts || {};
     var budget = opts.budgetMW || 10000, cap = opts.capMW || 2000, nuc = opts.nuclearMW == null ? 4800 : opts.nuclearMW;
-    var windShare = opts.windShare == null ? 0.7 : opts.windShare;
+    var windShare = opts.windShare == null ? 0.7 : opts.windShare, noWind = opts.noWind || [];
     var out = { nuc: E().evaluate({ add: {}, nuclearMW: nuc }), params: { budget: budget, cap: cap, nuc: nuc, windShare: windShare } };
-    return E().optimize({ budgetMW: budget, capMW: cap, nuclearMW: nuc, onProgress: opts.onProgress && function (f) { opts.onProgress(f * 0.5); } })
+    return E().optimize({ budgetMW: budget, capMW: cap, nuclearMW: nuc, noWind: noWind, onProgress: opts.onProgress && function (f) { opts.onProgress(f * 0.5); } })
       .then(function (add) {
         out.max = { add: add, R: E().evaluate({ add: add, nuclearMW: nuc }) };
-        return mixPlacement(budget, windShare, cap, nuc, opts.onProgress && function (f) { opts.onProgress(0.5 + f * 0.5); });
+        return mixPlacement(budget, windShare, cap, nuc, noWind, opts.onProgress && function (f) { opts.onProgress(0.5 + f * 0.5); });
       }).then(function (add) {
         out.balanced = { add: add, R: E().evaluate({ add: add, nuclearMW: nuc }) };
         return out;
       });
   }
   /* Önce rüzgâr payı, üstüne güneş payı optimize edilir. */
-  function mixPlacement(budget, windShare, cap, nuc, onProgress) {
+  function mixPlacement(budget, windShare, cap, nuc, noWind, onProgress) {
     var wMW = Math.round(budget * windShare / 100) * 100, sMW = budget - wMW;
-    return E().optimize({ budgetMW: wMW, capMW: cap, kinds: ['wind'], nuclearMW: nuc, onProgress: onProgress && function (f) { onProgress(f * 0.5); } })
+    return E().optimize({ budgetMW: wMW, capMW: cap, kinds: ['wind'], noWind: noWind || [], nuclearMW: nuc, onProgress: onProgress && function (f) { onProgress(f * 0.5); } })
       .then(function (wa) { return E().optimize({ budgetMW: sMW, capMW: cap, kinds: ['solar'], baseAdd: wa, nuclearMW: nuc, onProgress: onProgress && function (f) { onProgress(0.5 + f * 0.5); } }); });
   }
 
@@ -129,13 +129,13 @@
       '</div>';
     el.innerHTML = html;
     fillMix(el.querySelector('#pn-mix'), ctx);
-    fillUSD(el.querySelector('#pn-usd'));
+    fillUSD(el.querySelector('#pn-usd'), ctx.noWind || []);
   }
   function fillMix(box, ctx) {
     var shares = [1, 0.7, 0.5, 0.3, 0];
     var nuc = ctx.nuclearMW == null ? 4800 : ctx.nuclearMW;
     var run = mixCache || (mixCache = shares.reduce(function (p, w) {
-      return p.then(function (rows) { return mixPlacement(10000, w, 2000, nuc).then(function (add) { rows.push({ w: w, R: E().evaluate({ add: add, nuclearMW: nuc }) }); return rows; }); });
+      return p.then(function (rows) { return mixPlacement(10000, w, 2000, nuc, ctx.noWind || []).then(function (add) { rows.push({ w: w, R: E().evaluate({ add: add, nuclearMW: nuc }) }); return rows; }); });
     }, Promise.resolve([])));
     run.then(function (rows) {
       var best = Math.max.apply(null, rows.map(function (r) { return r.R.avoided_t; }));
@@ -145,7 +145,7 @@
         }).join('') + '</tbody></table></div><p class="pn-note">Güneş öğlen, rüzgâr çoğunlukla gece ve kışın üretir; karışım, aynı saatlerde yığılan fazlayı azaltır ama MW başına önlenen CO₂\'yi düşürür.</p>';
     });
   }
-  function fillUSD(box) {
+  function fillUSD(box, noWind) {
     getJSON('costs.json').then(function (costs) {
       var T = costs && costs.technologies;
       if (!T || !(T.solar && T.solar.capex_usd_per_kw > 0 && T.wind && T.wind.capex_usd_per_kw > 0 && T.nuclear && T.nuclear.capex_usd_per_kw > 0)) {
@@ -158,7 +158,7 @@
           var mw = 1e9 / (usdkw * 1000);
           if (kind === 'nuclear') { var R = E().evaluate({ add: {}, nuclearMW: mw }); rows.push({ label: label, mw: mw, R: R, life: life, src: src }); return Promise.resolve(); }
           var mw100 = Math.floor(mw / 100) * 100;
-          return E().optimize({ budgetMW: mw100, capMW: 2000, kinds: [kind] }).then(function (a) { rows.push({ label: label, mw: mw100, R: E().evaluate({ add: a }), life: life, src: src, add: a }); });
+          return E().optimize({ budgetMW: mw100, capMW: 2000, kinds: [kind], noWind: noWind }).then(function (a) { rows.push({ label: label, mw: mw100, R: E().evaluate({ add: a }), life: life, src: src, add: a }); });
         }
         var A = costs.akkuyu;
         return one('Nükleer (IEA/NEA)', 'nuclear', T.nuclear.capex_usd_per_kw, T.nuclear.lifetime_years, nf0.format(T.nuclear.capex_usd_per_kw) + ' $/kW')
@@ -189,13 +189,33 @@
     lv = lv || {}; ms = ms || {}; alt = alt || {};
     var dm = alt.daily_mean_diffs || {}, an = alt.anomaly_from_month_hour_mean || {};
     var pct = function (v) { return v == null ? '—' : '%' + nf1.format(v * 100); };
-    return '<h3>' + esc(title) + '</h3><div class="pn-scroll"><table><thead><tr><th>Kaynak</th><th>Düzey R²</th><th>Hata / ort.</th><th>Pay: saatlik fark</th><th>Günlük fark</th><th>Ay-saat anomalisi</th><th>Model payı</th><th>Fark (puan)</th></tr></thead><tbody>' +
+    return '<h3>' + esc(title) + '</h3><div class="pn-scroll"><table><thead><tr><th>Kaynak</th><th>Düzey R²</th><th>Ort. saatlik hata</th><th>Hata / ort.</th><th>Pay: saatlik fark</th><th>Günlük fark</th><th>Ay-saat anomalisi</th><th>Model payı</th><th>Fark (puan)</th></tr></thead><tbody>' +
       Object.keys(SRC).filter(function (k) { return lv[k] || ms[k]; }).map(function (k) {
         var L = lv[k] || {}, S = ms[k] || {};
         var rc = L.R2 == null ? '' : (L.R2 < 0 ? 'is-neg' : (L.R2 < 0.5 ? 'is-weak' : ''));
         var dc = S.diff_pts != null && Math.abs(S.diff_pts) > 15 ? 'is-weak' : '';
-        return '<tr><td>' + SRC[k] + '</td><td class="' + rc + '">' + num(L.R2, nf3) + '</td><td>' + (L.MAE_pct_of_mean == null ? '—' : '%' + nf1.format(L.MAE_pct_of_mean)) + '</td><td>' + pct(S.empirical) + '</td><td>' + pct(dm[k]) + '</td><td>' + pct(an[k]) + '</td><td>' + pct(S.model_normalized) + '</td><td class="' + dc + '">' + (S.diff_pts == null ? '—' : nf1.format(S.diff_pts)) + '</td></tr>';
+        return '<tr><td>' + SRC[k] + '</td><td class="' + rc + '">' + num(L.R2, nf3) + '</td><td>' + (L.MAE_MWh == null ? '—' : nf0.format(L.MAE_MWh) + ' MW') + '</td><td>' + (L.MAE_pct_of_mean == null ? '—' : '%' + nf1.format(L.MAE_pct_of_mean)) + '</td><td>' + pct(S.empirical) + '</td><td>' + pct(dm[k]) + '</td><td>' + pct(an[k]) + '</td><td>' + pct(S.model_normalized) + '</td><td class="' + dc + '">' + (S.diff_pts == null ? '—' : nf1.format(S.diff_pts)) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
+  }
+
+  /* Gerçek verideki gaz payı aralığı: saatlik fark, günlük fark, ay-saat anomalisi */
+  function gasRange(M) {
+    var a = [], s = M.marginal_shares_2023 && M.marginal_shares_2023.tum && M.marginal_shares_2023.tum.shares, alt = M.marginal_shares_2023_alt_empirical || {};
+    if (s && s.natural_gas && s.natural_gas.empirical != null) a.push(s.natural_gas.empirical);
+    ['daily_mean_diffs', 'anomaly_from_month_hour_mean'].forEach(function (k) { if (alt[k] && alt[k].natural_gas != null) a.push(alt[k].natural_gas); });
+    if (!a.length) return '—';
+    return '%' + nf0.format(Math.min.apply(null, a) * 100) + '–' + nf0.format(Math.max.apply(null, a) * 100);
+  }
+  /* Basit yöntem (eklenen MWh × ortalama yoğunluk) ile model kıyası; yapı bilinmiyorsa genel tablo */
+  function baselineHTML(B) {
+    var rows = Array.isArray(B) ? B : (Array.isArray(B.rows) ? B.rows : null);
+    var h = '<h3>Basit yöntemle kıyas ' + TAG + '</h3><p class="pn-sub">Basit yöntem: eklenen enerji × 2023 ortalama karbon yoğunluğu. Küçük eklemede ikisi yakın; büyük eklemede basit yöntem fazla tahmin eder, çünkü üretim fazlasını göremez.</p>';
+    var note = B.note_tr ? '<p class="pn-note">' + esc(Array.isArray(B.note_tr) ? B.note_tr.join(' ') : B.note_tr) + '</p>' : '';
+    if (!rows || !rows.length) return h + note;
+    var LBL = { added_GW: 'Eklenen sabit güç (GW)', added_TWh: 'Enerji (TWh)', simple_avg_intensity_MtCO2: 'Basit yöntem (Mt)', model_MtCO2: 'Model (Mt)', model_over_simple: 'Model / basit', surplus_TWh: 'Üretim fazlası (TWh)', hydro_deferred_TWh: 'Ertelenen hidro (TWh)' };
+    var keys = Object.keys(rows[0]);
+    return h + '<div class="pn-scroll"><table><thead><tr>' + keys.map(function (k) { return '<th>' + esc(LBL[k] || k) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr>' + keys.map(function (k) { var v = r[k]; return '<td>' + (typeof v === 'number' ? (Math.abs(v) >= 100 ? nf0.format(v) : nf2.format(v)) : esc(v)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' + note;
   }
   function list(arr, prefix) { return (arr || []).map(function (s) { return '<li>' + esc((prefix || '') + s) + '</li>'; }).join(''); }
   function method(el, D) {
@@ -209,6 +229,9 @@
         '<li><b>Şebekenin tepkisi:</b> 2018–2023 saatlik EPİAŞ verisiyle, kalan yük değişince hangi santralin üretiminin ne kadar değiştiği öğrenildi (makine öğrenmesi). Bu tepki 0–30 GW eklemede saat saat tabloya döküldü.</li>' +
         '<li><b>Konum:</b> 81 il için 2023 saatlik güneş ve rüzgâr kapasite faktörü (ERA5 yeniden analiz).</li>' +
         '<li><b>Yerleşim:</b> bütçe 100 MW adımlarla, o an en çok CO₂ düşüren il + teknolojiye verilir (matematiksel optimizasyon, yapay zekâ değil).</li></ul>';
+      var gas23 = tum(M.marginal_shares_2023) && tum(M.marginal_shares_2023).natural_gas;
+      h += '<p class="pn-note">Kömür santralleri neredeyse sabit çalıştığı için düzey R² onlarda düşük çıkar; yük değişimini çoğunlukla doğal gaz karşılıyor' +
+        (gas23 ? ' (model ' + '%' + nf0.format(gas23.model_normalized * 100) + ', gerçek veride ' + gasRange(M) + ')' : '') + '. Ortalama saatlik hata MW cinsindendir.</p>';
       h += vTable('Model doğrulama: test yılı 2023', M.level_test_2023, tum(M.marginal_shares_2023), M.marginal_shares_2023_alt_empirical);
       if (T) h += vTable('Model doğrulama: test yılı 2024 (eğitim ' + (T.train_years || '') + ')', T.level, tum(T.marginal_shares), T.marginal_shares_alt_empirical);
       var dev = (M.large_deviations_gt15pts || []).map(function (s) { return '2023: ' + s; }).concat(T && T.large_deviations_gt15pts ? T.large_deviations_gt15pts.map(function (s) { return '2024: ' + s; }) : []);
@@ -221,6 +244,7 @@
             return '<tr><td>' + esc(EL[k] || k) + '</td><td>' + num(v.dataset, nf1) + '</td><td>' + num(v.ember, nf1) + '</td><td class="' + (d != null && Math.abs(d) > 5 ? 'is-weak' : '') + '">' + (d == null ? '—' : (d >= 0 ? '+' : '−') + '%' + nf1.format(Math.abs(d))) + '</td></tr>';
           }).join('') + '</tbody></table></div>';
       }
+      if (M.baseline_comparison) h += baselineHTML(M.baseline_comparison);
       if (cal.label_tr || val.k) {
         h += '<h3>Rüzgâr kalibrasyonu</h3><p>' + esc(cal.label_tr || '') + '</p>';
         if (val.hourly_r_calibrated != null) h += '<p class="pn-sub">Ulusal rüzgâr üretimiyle korelasyon: saatlik r = ' + nf3.format(val.hourly_r_calibrated) + (val.daily_r_calibrated != null ? ', günlük r = ' + nf3.format(val.daily_r_calibrated) : '') + (val.target_fleet_cf != null ? ' · hedef filo kapasite faktörü %' + nf1.format(val.target_fleet_cf * 100) : '') + '</p>';

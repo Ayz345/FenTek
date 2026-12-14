@@ -7,6 +7,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const Sim = window.Sim, E = Sim.engine;
 const BEST = { budgetMW: 10000, capMW: 2000, akkuyuUnits: 4, windShareBalanced: 0.7 };
+const DENSE_LIMIT = 1000;   // kişi/km²: bu yoğunluğun üstündeki illere rüzgâr önerilmez (arazi kısıtı varsayımı)
+let includeDense = false;  // kullanıcı "yoğun kentleri dahil et" ile açabilir
 const UNIT_MW = 1200, BLOCK = 100;
 const AUTO_MS = [9000, 9000, 9000, 9500, 10000, 9000];   // ~55 sn
 const COS = Math.cos(39 * Math.PI / 180);
@@ -25,6 +27,11 @@ const SOLAR_C = new THREE.Color('#cfa86a'), WIND_C = new THREE.Color('#8fb8b4');
 
 /* ---------- Sahne ---------- */
 const canvas = $('scene');
+function webglOk() { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } }
+if (!webglOk()) {
+  $('loader').innerHTML = '<div class="nogl"><b>Bu bilgisayarda 3B harita açılamadı (WebGL yok).</b><br>Aynı veri ve hesaplarla çalışan klasik görünümü kullan:<br><a href="' + (window.KLASIK_URL || '../../klasik/') + '">Klasik görünümü aç →</a></div>';
+  throw new Error('WebGL yok');
+}
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
@@ -172,12 +179,35 @@ const CAM = {
 };
 
 /* ---------- Veri ---------- */
-let D, R0, margS, margW, Rn, recs = null, recsPromise, costs = null, penergy = null, gasShare = 0, totalCO2 = 0, lens = null;
+let D, R0, margS, margW, Rn, recs = null, recsPromise, costs = null, penergy = null, penergyMeta = null, gasShare = 0, totalCO2 = 0, lens = null, density = [], perMWh = null;
+const RAD = Math.PI / 180;
+function ringArea(r) { let a = 0; for (let i = 0; i < r.length; i++) { const p1 = r[i], p2 = r[(i + 1) % r.length]; a += (p2[0] - p1[0]) * RAD * (2 + Math.sin(p1[1] * RAD) + Math.sin(p2[1] * RAD)); } return Math.abs(a * 6371.0088 * 6371.0088 / 2); }
+function computeDensity() {
+  density = new Array(81).fill(null);
+  D.geojson.features.forEach(f => {
+    const pk = f.properties.plaka || parseInt(String(f.properties.shapeISO).slice(3), 10);
+    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    const km2 = polys.reduce((t, p) => t + ringArea(p[0]) - p.slice(1).reduce((u, h) => u + ringArea(h), 0), 0);
+    const pop = (D.provinces[pk - 1] || {}).nufus;
+    density[pk - 1] = pop && km2 ? pop / km2 : null;
+  });
+}
+const denseList = () => density.map((d, i) => d != null && d > DENSE_LIMIT ? i + 1 : 0).filter(Boolean);
+const noWind = () => includeDense ? [] : denseList();
+const unverified = pk => density[pk - 1] != null && density[pk - 1] > DENSE_LIMIT;
 const norm = arr => { let a = Infinity, b = -Infinity; arr.forEach(v => { if (v == null || isNaN(v)) return; a = Math.min(a, v); b = Math.max(b, v); }); return v => (v - a) / (b - a || 1); };
 const top = (arr, n) => Array.from(arr).map((v, i) => ({ plaka: i + 1, v })).sort((x, y) => y.v - x.v).slice(0, n);
 const il = pk => (D.provinces[pk - 1] || {}).il || ('İl ' + pk);
 const relief = t => 0.06 + 0.62 * Math.sqrt(Math.max(0, t));
 const nucMW = () => BEST.akkuyuUnits * UNIT_MW;
+function computePerMWh() {
+  const nuc = D.nuclear && D.nuclear.tco2_per_mw_year > 0 && D.nuclear.mwh_per_mw_year > 0 ? D.nuclear.tco2_per_mw_year / D.nuclear.mwh_per_mw_year : Rn.avoided_t / Rn.added_mwh;
+  const ratio = (m, k) => m.map((v, i) => { const cf = E.annualCF(i + 1, k); return cf > 0 ? v / (cf * 8760) : null; });
+  const rw = ratio(margW, 'wind'), rs = ratio(margS, 'solar');
+  const top15 = top(margW, 15).map(t => rw[t.plaka - 1]).filter(v => v != null);
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  perMWh = { nuc, wind: avg(top15), solar: avg(rs.filter(v => v != null)) };
+}
 function windNote() { const c = D.profiles && D.profiles.meta && D.profiles.meta.wind_calibration; return c && c.label_tr ? c.label_tr : 'Rüzgâr: ERA5 yeniden analiz verisi; iller arası sıralama içindir, saha ölçümü değildir.'; }
 function windR() { const c = D.profiles && D.profiles.meta && D.profiles.meta.wind_calibration; return c && c.validation ? c.validation.daily_r_calibrated : null; }
 const akkuyu = () => (D.nuclearSites || []).find(s => s.id === 'akkuyu') || { lon: 33.54, lat: 36.14 };
@@ -228,7 +258,8 @@ function applyLayer(id) {
   const t5 = top(vals.map(v => v == null ? -Infinity : v), 5);
   const vs = vals.filter(v => v != null);
   sideCard(L.label + ' haritası', rampLegend(fmtVal(Math.min(...vs), L), fmtVal(Math.max(...vs), L), L.unit) + (L.color ? '<div class="row"><i class="sw" style="background:#8fb8b4"></i><span>rüzgâr</span><i class="sw" style="background:#cfa86a"></i><span>güneş</span></div>' : ''),
-    t5.map(t => ({ plaka: t.plaka, v: t.v, txt: fmtVal(t.v, L) })), L.note ? GRID_NOTE : (L.id === 'wind' ? windNote() : ''));
+    t5.map(t => ({ plaka: t.plaka, v: t.v, txt: fmtVal(t.v, L) })),
+    ['cons', 'percap', 'share'].includes(L.id) && penergyMeta ? [].concat(penergyMeta.note_tr || []).join(' ') + (penergyMeta.source_tr ? ' Kaynak: ' + penergyMeta.source_tr : '') : (L.note ? GRID_NOTE : (L.id === 'wind' ? windNote() : '')));
   setHint('Harita: ' + L.label + ' · bölüme dönmek için yol çubuğundan bir adım seç');
 }
 const fmtVal = (v, L) => L.unit === '%' ? '%' + nf0.format(v) : nf0.format(v);
@@ -257,7 +288,7 @@ const chapters = [
       ROUTE.map((name, i) => ({ name, go: i, n: i < 6 ? String(i + 1).padStart(2, '0') : '→', txt: '', bar: false })),
       'Karbon yoğunluğu: üretilen her kilovatsaat elektrik başına salınan CO₂.');
     return { kicker: 'Bugün', title: 'Bir sonraki temiz santrali nereye, hangi türde kurmalı?', value: nf0.format(R0.intensity_before), unit: 'g CO₂ / kWh · 2023 ortalaması',
-      text: `Yük değişince devreye giren ya da çıkan kaynak çoğunlukla doğal gaz: yeni temiz üretimin yerinden ettiğinin %${nf0.format(gasShare * 100)}'i gaz.`,
+      text: `Yük değişince devreye giren ya da çıkan kaynak çoğunlukla doğal gaz. Yeni temiz üretimin yerinden ettiği elektrikte gazın payı: %${nf0.format(gasShare * 100)}.`,
       foot: 'Model: 2018–2023 saatlik şebeke verisiyle öğrenilen tepki.', hint: 'İleri için → ya da Devam · kendi senaryon için Sen dene' };
   } },
   { scenario: () => ({ add: {}, units: 0, kind: 'solar' }), enter() {
@@ -275,8 +306,10 @@ const chapters = [
     setTargets(pk => ({ h: relief(n(margW[pk - 1])), color: ramp(n(margW[pk - 1])) }));
     pillarH.tgt = 0; moveCamera(...CAM.west());
     const t5 = top(margW, 5), r = windR();
-    setLabels(t5.slice(0, 3).map(t => ({ plaka: t.plaka, html: il(t.plaka) + '<b>' + nf0.format(t.v) + '</b>' })));
-    sideCard('Rüzgâr: 1 MW yılda kaç ton CO₂ önler?', rampLegend(nf0.format(Math.min(...margW)), nf0.format(t5[0].v), 't CO₂ / MW · yıl'), t5, windNote());
+    setLabels(t5.slice(0, 3).map(t => ({ plaka: t.plaka, html: il(t.plaka) + '<b>' + nf0.format(t.v) + '</b>' + (unverified(t.plaka) ? ' <i class="warn">doğrulanmadı</i>' : '') })));
+    sideCard('Rüzgâr: 1 MW yılda kaç ton CO₂ önler?', rampLegend(nf0.format(Math.min(...margW)), nf0.format(t5[0].v), 't CO₂ / MW · yıl'),
+      t5.map(t => Object.assign({}, t, { name: il(t.plaka) + (unverified(t.plaka) ? ' · doğrulanmadı' : '') })),
+      windNote() + ' ' + denseNote());
     return { kicker: 'Rüzgâr', title: 'Rüzgâr: ' + t5.slice(0, 3).map(t => il(t.plaka)).join(', ') + ' öne çıkıyor', value: nf0.format(t5[4].v) + '–' + nf0.format(t5[0].v), unit: 't CO₂ / MW · yıl · en iyi 5 il',
       text: `Doğru ildeki 1 MW rüzgâr, en iyi güneş ilinin ${nf1.format(t5[0].v / top(margS, 1)[0].v)} katı CO₂ önlüyor.`,
       foot: r != null ? `Rüzgâr profili gerçek ulusal üretimle günlük r = ${nf2.format(r)} (kalibre).` : '', hint: 'Bir ilin üstüne gel: tüm değerlerini gör' };
@@ -285,11 +318,12 @@ const chapters = [
     setTargets(() => ({ h: 0.05, color: DIM.clone() }));
     pillarH.tgt = 1.1; setLabels([akkuyuLabel(fmtMW(Rn.nuclear_mw) + ' nükleer')]); moveCamera(...CAM.south());
     sideCard('Akkuyu', `<div class="row"><i class="sw" style="background:#f3ece2"></i><span>Sütun yüksekliği = kurulu güç</span></div>`,
-      [{ name: 'Kurulu güç', txt: fmtMW(Rn.nuclear_mw) }, { name: 'Kapasite faktörü', txt: '%' + nf0.format(E.nuclearCF() * 100) }, { name: '1 MW başına', txt: nf0.format(Rn.avoided_t / Rn.nuclear_mw) + ' t/yıl' },
+      [{ name: 'Kurulu güç', txt: fmtMW(Rn.nuclear_mw) }, { name: 'Kapasite faktörü', txt: '%' + nf0.format(E.nuclearCF() * 100) },
        { name: 'Yıllık üretim', txt: nf1.format(Rn.added_mwh / 1e6) + ' TWh' }, { name: 'Üretim fazlası', txt: nf0.format(Rn.surplus_mwh / 1000) + ' GWh' }].map(r => Object.assign(r, { bar: false })),
       'Model nükleeri ulusal şebekeye sabit güç olarak ekler; konum yalnızca gösterim içindir. Kaynak: Wikidata.');
+    $('sd-legend').innerHTML += mwhCard();
     return { kicker: 'Nükleer', title: 'Akkuyu: 4 ünite, her saat aynı güç', value: nf1.format(Rn.avoided_mt), unit: 'Mt CO₂ / yıl', hit: true,
-      text: `1 MW nükleer yılda ${nf0.format(Rn.avoided_t / Rn.nuclear_mw)} t CO₂ önler; gece de, rüzgârsız günde de çalışır.`,
+      text: `Akkuyu ölçeğinde 1 MW nükleer yılda ${nf0.format(Rn.avoided_t / Rn.nuclear_mw)} t CO₂ önler; gece de, rüzgârsız günde de çalışır.`,
       foot: lens ? `Dolar başına: yıllık bakınca rüzgâr önde (1 milyar $ → ${nf2.format(lens.windY)} / ${nf2.format(lens.nucY)} Mt), ömür boyu bakınca nükleer (${nf0.format(lens.nucL)} / ${nf0.format(lens.windL)} Mt). Yalnız yatırım maliyeti, varsayım.` : '',
       hint: 'Ayrıntı çekmecesinde 1 milyar $ tablosu var' };
   } },
@@ -301,9 +335,9 @@ const chapters = [
     renderRecCards();
     const list = Object.keys(r.add).map(k => ({ plaka: +k, v: r.add[k].solar + r.add[k].wind, txt: fmtMW(r.add[k].solar + r.add[k].wind) + ' ' + (r.add[k].wind >= r.add[k].solar ? 'rüzgâr' : 'güneş') })).sort((x, y) => y.v - x.v);
     sideCard(recPick === 'max' ? 'En çok CO₂: yerleşim' : 'Daha az boşa giden: yerleşim', `<div class="row"><i class="sw" style="background:#e9cf9c;outline:1px solid #5fe9f2"></i><span>Seçilen il</span><i class="sw" style="background:#f3ece2"></i><span>Akkuyu ${BEST.akkuyuUnits} ünite</span></div>`,
-      list, `Matematiksel optimizasyon, 100 MW adımlar. Varsayım: il + teknoloji başına en çok ${fmtMW(BEST.capMW)} (iletim kısıtı modellenmedi). Tüm iller için “Hangi illere?” çekmecesi.`, true);
+      list, `Matematiksel optimizasyon, 100 MW adımlar. Varsayım: il + teknoloji başına en çok ${fmtMW(BEST.capMW)} (iletim kısıtı modellenmedi). ${denseNote()} Tüm iller için “Hangi illere?” çekmecesi.`, true);
     return { kicker: 'Önerimiz', title: 'Amaca göre iki öneri', value: nf1.format(r.R.avoided_mt), unit: 'Mt CO₂ / yıl', hit: true,
-      text: `Akkuyu + ${fmtMW(BEST.budgetMW)} güneş/rüzgâr. Bu, 2023 elektrik kaynaklı CO₂'nin %${nf0.format(r.R.avoided_mt / totalCO2 * 100)}'i.`,
+      text: `Akkuyu + ${fmtMW(BEST.budgetMW)} güneş/rüzgâr. 2023 elektrik kaynaklı CO₂ içindeki payı: %${nf0.format(r.R.avoided_mt / totalCO2 * 100)}.`,
       foot: `Şebeke yoğunluğu ${nf0.format(r.R.intensity_before)} → ${nf0.format(r.R.intensity_after)} g CO₂/kWh.`, hint: 'Kartlardan birini seç: harita değişir · Bu senaryoyu dene' };
   } },
   { scenario: () => ({ add: recs ? JSON.parse(JSON.stringify(recs.balanced.add)) : {}, units: BEST.akkuyuUnits, kind: 'solar' }), enter() {
@@ -317,10 +351,20 @@ const chapters = [
        { name: 'Daha az boşa giden', v: bl.R.surplus_mwh / 1000, txt: nf0.format(bl.R.surplus_mwh / 1000) }],
       'Model sınırı: iletim hatları, depolama ve fiyat modellenmedi; ayrıntı “Veri ve yöntem” çekmecesinde.', true);
     return { kicker: 'Bedel', title: 'Bedel: boşa giden temiz elektrik', value: nf0.format(Rn.surplus_mwh / 1000) + ' → ' + nf0.format(mx.R.surplus_mwh / 1000), unit: 'GWh / yıl üretim fazlası', hit: true,
-      text: `Rüzgârın %${nf0.format((1 - BEST.windShareBalanced) * 100)}'unu güneşe kaydırınca fazla ${nf0.format(bl.R.surplus_mwh / 1000)} GWh'e iner; önlenen CO₂ ${nf1.format(mx.R.avoided_mt)} → ${nf1.format(bl.R.avoided_mt)} Mt. Depolama ve esneklik şart.`,
+      text: `Bütçenin %${nf0.format((1 - BEST.windShareBalanced) * 100)} kadarı rüzgâr yerine güneşe giderse fazla ${nf0.format(bl.R.surplus_mwh / 1000)} GWh olur; önlenen CO₂ ${nf1.format(mx.R.avoided_mt)} → ${nf1.format(bl.R.avoided_mt)} Mt. Depolama ve esneklik şart.`,
       foot: '', next: 'Sen dene →', hint: 'Sıra sende: Sen dene ile kendi yerleşimini kur' };
   } }
 ];
+function denseNote() {
+  const l = denseList(); if (!l.length) return '';
+  return `Varsayım: nüfus yoğunluğu ${nf0.format(DENSE_LIMIT)} kişi/km² üstündeki illere (${l.map(il).join(', ')}) rüzgâr önerilmez (arazi kısıtı)` + (includeDense ? '; şu an kapalı.' : '.');
+}
+function mwhCard() {
+  if (!perMWh) return '';
+  return `<div class="mwh"><div class="mwh-t">Üretilen her MWh neredeyse aynı karbonu önlüyor <span class="tag">model tahmini</span></div>` +
+    `<div class="mwh-row"><span>Nükleer</span><b>${nf2.format(perMWh.nuc)}</b></div><div class="mwh-row"><span>Rüzgâr (en iyi 15 il)</span><b>${nf2.format(perMWh.wind)}</b></div><div class="mwh-row"><span>Güneş (81 il ort.)</span><b>${nf2.format(perMWh.solar)}</b></div>` +
+    `<div class="mwh-s">t CO₂ / MWh. Farkı, santralin yılda kaç saat çalıştığı yaratıyor.</div></div>`;
+}
 function renderRecCards() {
   if (!recs) return;
   const card = (id, title, r, sub) => `<button type="button" class="rec ${recPick === id ? 'on' : ''}" data-rec="${id}"><span class="rec-t">${title}</span><strong>${nf1.format(r.R.avoided_mt)} Mt</strong><span class="rec-s">${sub} · fazla ${nf0.format(r.R.surplus_mwh / 1000)} GWh</span></button>`;
@@ -408,9 +452,9 @@ function runOptimize() {
     if (!costs) { setHint('Maliyet verisi yok; dolar bütçesi kullanılamıyor'); btn.disabled = false; return; }
     const T = costs.technologies;
     p = E.optimizeUSD({ budgetUSD: +b.slice(3) * 1e9, usdPerKW: { solar: T.solar.capex_usd_per_kw, wind: T.wind.capex_usd_per_kw, nuclear: T.nuclear.capex_usd_per_kw },
-      capMW: cap, maxUnits: 0, baseNuclearMW: play.units * UNIT_MW, kinds: ['solar', 'wind'], onProgress: f => setOptProgress(f, 'Dolar başına en iyi yerleşim') })
+      capMW: cap, maxUnits: 0, noWind: noWind(), baseNuclearMW: play.units * UNIT_MW, kinds: ['solar', 'wind'], onProgress: f => setOptProgress(f, 'Dolar başına en iyi yerleşim') })
       .then(o => o.add);
-  } else p = E.optimize({ budgetMW: +b, capMW: cap, nuclearMW: play.units * UNIT_MW, onProgress: f => setOptProgress(f, 'En iyi yerleşim aranıyor') });
+  } else p = E.optimize({ budgetMW: +b, capMW: cap, nuclearMW: play.units * UNIT_MW, noWind: noWind(), onProgress: f => setOptProgress(f, 'En iyi yerleşim aranıyor') });
   p.then(add => { play.add = add; setOptProgress(null); btn.disabled = false; renderPlay(); });
 }
 
@@ -429,7 +473,7 @@ function openDrawer(kind) {
   if (kind === 'details') {
     const sc = currentScenario(), R = E.evaluate(sc);
     if (R.added_mwh <= 0) { Sim.panels.injectStyle(); body.innerHTML = '<div class="pn"><p>Bu bölümde eklenmiş santral yok. “Önerimiz” bölümüne geç ya da Sen dene’de bir ile tıkla.</p></div>'; return; }
-    Sim.panels.details(body, { R, nuclearMW: nucMW() });
+    Sim.panels.details(body, { R, nuclearMW: nucMW(), noWind: noWind() });
   } else if (kind === 'method') Sim.panels.method(body, D);
   else renderRank(body, false);
 }
@@ -439,7 +483,7 @@ function renderRank(body, all) {
   const T = costs && costs.technologies;
   const recAdd = recs ? recs.max.add : {};
   const rows = D.provinces.map((p, i) => {
-    const s = margS[i], w = margW[i], kind = w >= s ? 'wind' : 'solar', v = Math.max(s, w);
+    const s = margS[i], w = margW[i], wOk = includeDense || !unverified(i + 1), kind = wOk && w >= s ? 'wind' : 'solar', v = kind === 'wind' ? w : s;
     const usd = T && T[kind] && T[kind].capex_usd_per_kw > 0 ? v / (T[kind].capex_usd_per_kw * 1000) * 1e9 / 1e6 : null;
     const a = recAdd[i + 1];
     return { plaka: i + 1, kind, v, usd, rec: a ? a.solar + a.wind : 0 };
@@ -447,9 +491,9 @@ function renderRank(body, all) {
   const shown = all ? rows : rows.slice(0, 10);
   body.innerHTML = '<div class="pn"><p class="pn-sub">Sıralama: 1 MW’ın yılda önlediği CO₂ (ilk megavat). Satıra tıkla: harita o ile gider. ' + (T ? '1 milyar $ sütunu yalnız yatırım maliyetiyle, ilk megavat doğrusal tahmindir <span class="pn-tag pn-assume">varsayım</span>.' : '') + '</p>' +
     '<div class="pn-scroll"><table class="rank-table"><thead><tr><th>#</th><th>İl</th><th>Önerilen tür</th><th>t CO₂ / MW · yıl</th>' + (T ? '<th>Mt / 1 milyar $ · yıl</th>' : '') + '<th>Önerimizde</th></tr></thead><tbody>' +
-    shown.map((r, i) => `<tr data-focus="${r.plaka}" style="cursor:pointer"${r.rec ? ' class="pn-best"' : ''}><td>${i + 1}</td><td>${esc(il(r.plaka))}</td><td>${r.kind === 'wind' ? 'Rüzgâr' : 'Güneş'}</td><td>${nf0.format(r.v)}</td>${T ? `<td>${r.usd == null ? '—' : nf2.format(r.usd)}</td>` : ''}<td>${r.rec ? fmtMW(r.rec) : '—'}</td></tr>`).join('') +
+    shown.map((r, i) => `<tr data-focus="${r.plaka}" style="cursor:pointer"${r.rec ? ' class="pn-best"' : ''}><td>${i + 1}</td><td>${esc(il(r.plaka))}</td><td>${r.kind === 'wind' ? 'Rüzgâr' : 'Güneş'}${unverified(r.plaka) ? ' <span class="pn-tag pn-assume">rüzgâr doğrulanmadı</span>' : ''}</td><td>${nf0.format(r.v)}</td>${T ? `<td>${r.usd == null ? '—' : nf2.format(r.usd)}</td>` : ''}<td>${r.rec ? fmtMW(r.rec) : '—'}</td></tr>`).join('') +
     '</tbody></table></div>' + (all ? '' : '<p><button type="button" class="pill" id="rank-all">Tüm 81 ili göster</button></p>') +
-    '<p class="pn-note">' + esc(windNote()) + '</p></div>';
+    '<p class="pn-note">' + esc(windNote() + ' ' + denseNote()) + '</p></div>';
   const ra = body.querySelector('#rank-all'); if (ra) ra.addEventListener('click', () => renderRank(body, true));
 }
 
@@ -468,11 +512,12 @@ function provinceCard(pk) {
   const p = D.provinces[pk - 1] || {}, a = play.add[pk], ra = recs && recs.max.add[pk], pe = penergy && penergy[pk - 1];
   let h = `<b>${esc(il(pk))}</b>` +
     `<div class="tr"><span>1 MW güneş</span>${nf0.format(margS[pk - 1])} t CO₂/yıl</div>` +
-    `<div class="tr"><span>1 MW rüzgâr</span>${nf0.format(margW[pk - 1])} t CO₂/yıl</div>` +
+    `<div class="tr"><span>1 MW rüzgâr${unverified(pk) ? ' <i class="warn">doğrulanmadı</i>' : ''}</span>${nf0.format(margW[pk - 1])} t CO₂/yıl</div>` +
     (p.cf_solar != null ? `<div class="tr"><span>Güneş verimi (KF)</span>%${nf1.format(p.cf_solar * 100)}</div>` : '') +
     (p.cf_wind != null ? `<div class="tr"><span>Rüzgâr verimi (KF, kalibre)</span>%${nf1.format(p.cf_wind * 100)}</div>` : '') +
     (p.nufus ? `<div class="tr"><span>Nüfus${p.nufus_yil ? ' (' + p.nufus_yil + ')' : ''}</span>${nf0.format(p.nufus)}</div>` : '') +
-    (pe && pe.consumption_mwh != null ? `<div class="tr"><span>Tüketim</span>${nf0.format(pe.consumption_mwh / 1000)} GWh</div>` : '') +
+    (density[pk - 1] != null ? `<div class="tr"><span>Nüfus yoğunluğu</span>${nf0.format(density[pk - 1])} kişi/km²</div>` : '') +
+    (pe && pe.consumption_mwh != null ? `<div class="tr"><span>Faturalanan tüketim${pe.consumption_year ? ' (' + pe.consumption_year + ')' : ''}</span>${nf0.format(pe.consumption_mwh / 1000)} GWh</div>` : '') +
     (pe && pe.per_capita_kwh != null ? `<div class="tr"><span>Kişi başı</span>${nf0.format(pe.per_capita_kwh)} kWh</div>` : '') +
     (ra ? `<div class="tr"><span>Önerimizde</span>${fmtMW(ra.solar + ra.wind)}</div>` : '') +
     (a ? `<div class="tr"><span>Senin senaryonda</span><em>${fmtMW(a.solar + a.wind)}</em></div>` : '');
@@ -546,6 +591,8 @@ $('t-reset').addEventListener('click', () => { play.add = {}; play.units = 0; re
 $('t-best').addEventListener('click', () => { if (!recs) return; play.add = JSON.parse(JSON.stringify(recs.max.add)); play.units = BEST.akkuyuUnits; renderPlay(); });
 $('t-story').addEventListener('click', () => show(chapter));
 $('opt-run').addEventListener('click', runOptimize);
+const dense = $('opt-dense');
+if (dense) dense.addEventListener('change', () => { includeDense = dense.checked; renderPlay(); });
 
 /* ---------- Başlat ---------- */
 Sim.data.load().then(data => {
@@ -558,6 +605,7 @@ Sim.data.load().then(data => {
   const R1 = E.evaluate({ add: {}, nuclearMW: 1000 / E.nuclearCF() });
   gasShare = R1.byFuel.natural_gas / R1.added_mwh;
   totalCO2 = 0; for (let h = 0; h < 8760; h++) totalCO2 += D.grid.carbon_intensity_g_per_kwh[h] * D.grid.total_generation[h] / 1000; totalCO2 /= 1e6;
+  computeDensity(); computePerMWh();
   buildMap(D.geojson, D.provinces); buildPillar(akkuyu());
   resize(); camera.position.set(...CAM.home()[0].map(v => v * 1.5)); controls.target.set(...CAM.home()[1]);
   requestAnimationFrame(frame);
@@ -570,7 +618,7 @@ Sim.data.load().then(data => {
     const T = c && c.technologies;
     if (T && T.wind && T.wind.capex_usd_per_kw > 0 && T.nuclear && T.nuclear.capex_usd_per_kw > 0) {
       costs = c;
-      const best = top(margW, 1)[0].plaka, mwW = 1e9 / (T.wind.capex_usd_per_kw * 1000), mwN = 1e9 / (T.nuclear.capex_usd_per_kw * 1000);
+      const best = top(margW.map((v, i) => noWind().includes(i + 1) ? -1 : v), 1)[0].plaka, mwW = 1e9 / (T.wind.capex_usd_per_kw * 1000), mwN = 1e9 / (T.nuclear.capex_usd_per_kw * 1000);
       const add = {}; add[best] = { solar: 0, wind: mwW };
       const RW = E.evaluate({ add }), RN = E.evaluate({ add: {}, nuclearMW: mwN });
       lens = { windY: RW.avoided_mt, nucY: RN.avoided_mt, windL: RW.avoided_mt * (T.wind.lifetime_years || 0), nucL: RN.avoided_mt * (T.nuclear.lifetime_years || 0) };
@@ -578,9 +626,9 @@ Sim.data.load().then(data => {
     } else document.querySelectorAll('#opt-budget option[value^="usd"]').forEach(o => o.remove());
   });
   fetch((window.SIM_DATA_BASE || 'data/') + 'province_energy.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
-    if (j && Array.isArray(j.provinces)) { penergy = []; j.provinces.forEach(p => { penergy[p.plaka - 1] = p; }); renderLayerButtons(); }
+    if (j && Array.isArray(j.provinces)) { penergy = []; penergyMeta = j; j.provinces.forEach(p => { penergy[p.plaka - 1] = p; }); renderLayerButtons(); }
   });
-  recsPromise = Sim.recs.compute({ budgetMW: BEST.budgetMW, capMW: BEST.capMW, nuclearMW: nucMW(), windShare: BEST.windShareBalanced })
+  recsPromise = Sim.recs.compute({ budgetMW: BEST.budgetMW, capMW: BEST.capMW, nuclearMW: nucMW(), windShare: BEST.windShareBalanced, noWind: noWind() })
     .then(r => { recs = r; if (mode === 'play') renderPlay(); });
   if (/[?&]oto=1/.test(location.search)) setTimeout(startAuto, 800);
 }).catch(err => { console.error(err); $('loader').textContent = 'Veri yüklenemedi: ' + (err && err.message || err); });
