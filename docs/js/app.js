@@ -278,9 +278,10 @@
   }
 
   /* ---------- Doğrulama görselleri (docs/img, veri oturumunun çıktısı) ---------- */
+  var IMG_BASE = (global.SIM_DATA_BASE || 'data/').replace(/data\/$/, '');
   var IMAGES = [
-    { src: 'img/gunluk_uretim_2023.png', cap: '2023 ortalama gün: kaynak bazında saatlik üretim (EPİAŞ verisinin Kaggle derlemesi; güneş yalnızca lisanslı)' },
-    { src: 'img/karbon_yogunlugu_2023.png', cap: '2023 saatlik karbon yoğunluğu ve kalan yük; aylık ortalama yoğunluk (baca CO₂, IPCC 2006 katsayıları)' }
+    { src: IMG_BASE + 'img/gunluk_uretim_2023.png', cap: '2023 ortalama gün: kaynak bazında saatlik üretim (EPİAŞ verisinin Kaggle derlemesi; güneş yalnızca lisanslı)' },
+    { src: IMG_BASE + 'img/karbon_yogunlugu_2023.png', cap: '2023 saatlik karbon yoğunluğu ve kalan yük; aylık ortalama yoğunluk (baca CO₂, IPCC 2006 katsayıları)' }
   ];
   function renderImages() {
     var el = $('validation-images'); if (!el) return;

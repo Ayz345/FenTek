@@ -46,13 +46,14 @@ def main():
             "il": c["il"],
             "consumption_mwh": round(cmwh) if cmwh is not None else None,
             "consumption_year": int(c["yil"]),
+            "consumption_prev_year": 2024,
             "consumption_mwh_prev_year": round(num(c["tuketim_mwh_2024"])) if "tuketim_mwh_2024" in c and num(c["tuketim_mwh_2024"]) is not None else None,
             "consumption_by_sector_mwh": {k.removesuffix("_mwh"): round(num(c[k])) for k in sector_cols},
             "population": int(pop.loc[pl, "nufus"]),
             "population_year": int(pop.loc[pl, "yil"]),
             "per_capita_kwh": round(cmwh * 1000 / int(pop.loc[pl, "nufus"])) if cmwh is not None else None,
             "capacity_mw": None, "capacity_year": None,
-            "unlicensed_capacity_by_source_mw": None, "unlicensed_renewable_capacity_mw": None,
+            "unlicensed_capacity_by_source_mw": None, "unlicensed_capacity_by_source_period": None, "unlicensed_renewable_capacity_mw": None,
             "generation_mwh": None, "generation_licensed_mwh": None, "generation_year": None,
             "renewable_generation_mwh": None, "renewable_share_of_consumption": None,
             "consumption_minus_generation_mwh": None, "generation_over_consumption": None,
@@ -67,6 +68,7 @@ def main():
             src = {c.removeprefix("lisanssiz_").removesuffix("_mw"): round(num(u[c]), 1)
                    for c in uns.columns if c.startswith("lisanssiz_") and c != "lisanssiz_toplam_mw"}
             r["unlicensed_capacity_by_source_mw"] = src
+            r["unlicensed_capacity_by_source_period"] = str(u["donem"])
             r["unlicensed_renewable_capacity_mw"] = round(sum(v for k_, v in src.items() if k_ in ("biyokutle", "gunes", "hidro", "ruzgar")), 1)
         if gen is not None and pl in gen.index:
             g = gen.loc[pl]
@@ -99,11 +101,14 @@ def main():
             "Elektrik ulusal şebekede dolaşır; il üretimi ile il tüketimi arasındaki fark bir 'açık' ya da 'fazla' göstergesidir, ilin kendi elektriğini kullandığı anlamına gelmez.",
             "İl bazında karbon emisyonu için resmî veri kullanılmadı; ulusal şebeke yoğunluğu × il tüketimi il emisyonu değildir ve burada hesaplanmadı.",
             "Kamu/özel hizmet ve diğer: ticarethane ile resmi daireler ayrı verilmemiştir (EPDK sınıflaması).",
-            "Kaynak türüne göre il kurulu gücü/üretimi yalnız lisanssız santraller için yayımlanıyor; lisanslı santraller (Türkiye kurulu gücünün ~%80'i) il başına yalnız toplam olarak var. Bu yüzden il yenilenebilir üretimi ve 'yenilenebilir / tüketim' oranı hesaplanmadı (null).",
+            "Kaynak türüne göre il kurulu gücü/üretimi yalnız lisanssız santraller için yayımlanıyor; lisanslı santraller (Türkiye kurulu gücünün ~%80'i) il başına yalnız toplam olarak var. Bu yüzden il yenilenebilir üretimi, 'yenilenebilir / tüketim' oranı ve yenilenebilir kurulu güç payı hesaplanmadı (null). EPDK lisans veritabanındaki santral listesi doğrulama kodu (reCAPTCHA) arkasında olduğundan alınamadı.",
             "Lisanssız kaynak kırılımı aylık rapordan (toplam 23,3 GW), lisanssız toplam yıllık rapordan (24,0 GW); EPDK düzeltmeler nedeniyle raporlar arası fark olabileceğini belirtiyor.",
             "Üretim − tüketim farkı fiziksel bir 'açık' değildir: üretim brüt (lisanssızda) ve santral iç tüketimi dahil, tüketim faturalanandır (kayıplar hariç). Ülke toplamında üretim (354,6 TWh) tüketimden (288,5 TWh) büyüktür.",
             "EPDK: 'Bu raporda yer alan tüm bilgi, tablo ve şekillerin her hakkı saklıdır. Kaynak gösterilmeden kullanılamaz.'",
         ],
+        "data_years": {"consumption": 2025, "consumption_prev": 2024, "population": 2025, "capacity": "2025 yıl sonu",
+                       "unlicensed_capacity_by_source": "Aralık 2025 sonu", "generation": 2025, "grid_model": 2023},
+        "model_year_note_tr": "İl verileri 2025 yılına aittir; önlenen CO2 hesabındaki şebeke modeli 2023 saatlik verisine dayanır.",
         "provinces": rows,
     }
     (DD / "province_energy.json").write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")

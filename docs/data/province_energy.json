@@ -7,17 +7,28 @@
 "Elektrik ulusal şebekede dolaşır; il üretimi ile il tüketimi arasındaki fark bir 'açık' ya da 'fazla' göstergesidir, ilin kendi elektriğini kullandığı anlamına gelmez.",
 "İl bazında karbon emisyonu için resmî veri kullanılmadı; ulusal şebeke yoğunluğu × il tüketimi il emisyonu değildir ve burada hesaplanmadı.",
 "Kamu/özel hizmet ve diğer: ticarethane ile resmi daireler ayrı verilmemiştir (EPDK sınıflaması).",
-"Kaynak türüne göre il kurulu gücü/üretimi yalnız lisanssız santraller için yayımlanıyor; lisanslı santraller (Türkiye kurulu gücünün ~%80'i) il başına yalnız toplam olarak var. Bu yüzden il yenilenebilir üretimi ve 'yenilenebilir / tüketim' oranı hesaplanmadı (null).",
+"Kaynak türüne göre il kurulu gücü/üretimi yalnız lisanssız santraller için yayımlanıyor; lisanslı santraller (Türkiye kurulu gücünün ~%80'i) il başına yalnız toplam olarak var. Bu yüzden il yenilenebilir üretimi, 'yenilenebilir / tüketim' oranı ve yenilenebilir kurulu güç payı hesaplanmadı (null). EPDK lisans veritabanındaki santral listesi doğrulama kodu (reCAPTCHA) arkasında olduğundan alınamadı.",
 "Lisanssız kaynak kırılımı aylık rapordan (toplam 23,3 GW), lisanssız toplam yıllık rapordan (24,0 GW); EPDK düzeltmeler nedeniyle raporlar arası fark olabileceğini belirtiyor.",
 "Üretim − tüketim farkı fiziksel bir 'açık' değildir: üretim brüt (lisanssızda) ve santral iç tüketimi dahil, tüketim faturalanandır (kayıplar hariç). Ülke toplamında üretim (354,6 TWh) tüketimden (288,5 TWh) büyüktür.",
 "EPDK: 'Bu raporda yer alan tüm bilgi, tablo ve şekillerin her hakkı saklıdır. Kaynak gösterilmeden kullanılamaz.'"
 ],
+"data_years": {
+"consumption": 2025,
+"consumption_prev": 2024,
+"population": 2025,
+"capacity": "2025 yıl sonu",
+"unlicensed_capacity_by_source": "Aralık 2025 sonu",
+"generation": 2025,
+"grid_model": 2023
+},
+"model_year_note_tr": "İl verileri 2025 yılına aittir; önlenen CO2 hesabındaki şebeke modeli 2023 saatlik verisine dayanır.",
 "provinces": [
 {
 "plaka": 1,
 "il": "Adana",
 "consumption_mwh": 8573582,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 8429420,
 "consumption_by_sector_mwh": {
 "mesken": 2635057,
@@ -43,6 +54,7 @@
 "ruzgar": 0.0,
 "linyit": 12.6
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 565.0,
 "generation_mwh": 27420290,
 "generation_licensed_mwh": 26879520,
@@ -58,6 +70,7 @@
 "il": "Adıyaman",
 "consumption_mwh": 1495298,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1492405,
 "consumption_by_sector_mwh": {
 "mesken": 553248,
@@ -83,6 +96,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 189.2,
 "generation_mwh": 600610,
 "generation_licensed_mwh": 353320,
@@ -98,6 +112,7 @@
 "il": "Afyonkarahisar",
 "consumption_mwh": 2262773,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 2150989,
 "consumption_by_sector_mwh": {
 "mesken": 539072,
@@ -123,6 +138,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 611.0,
 "generation_mwh": 2574070,
 "generation_licensed_mwh": 1595010,
@@ -138,6 +154,7 @@
 "il": "Ağrı",
 "consumption_mwh": 565069,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 540789,
 "consumption_by_sector_mwh": {
 "mesken": 262615,
@@ -163,6 +180,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 181.4,
 "generation_mwh": 214770,
 "generation_licensed_mwh": 147230,
@@ -178,6 +196,7 @@
 "il": "Amasya",
 "consumption_mwh": 709925,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 690613,
 "consumption_by_sector_mwh": {
 "mesken": 266391,
@@ -203,6 +222,7 @@
 "ruzgar": 1.8,
 "linyit": 1.8
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 149.8,
 "generation_mwh": 851350,
 "generation_licensed_mwh": 634110,
@@ -218,6 +238,7 @@
 "il": "Ankara",
 "consumption_mwh": 17136684,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 16110550,
 "consumption_by_sector_mwh": {
 "mesken": 5499703,
@@ -243,6 +264,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 1114.7,
 "generation_mwh": 11036060,
 "generation_licensed_mwh": 9516290,
@@ -258,6 +280,7 @@
 "il": "Antalya",
 "consumption_mwh": 11589950,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 10952153,
 "consumption_by_sector_mwh": {
 "mesken": 3936143,
@@ -283,6 +306,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 509.7,
 "generation_mwh": 6359210,
 "generation_licensed_mwh": 5780950,
@@ -298,6 +322,7 @@
 "il": "Artvin",
 "consumption_mwh": 385416,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 378090,
 "consumption_by_sector_mwh": {
 "mesken": 146438,
@@ -323,6 +348,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 1.2,
 "generation_mwh": 8894390,
 "generation_licensed_mwh": 8892670,
@@ -338,6 +364,7 @@
 "il": "Aydın",
 "consumption_mwh": 3557375,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 3411182,
 "consumption_by_sector_mwh": {
 "mesken": 1429417,
@@ -363,6 +390,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 284.8,
 "generation_mwh": 8081690,
 "generation_licensed_mwh": 7716710,
@@ -378,6 +406,7 @@
 "il": "Balıkesir",
 "consumption_mwh": 4430129,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 4243926,
 "consumption_by_sector_mwh": {
 "mesken": 1328805,
@@ -403,6 +432,7 @@
 "ruzgar": 33.3,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 422.0,
 "generation_mwh": 13354050,
 "generation_licensed_mwh": 12839350,
@@ -418,6 +448,7 @@
 "il": "Bilecik",
 "consumption_mwh": 2343549,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 2267427,
 "consumption_by_sector_mwh": {
 "mesken": 156724,
@@ -443,6 +474,7 @@
 "ruzgar": 11.1,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 240.3,
 "generation_mwh": 860380,
 "generation_licensed_mwh": 616290,
@@ -458,6 +490,7 @@
 "il": "Bingöl",
 "consumption_mwh": 374284,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 361542,
 "consumption_by_sector_mwh": {
 "mesken": 154743,
@@ -483,6 +516,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 50.0,
 "generation_mwh": 2640740,
 "generation_licensed_mwh": 2567440,
@@ -498,6 +532,7 @@
 "il": "Bitlis",
 "consumption_mwh": 562681,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 506031,
 "consumption_by_sector_mwh": {
 "mesken": 188935,
@@ -523,6 +558,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 77.9,
 "generation_mwh": 502270,
 "generation_licensed_mwh": 373460,
@@ -538,6 +574,7 @@
 "il": "Bolu",
 "consumption_mwh": 1297555,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1263952,
 "consumption_by_sector_mwh": {
 "mesken": 248881,
@@ -563,6 +600,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 79.2,
 "generation_mwh": 2527400,
 "generation_licensed_mwh": 2475090,
@@ -578,6 +616,7 @@
 "il": "Burdur",
 "consumption_mwh": 1006102,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 899715,
 "consumption_by_sector_mwh": {
 "mesken": 210972,
@@ -603,6 +642,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 296.7,
 "generation_mwh": 637080,
 "generation_licensed_mwh": 217860,
@@ -618,6 +658,7 @@
 "il": "Bursa",
 "consumption_mwh": 13857437,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 13525075,
 "consumption_by_sector_mwh": {
 "mesken": 2703995,
@@ -643,6 +684,7 @@
 "ruzgar": 3.5,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 582.8,
 "generation_mwh": 8711320,
 "generation_licensed_mwh": 8303330,
@@ -658,6 +700,7 @@
 "il": "Çanakkale",
 "consumption_mwh": 1864866,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1827940,
 "consumption_by_sector_mwh": {
 "mesken": 539505,
@@ -683,6 +726,7 @@
 "ruzgar": 21.9,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 92.8,
 "generation_mwh": 29880590,
 "generation_licensed_mwh": 29752130,
@@ -698,6 +742,7 @@
 "il": "Çankırı",
 "consumption_mwh": 659384,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 640634,
 "consumption_by_sector_mwh": {
 "mesken": 139029,
@@ -723,6 +768,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 184.7,
 "generation_mwh": 383590,
 "generation_licensed_mwh": 152030,
@@ -738,6 +784,7 @@
 "il": "Çorum",
 "consumption_mwh": 979553,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 919115,
 "consumption_by_sector_mwh": {
 "mesken": 373192,
@@ -763,6 +810,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 310.9,
 "generation_mwh": 606870,
 "generation_licensed_mwh": 197360,
@@ -778,6 +826,7 @@
 "il": "Denizli",
 "consumption_mwh": 3757319,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 3852054,
 "consumption_by_sector_mwh": {
 "mesken": 958158,
@@ -803,6 +852,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 630.4,
 "generation_mwh": 8027140,
 "generation_licensed_mwh": 7370540,
@@ -818,6 +868,7 @@
 "il": "Diyarbakır",
 "consumption_mwh": 3588035,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 3184485,
 "consumption_by_sector_mwh": {
 "mesken": 1378472,
@@ -843,6 +894,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 261.4,
 "generation_mwh": 5409510,
 "generation_licensed_mwh": 5002720,
@@ -858,6 +910,7 @@
 "il": "Edirne",
 "consumption_mwh": 1437534,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1376643,
 "consumption_by_sector_mwh": {
 "mesken": 391356,
@@ -883,6 +936,7 @@
 "ruzgar": 0.7,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 43.8,
 "generation_mwh": 706320,
 "generation_licensed_mwh": 647550,
@@ -898,6 +952,7 @@
 "il": "Elazığ",
 "consumption_mwh": 1611179,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1560255,
 "consumption_by_sector_mwh": {
 "mesken": 413866,
@@ -923,6 +978,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 376.7,
 "generation_mwh": 6246280,
 "generation_licensed_mwh": 5731560,
@@ -938,6 +994,7 @@
 "il": "Erzincan",
 "consumption_mwh": 469374,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 458973,
 "consumption_by_sector_mwh": {
 "mesken": 149620,
@@ -963,6 +1020,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 181.0,
 "generation_mwh": 1032790,
 "generation_licensed_mwh": 895040,
@@ -978,6 +1036,7 @@
 "il": "Erzurum",
 "consumption_mwh": 1130912,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1090143,
 "consumption_by_sector_mwh": {
 "mesken": 451972,
@@ -1003,6 +1062,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 447.7,
 "generation_mwh": 1780400,
 "generation_licensed_mwh": 1297270,
@@ -1018,6 +1078,7 @@
 "il": "Eskişehir",
 "consumption_mwh": 3643148,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 3547690,
 "consumption_by_sector_mwh": {
 "mesken": 720551,
@@ -1043,6 +1104,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 709.1,
 "generation_mwh": 1893010,
 "generation_licensed_mwh": 1283150,
@@ -1058,6 +1120,7 @@
 "il": "Gaziantep",
 "consumption_mwh": 9200820,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 9136624,
 "consumption_by_sector_mwh": {
 "mesken": 2032777,
@@ -1083,6 +1146,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 1241.3,
 "generation_mwh": 2066820,
 "generation_licensed_mwh": 687070,
@@ -1098,6 +1162,7 @@
 "il": "Giresun",
 "consumption_mwh": 805691,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 786645,
 "consumption_by_sector_mwh": {
 "mesken": 363498,
@@ -1123,6 +1188,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 34.0,
 "generation_mwh": 2202960,
 "generation_licensed_mwh": 2159560,
@@ -1138,6 +1204,7 @@
 "il": "Gümüşhane",
 "consumption_mwh": 381411,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 365132,
 "consumption_by_sector_mwh": {
 "mesken": 82878,
@@ -1163,6 +1230,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 36.0,
 "generation_mwh": 1630280,
 "generation_licensed_mwh": 1586900,
@@ -1178,6 +1246,7 @@
 "il": "Hakkari",
 "consumption_mwh": 370213,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 346666,
 "consumption_by_sector_mwh": {
 "mesken": 186899,
@@ -1203,6 +1272,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 0.5,
 "generation_mwh": 119780,
 "generation_licensed_mwh": 119260,
@@ -1218,6 +1288,7 @@
 "il": "Hatay",
 "consumption_mwh": 8938240,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 8451573,
 "consumption_by_sector_mwh": {
 "mesken": 1960777,
@@ -1243,6 +1314,7 @@
 "ruzgar": 1.8,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 110.1,
 "generation_mwh": 15332760,
 "generation_licensed_mwh": 15227740,
@@ -1258,6 +1330,7 @@
 "il": "Isparta",
 "consumption_mwh": 1026843,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 944397,
 "consumption_by_sector_mwh": {
 "mesken": 343715,
@@ -1283,6 +1356,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 525.3,
 "generation_mwh": 1549240,
 "generation_licensed_mwh": 592950,
@@ -1298,6 +1372,7 @@
 "il": "Mersin",
 "consumption_mwh": 6998009,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 6811630,
 "consumption_by_sector_mwh": {
 "mesken": 2347073,
@@ -1323,6 +1398,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 463.0,
 "generation_mwh": 3613530,
 "generation_licensed_mwh": 2997990,
@@ -1338,6 +1414,7 @@
 "il": "İstanbul",
 "consumption_mwh": 44586260,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 44183351,
 "consumption_by_sector_mwh": {
 "mesken": 14074168,
@@ -1363,6 +1440,7 @@
 "ruzgar": 12.1,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 231.1,
 "generation_mwh": 9420160,
 "generation_licensed_mwh": 9313120,
@@ -1378,6 +1456,7 @@
 "il": "İzmir",
 "consumption_mwh": 18057559,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 17559496,
 "consumption_by_sector_mwh": {
 "mesken": 5442739,
@@ -1403,6 +1482,7 @@
 "ruzgar": 5.3,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 958.9,
 "generation_mwh": 17938900,
 "generation_licensed_mwh": 16730600,
@@ -1418,6 +1498,7 @@
 "il": "Kars",
 "consumption_mwh": 370818,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 347632,
 "consumption_by_sector_mwh": {
 "mesken": 158090,
@@ -1443,6 +1524,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 85.5,
 "generation_mwh": 669130,
 "generation_licensed_mwh": 646410,
@@ -1458,6 +1540,7 @@
 "il": "Kastamonu",
 "consumption_mwh": 1210498,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1149215,
 "consumption_by_sector_mwh": {
 "mesken": 296782,
@@ -1483,6 +1566,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 49.0,
 "generation_mwh": 244960,
 "generation_licensed_mwh": 194300,
@@ -1498,6 +1582,7 @@
 "il": "Kayseri",
 "consumption_mwh": 4585420,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 4364118,
 "consumption_by_sector_mwh": {
 "mesken": 1094254,
@@ -1523,6 +1608,7 @@
 "ruzgar": 26.4,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 1040.5,
 "generation_mwh": 3272120,
 "generation_licensed_mwh": 1741980,
@@ -1538,6 +1624,7 @@
 "il": "Kırklareli",
 "consumption_mwh": 2437884,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 2379440,
 "consumption_by_sector_mwh": {
 "mesken": 338841,
@@ -1563,6 +1650,7 @@
 "ruzgar": 9.2,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 65.3,
 "generation_mwh": 7952510,
 "generation_licensed_mwh": 7922340,
@@ -1578,6 +1666,7 @@
 "il": "Kırşehir",
 "consumption_mwh": 693666,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 690391,
 "consumption_by_sector_mwh": {
 "mesken": 174728,
@@ -1603,6 +1692,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 165.4,
 "generation_mwh": null,
 "generation_licensed_mwh": 754520,
@@ -1620,6 +1710,7 @@
 "il": "Kocaeli",
 "consumption_mwh": 14400095,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 14338649,
 "consumption_by_sector_mwh": {
 "mesken": 1688307,
@@ -1645,6 +1736,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 244.5,
 "generation_mwh": 6589840,
 "generation_licensed_mwh": 6184360,
@@ -1660,6 +1752,7 @@
 "il": "Konya",
 "consumption_mwh": 10328403,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 9690517,
 "consumption_by_sector_mwh": {
 "mesken": 1793064,
@@ -1685,6 +1778,7 @@
 "ruzgar": 0.5,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 1533.1,
 "generation_mwh": 8360410,
 "generation_licensed_mwh": 4492410,
@@ -1702,6 +1796,7 @@
 "il": "Kütahya",
 "consumption_mwh": 1825552,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1804434,
 "consumption_by_sector_mwh": {
 "mesken": 386862,
@@ -1727,6 +1822,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 319.1,
 "generation_mwh": 5611870,
 "generation_licensed_mwh": 5149640,
@@ -1742,6 +1838,7 @@
 "il": "Malatya",
 "consumption_mwh": 1934408,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1841814,
 "consumption_by_sector_mwh": {
 "mesken": 681784,
@@ -1767,6 +1864,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 290.6,
 "generation_mwh": 796180,
 "generation_licensed_mwh": 387630,
@@ -1782,6 +1880,7 @@
 "il": "Manisa",
 "consumption_mwh": 5866989,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 5760476,
 "consumption_by_sector_mwh": {
 "mesken": 1470144,
@@ -1807,6 +1906,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 835.8,
 "generation_mwh": 12503800,
 "generation_licensed_mwh": 11365030,
@@ -1822,6 +1922,7 @@
 "il": "Kahramanmaraş",
 "consumption_mwh": 4670363,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 4603019,
 "consumption_by_sector_mwh": {
 "mesken": 1084937,
@@ -1847,6 +1948,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 626.0,
 "generation_mwh": 5984070,
 "generation_licensed_mwh": 5337370,
@@ -1862,6 +1964,7 @@
 "il": "Mardin",
 "consumption_mwh": 1915149,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1833272,
 "consumption_by_sector_mwh": {
 "mesken": 758962,
@@ -1887,6 +1990,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 139.3,
 "generation_mwh": 1875690,
 "generation_licensed_mwh": 1660650,
@@ -1902,6 +2006,7 @@
 "il": "Muğla",
 "consumption_mwh": 4611512,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 4512251,
 "consumption_by_sector_mwh": {
 "mesken": 1857382,
@@ -1927,6 +2032,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 206.4,
 "generation_mwh": 11754680,
 "generation_licensed_mwh": 11467600,
@@ -1942,6 +2048,7 @@
 "il": "Muş",
 "consumption_mwh": 494782,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 470662,
 "consumption_by_sector_mwh": {
 "mesken": 210912,
@@ -1967,6 +2074,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 47.4,
 "generation_mwh": 1009420,
 "generation_licensed_mwh": 968340,
@@ -1982,6 +2090,7 @@
 "il": "Nevşehir",
 "consumption_mwh": 989568,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 935612,
 "consumption_by_sector_mwh": {
 "mesken": 255950,
@@ -2007,6 +2116,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 284.9,
 "generation_mwh": 198770,
 "generation_licensed_mwh": 194680,
@@ -2022,6 +2132,7 @@
 "il": "Niğde",
 "consumption_mwh": 1654392,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1476935,
 "consumption_by_sector_mwh": {
 "mesken": 278694,
@@ -2047,6 +2158,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 291.5,
 "generation_mwh": null,
 "generation_licensed_mwh": 715030,
@@ -2064,6 +2176,7 @@
 "il": "Ordu",
 "consumption_mwh": 1605932,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1537067,
 "consumption_by_sector_mwh": {
 "mesken": 644429,
@@ -2089,6 +2202,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 9.6,
 "generation_mwh": 1186380,
 "generation_licensed_mwh": 1182670,
@@ -2104,6 +2218,7 @@
 "il": "Rize",
 "consumption_mwh": 834688,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 822327,
 "consumption_by_sector_mwh": {
 "mesken": 294703,
@@ -2129,6 +2244,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 10.3,
 "generation_mwh": 1233750,
 "generation_licensed_mwh": 1214230,
@@ -2144,6 +2260,7 @@
 "il": "Sakarya",
 "consumption_mwh": 4470148,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 4548895,
 "consumption_by_sector_mwh": {
 "mesken": 985398,
@@ -2169,6 +2286,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 158.8,
 "generation_mwh": 5598180,
 "generation_licensed_mwh": 5491580,
@@ -2184,6 +2302,7 @@
 "il": "Samsun",
 "consumption_mwh": 4091557,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 3821623,
 "consumption_by_sector_mwh": {
 "mesken": 1207443,
@@ -2209,6 +2328,7 @@
 "ruzgar": 4.5,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 150.7,
 "generation_mwh": 10036120,
 "generation_licensed_mwh": 9857170,
@@ -2224,6 +2344,7 @@
 "il": "Siirt",
 "consumption_mwh": 541463,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 523361,
 "consumption_by_sector_mwh": {
 "mesken": 201518,
@@ -2249,6 +2370,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 58.9,
 "generation_mwh": 1221800,
 "generation_licensed_mwh": 1009700,
@@ -2264,6 +2386,7 @@
 "il": "Sinop",
 "consumption_mwh": 439685,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 415323,
 "consumption_by_sector_mwh": {
 "mesken": 192500,
@@ -2289,6 +2412,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 19.4,
 "generation_mwh": 289860,
 "generation_licensed_mwh": 276280,
@@ -2304,6 +2428,7 @@
 "il": "Sivas",
 "consumption_mwh": 1480641,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1401289,
 "consumption_by_sector_mwh": {
 "mesken": 418811,
@@ -2329,6 +2454,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 266.5,
 "generation_mwh": 3476640,
 "generation_licensed_mwh": 3013390,
@@ -2344,6 +2470,7 @@
 "il": "Tekirdağ",
 "consumption_mwh": 7817860,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 7801805,
 "consumption_by_sector_mwh": {
 "mesken": 975168,
@@ -2369,6 +2496,7 @@
 "ruzgar": 32.9,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 298.0,
 "generation_mwh": 2907130,
 "generation_licensed_mwh": 2709520,
@@ -2384,6 +2512,7 @@
 "il": "Tokat",
 "consumption_mwh": 1043364,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 961953,
 "consumption_by_sector_mwh": {
 "mesken": 397729,
@@ -2409,6 +2538,7 @@
 "ruzgar": 3.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 93.2,
 "generation_mwh": 2009380,
 "generation_licensed_mwh": 1868970,
@@ -2424,6 +2554,7 @@
 "il": "Trabzon",
 "consumption_mwh": 1667152,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1627889,
 "consumption_by_sector_mwh": {
 "mesken": 733030,
@@ -2449,6 +2580,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 24.1,
 "generation_mwh": 1627330,
 "generation_licensed_mwh": 1595840,
@@ -2464,6 +2596,7 @@
 "il": "Tunceli",
 "consumption_mwh": 150689,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 138376,
 "consumption_by_sector_mwh": {
 "mesken": 56395,
@@ -2489,6 +2622,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 4.4,
 "generation_mwh": 291280,
 "generation_licensed_mwh": 283720,
@@ -2504,6 +2638,7 @@
 "il": "Şanlıurfa",
 "consumption_mwh": 5533866,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 5162532,
 "consumption_by_sector_mwh": {
 "mesken": 1767068,
@@ -2529,6 +2664,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 1038.7,
 "generation_mwh": 7522690,
 "generation_licensed_mwh": 5760370,
@@ -2544,6 +2680,7 @@
 "il": "Uşak",
 "consumption_mwh": 1722330,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1799477,
 "consumption_by_sector_mwh": {
 "mesken": 290202,
@@ -2569,6 +2706,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 348.7,
 "generation_mwh": 1100190,
 "generation_licensed_mwh": 462090,
@@ -2584,6 +2722,7 @@
 "il": "Van",
 "consumption_mwh": 1369332,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1323094,
 "consumption_by_sector_mwh": {
 "mesken": 639509,
@@ -2609,6 +2748,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 176.2,
 "generation_mwh": 523660,
 "generation_licensed_mwh": 317520,
@@ -2624,6 +2764,7 @@
 "il": "Yozgat",
 "consumption_mwh": 875545,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 841111,
 "consumption_by_sector_mwh": {
 "mesken": 271673,
@@ -2649,6 +2790,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 306.1,
 "generation_mwh": 674780,
 "generation_licensed_mwh": 257820,
@@ -2664,6 +2806,7 @@
 "il": "Zonguldak",
 "consumption_mwh": 2171789,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 2199787,
 "consumption_by_sector_mwh": {
 "mesken": 448200,
@@ -2689,6 +2832,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 50.3,
 "generation_mwh": 23011660,
 "generation_licensed_mwh": 22964460,
@@ -2704,6 +2848,7 @@
 "il": "Aksaray",
 "consumption_mwh": 1569579,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1430906,
 "consumption_by_sector_mwh": {
 "mesken": 308003,
@@ -2729,6 +2874,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 301.4,
 "generation_mwh": null,
 "generation_licensed_mwh": 104850,
@@ -2746,6 +2892,7 @@
 "il": "Bayburt",
 "consumption_mwh": 116706,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 112421,
 "consumption_by_sector_mwh": {
 "mesken": 55037,
@@ -2771,6 +2918,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 52.0,
 "generation_mwh": 220500,
 "generation_licensed_mwh": 173200,
@@ -2786,6 +2934,7 @@
 "il": "Karaman",
 "consumption_mwh": 1085786,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1016424,
 "consumption_by_sector_mwh": {
 "mesken": 181971,
@@ -2811,6 +2960,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 283.8,
 "generation_mwh": null,
 "generation_licensed_mwh": 1697250,
@@ -2828,6 +2978,7 @@
 "il": "Kırıkkale",
 "consumption_mwh": 757762,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 711354,
 "consumption_by_sector_mwh": {
 "mesken": 214876,
@@ -2853,6 +3004,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 132.1,
 "generation_mwh": 8820210,
 "generation_licensed_mwh": 8669330,
@@ -2868,6 +3020,7 @@
 "il": "Batman",
 "consumption_mwh": 1220742,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1164994,
 "consumption_by_sector_mwh": {
 "mesken": 515897,
@@ -2893,6 +3046,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 67.7,
 "generation_mwh": 215990,
 "generation_licensed_mwh": 99840,
@@ -2908,6 +3062,7 @@
 "il": "Şırnak",
 "consumption_mwh": 900024,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 726186,
 "consumption_by_sector_mwh": {
 "mesken": 443687,
@@ -2933,6 +3088,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 31.5,
 "generation_mwh": 1850980,
 "generation_licensed_mwh": 1791060,
@@ -2948,6 +3104,7 @@
 "il": "Bartın",
 "consumption_mwh": 734730,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 702634,
 "consumption_by_sector_mwh": {
 "mesken": 163498,
@@ -2973,6 +3130,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 23.8,
 "generation_mwh": 82960,
 "generation_licensed_mwh": 58360,
@@ -2988,6 +3146,7 @@
 "il": "Ardahan",
 "consumption_mwh": 146310,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 139370,
 "consumption_by_sector_mwh": {
 "mesken": 60260,
@@ -3013,6 +3172,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 7.2,
 "generation_mwh": 584340,
 "generation_licensed_mwh": 576750,
@@ -3028,6 +3188,7 @@
 "il": "Iğdır",
 "consumption_mwh": 259948,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 251205,
 "consumption_by_sector_mwh": {
 "mesken": 118342,
@@ -3053,6 +3214,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 9.3,
 "generation_mwh": 51530,
 "generation_licensed_mwh": 44200,
@@ -3068,6 +3230,7 @@
 "il": "Yalova",
 "consumption_mwh": 943485,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 927903,
 "consumption_by_sector_mwh": {
 "mesken": 283915,
@@ -3093,6 +3256,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 23.6,
 "generation_mwh": 1524690,
 "generation_licensed_mwh": 1518560,
@@ -3108,6 +3272,7 @@
 "il": "Karabük",
 "consumption_mwh": 1147953,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1182300,
 "consumption_by_sector_mwh": {
 "mesken": 179453,
@@ -3133,6 +3298,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 33.4,
 "generation_mwh": 921000,
 "generation_licensed_mwh": 876260,
@@ -3148,6 +3314,7 @@
 "il": "Kilis",
 "consumption_mwh": 618195,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 623584,
 "consumption_by_sector_mwh": {
 "mesken": 147587,
@@ -3173,6 +3340,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 115.5,
 "generation_mwh": 152610,
 "generation_licensed_mwh": 0,
@@ -3190,6 +3358,7 @@
 "il": "Osmaniye",
 "consumption_mwh": 4153640,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 3447667,
 "consumption_by_sector_mwh": {
 "mesken": 534232,
@@ -3215,6 +3384,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 285.0,
 "generation_mwh": 1997600,
 "generation_licensed_mwh": 1784950,
@@ -3230,6 +3400,7 @@
 "il": "Düzce",
 "consumption_mwh": 1365408,
 "consumption_year": 2025,
+"consumption_prev_year": 2024,
 "consumption_mwh_prev_year": 1303679,
 "consumption_by_sector_mwh": {
 "mesken": 325783,
@@ -3255,6 +3426,7 @@
 "ruzgar": 0.0,
 "linyit": 0.0
 },
+"unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
 "unlicensed_renewable_capacity_mw": 69.3,
 "generation_mwh": 249200,
 "generation_licensed_mwh": 211430,

@@ -195,13 +195,16 @@ Teknoloji başına yatırım maliyeti, "eşit yatırım" kıyası için.
 ```json
 {
   "version": 1, "year": 2025, "source_tr": "metin", "note_tr": ["metin", ...],
+  "data_years": { "consumption": 2025, "consumption_prev": 2024, "population": 2025, "capacity": "2025 yıl sonu",
+                  "unlicensed_capacity_by_source": "Aralık 2025 sonu", "generation": 2025, "grid_model": 2023 },
+  "model_year_note_tr": "metin",   // sitede gösterilmeli: il verisi 2025, model 2023
   "provinces": [  // plaka 1..81 sırası
     { "plaka": 1, "il": "Adana",
-      "consumption_mwh": sayı, "consumption_year": 2025, "consumption_mwh_prev_year": sayı,
+      "consumption_mwh": sayı, "consumption_year": 2025, "consumption_prev_year": 2024, "consumption_mwh_prev_year": sayı,
       "consumption_by_sector_mwh": { "mesken", "kamu_ozel_hizmet_diger", "sanayi", "tarimsal_faaliyetler", "aydinlatma" },
       "population": sayı, "population_year": 2025, "per_capita_kwh": sayı,
       "capacity_mw": { "lisansli": MW, "lisanssiz": MW, "toplam": MW } | null, "capacity_year": 2025,
-      "unlicensed_capacity_by_source_mw": { "biyokutle", "dogalgaz", "gunes", "hidro", "ruzgar", "linyit" } | null,
+      "unlicensed_capacity_by_source_mw": { "biyokutle", "dogalgaz", "gunes", "hidro", "ruzgar", "linyit" } | null, "unlicensed_capacity_by_source_period": "Aralık 2025 sonu",
       "unlicensed_renewable_capacity_mw": sayı | null,
       "generation_mwh": sayı | null, "generation_licensed_mwh": sayı | null, "generation_year": 2025,
       "renewable_generation_mwh": null, "renewable_share_of_consumption": null,   // il × kaynak üretim verisi yok

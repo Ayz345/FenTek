@@ -212,3 +212,4 @@ button { font: inherit; color: inherit; }
 .nogl { max-width: 420px; line-height: 1.6; color: var(--ink); }
 .nogl a { color: var(--hit); }
 .opt-row input[type=checkbox] { accent-color: #e9cf9c; }
+.tip .flag { margin-top: 6px; font-size: 11px; color: #e9a86a; max-width: 260px; white-space: normal; }
