@@ -3,58 +3,72 @@
   "natural_gas": {
    "MAE_MWh": 1423.0,
    "R2": 0.797,
-   "mean_2023_MWh": 7600.1,
-   "std_2023_MWh": 3988.2,
+   "mean_test_MWh": 7600.1,
+   "std_test_MWh": 3988.2,
    "mean_train_MWh": 8950.5,
-   "MAE_pct_of_mean": 18.7
+   "MAE_pct_of_mean": 18.7,
+   "mean_2023_MWh": 7600.1,
+   "std_2023_MWh": 3988.2
   },
   "coal_imported": {
    "MAE_MWh": 1340.2,
    "R2": 0.12,
-   "mean_2023_MWh": 8192.2,
-   "std_2023_MWh": 1714.6,
+   "mean_test_MWh": 8192.2,
+   "std_test_MWh": 1714.6,
    "mean_train_MWh": 6916.2,
-   "MAE_pct_of_mean": 16.4
+   "MAE_pct_of_mean": 16.4,
+   "mean_2023_MWh": 8192.2,
+   "std_2023_MWh": 1714.6
   },
   "lignite": {
    "MAE_MWh": 550.9,
    "R2": -0.52,
-   "mean_2023_MWh": 4643.2,
-   "std_2023_MWh": 557.2,
+   "mean_test_MWh": 4643.2,
+   "std_test_MWh": 557.2,
    "mean_train_MWh": 4953.3,
-   "MAE_pct_of_mean": 11.9
+   "MAE_pct_of_mean": 11.9,
+   "mean_2023_MWh": 4643.2,
+   "std_2023_MWh": 557.2
   },
   "hard": {
    "MAE_MWh": 118.4,
    "R2": -0.822,
-   "mean_2023_MWh": 655.2,
-   "std_2023_MWh": 103.4,
+   "mean_test_MWh": 655.2,
+   "std_test_MWh": 103.4,
    "mean_train_MWh": 650.2,
-   "MAE_pct_of_mean": 18.1
+   "MAE_pct_of_mean": 18.1,
+   "mean_2023_MWh": 655.2,
+   "std_2023_MWh": 103.4
   },
   "hydro_dam": {
    "MAE_MWh": 1531.1,
    "R2": 0.238,
-   "mean_2023_MWh": 5044.8,
-   "std_2023_MWh": 2357.6,
+   "mean_test_MWh": 5044.8,
+   "std_test_MWh": 2357.6,
    "mean_train_MWh": 5728.2,
-   "MAE_pct_of_mean": 30.3
+   "MAE_pct_of_mean": 30.3,
+   "mean_2023_MWh": 5044.8,
+   "std_2023_MWh": 2357.6
   },
   "international": {
    "MAE_MWh": 320.5,
    "R2": -1.116,
-   "mean_2023_MWh": 447.5,
-   "std_2023_MWh": 291.4,
+   "mean_test_MWh": 447.5,
+   "std_test_MWh": 291.4,
    "mean_train_MWh": -25.9,
-   "MAE_pct_of_mean": 71.6
+   "MAE_pct_of_mean": 71.6,
+   "mean_2023_MWh": 447.5,
+   "std_2023_MWh": 291.4
   },
   "fuel_oil": {
    "MAE_MWh": 15.7,
    "R2": -0.35,
-   "mean_2023_MWh": 80.0,
-   "std_2023_MWh": 18.3,
+   "mean_test_MWh": 80.0,
+   "std_test_MWh": 18.3,
    "mean_train_MWh": 84.5,
-   "MAE_pct_of_mean": 19.6
+   "MAE_pct_of_mean": 19.6,
+   "mean_2023_MWh": 80.0,
+   "std_2023_MWh": 18.3
   }
  },
  "marginal_shares_2023": {
@@ -290,92 +304,5 @@
   "Alternatif ampirik paylar gün içi rampayı ayıklar: (a) günlük ortalamaların günden güne farkı, (b) aynı ay-saat ortalamasından sapma. Saatlik farkta barajlı hidronun payı yüksek çıkar, çünkü gün içi puantı hidro takip eder; günlük ve sapma ölçülerinde gaz payı artar, hidro payı düşer.",
   "Sabit üretim (ör. nükleer) için sürekli tepkiyi ölçen günlük ortalama farkı, gün içi şekli olan güneş için saatlik fark daha ilgili ölçü olabilir; model ikisinin arasında kaldığından nükleerin önlediği CO2'yi biraz düşük, güneşinkini biraz yüksek tahmin ediyor olabilir (kesin değil).",
   "Model payı: 2018-2022 modelinde [f(L) − f(L − 1000 MW)] / 1000, 2023 saatleri ortalaması; model_normalized toplamı 1'e ölçeklenmiş halidir."
- ],
- "wind_calibration": {
-  "k": 1.3196,
-  "target_fleet_cf": 0.3275,
-  "top_n": 15,
-  "top_provinces": [
-   "İstanbul",
-   "Çanakkale",
-   "Tekirdağ",
-   "İzmir",
-   "Kırklareli",
-   "Edirne",
-   "Sinop",
-   "Balıkesir",
-   "Muğla",
-   "Kocaeli",
-   "Yalova",
-   "Sivas",
-   "Kilis",
-   "Bursa",
-   "Şanlıurfa"
-  ],
-  "top_raw_mean_cf": 0.174,
-  "national_cf_mean_linear_capacity": 0.3321,
-  "capacity_gw_2022_end": 11.4,
-  "capacity_gw_2023_end": 11.81,
-  "hourly_r_calibrated": 0.883,
-  "hourly_r_raw": 0.84,
-  "daily_r_calibrated": 0.909,
-  "monthly": {
-   "1": {
-    "national": 0.314,
-    "top15_calibrated": 0.268
-   },
-   "2": {
-    "national": 0.37,
-    "top15_calibrated": 0.403
-   },
-   "3": {
-    "national": 0.355,
-    "top15_calibrated": 0.345
-   },
-   "4": {
-    "national": 0.288,
-    "top15_calibrated": 0.264
-   },
-   "5": {
-    "national": 0.272,
-    "top15_calibrated": 0.301
-   },
-   "6": {
-    "national": 0.271,
-    "top15_calibrated": 0.272
-   },
-   "7": {
-    "national": 0.354,
-    "top15_calibrated": 0.3
-   },
-   "8": {
-    "national": 0.367,
-    "top15_calibrated": 0.405
-   },
-   "9": {
-    "national": 0.398,
-    "top15_calibrated": 0.407
-   },
-   "10": {
-    "national": 0.259,
-    "top15_calibrated": 0.264
-   },
-   "11": {
-    "national": 0.395,
-    "top15_calibrated": 0.371
-   },
-   "12": {
-    "national": 0.347,
-    "top15_calibrated": 0.337
-   }
-  },
-  "note_tr": "Ulusal CF = EPİAŞ saatlik rüzgâr üretimi / kurulu güç (Ember yıl sonu 2022 → 2023 doğrusal ara değer). Kalibrasyon ölçütü: ham CF'ye göre en iyi 15 ilin ortalama yıllık CF'si = Ember 2023 filo CF'si."
- },
- "limits_tr": [
-  "Rüzgâr hızları, iller arası sıralama korunarak, ülke filo kapasite faktörüne (Ember 2023) tek katsayıyla (k = 1.3196) kalibre edilmiştir; il değerleri saha ölçümü değildir.",
-  "Rüzgâr doğrulaması: en iyi 15 ilin kalibre saatlik CF'si ile ulusal rüzgâr CF'si arasında saatlik r = 0.883, günlük r = 0.909.",
-  "Güneş: Open-Meteo/ERA5 tabanlı CF, PVGIS'e göre ortalamada %7 yüksek; Karadeniz illerinde %20-29 yüksek tahmin (Giresun, Rize, Trabzon).",
-  "Güneş verisi yalnızca lisanslı santralleri içerir; lisanssız güneş kalan yükte talep gibi görünür.",
-  "Emisyon katsayıları doğrudan (baca) CO2'dir; gaz ve ithal kömür verimleri varsayımdır."
  ]
 }

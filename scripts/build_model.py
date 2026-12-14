@@ -95,39 +95,24 @@ def allocate(raw, cap, x):
     return alloc, surplus
 
 
-def main():
-    DD.mkdir(parents=True, exist_ok=True)
-    IMG.mkdir(parents=True, exist_ok=True)
-    PROC.mkdir(parents=True, exist_ok=True)
-    d = load_grid()
-    ef = load_ef()
-    ef_hard = (ef["hard_coal"] * d.loc[d.year == 2023, "hard_coal"].sum()
-               + ef["asphaltite"] * d.loc[d.year == 2023, "asphaltite_coal"].sum()) / d.loc[d.year == 2023, "hard"].sum()
-    EF = {"natural_gas": ef["natural_gas"], "coal_imported": ef["coal_imported"], "lignite": ef["lignite"],
-          "hard": ef_hard, "fuel_oil": ef["fuel_oil"], "international": 0.0, "hydro_dam": 0.0}
-
-    # --- 1) sınama: 2018-2022 eğit, 2023 test
-    tr, te = d[d.year <= 2022], d[d.year == 2023].reset_index(drop=True)
-    level, train_models = {}, {}
+def validate(models, tr, te):
+    """Düzey metrikleri + değişim bazlı marjinal paylar (te üzerinde, models ile)."""
+    level = {}
     for s in DISP:
-        m = fit(tr, s)
-        train_models[s] = m
-        p = m.predict(te[FEATS].to_numpy(float))
+        p = models[s].predict(te[FEATS].to_numpy(float))
         y = te[s].to_numpy(float)
         level[s] = {"MAE_MWh": round(float(mean_absolute_error(y, p)), 1),
                     "R2": round(float(r2_score(y, p)), 3),
-                    "mean_2023_MWh": round(float(y.mean()), 1),
-                    "std_2023_MWh": round(float(y.std()), 1),
+                    "mean_test_MWh": round(float(y.mean()), 1),
+                    "std_test_MWh": round(float(y.std()), 1),
                     "mean_train_MWh": round(float(tr[s].mean()), 1),
                     "MAE_pct_of_mean": round(float(mean_absolute_error(y, p) / max(abs(y.mean()), 1) * 100), 1)}
-
-    # --- 1b) değişim bazlı doğrulama: marjinal paylar
     slices = {"tum": (0, 23), "gece_0_6": (0, 6), "gunduz_7_17": (7, 17), "aksam_18_23": (18, 23)}
     dL = te["L"].diff().to_numpy()
     hr = te["hour"].to_numpy()
     X = te[FEATS].to_numpy(float)
     Xm = X.copy(); Xm[:, 0] -= STEP
-    mdiff = {s: (train_models[s].predict(X) - train_models[s].predict(Xm)) / STEP for s in DISP}
+    mdiff = {s: (models[s].predict(X) - models[s].predict(Xm)) / STEP for s in DISP}
     change = {}
     for name, (a, z) in slices.items():
         msk_e = (hr >= a) & (hr <= z) & ~np.isnan(dL)
@@ -144,7 +129,7 @@ def main():
             rows[s]["diff_pts"] = round((rows[s]["model_normalized"] - rows[s]["empirical"]) * 100, 1) if sm > 0 else None
         change[name] = {"shares": rows, "sum_empirical": round(se, 3), "sum_model": round(sm, 3),
                         "n_hours": int(msk_e.sum())}
-    # alternatif ampirik ölçüler: gün içi rampayı ayıklayan iki yol
+
     def slopes(df):
         return {s: round(float(np.cov(df[s], df["L"])[0, 1] / np.var(df["L"], ddof=1)), 3) for s in DISP}
     day = te.set_index("t")[DISP + ["L"]].resample("D").mean().diff().dropna()
@@ -153,6 +138,51 @@ def main():
     alt_emp = {"daily_mean_diffs": slopes(day), "anomaly_from_month_hour_mean": slopes(anom)}
     flags = [f"{sl}: {s} {r['diff_pts']:+.1f} puan" for sl, v in change.items()
              for s, r in v["shares"].items() if r["diff_pts"] is not None and abs(r["diff_pts"]) > 15]
+    return level, change, alt_emp, flags
+
+
+PROD_MAP = {"naturalGasTotal": "natural_gas", "importCoalTotal": "coal_imported", "ligniteTotal": "lignite",
+            "blackCoalTotal": "hard_coal", "asphaltiteCoalTotal": "asphaltite_coal", "dammedHydroTotal": "hydro_dam",
+            "riverTotal": "hydro_river", "windTotal": "wind", "sunTotal": "solar", "geothermalTotal": "geothermal",
+            "biomassTotal": "biomass", "fueloilTotal": "fuel_oil", "importExportTotal": "international",
+            "wasteheatTotal": "waste_heat", "totalTotal": "total_generation_MWh", "naphtaTotal": "naphtha",
+            "lngTotal": "LNG", "gasOilTotal": "gas_oil", "nuclearTotal": "nuclear"}
+
+
+def load_2024():
+    """Kaggle 'Hourly Electricity Production & Weather of Turkey' (MIT): tekrarlı damgalarda ilk satır."""
+    f = RAW / "kaggle" / "hourly-electricity-production-and-weather-of-turkey" / "productionDataset.csv"
+    if not f.exists():
+        return None, None
+    p = pd.read_csv(f, parse_dates=["datetime"])
+    n_dup = int(p.datetime.duplicated().sum())
+    p = p.drop_duplicates("datetime", keep="first").rename(columns=PROD_MAP)
+    p = p[p.datetime.dt.year == 2024].sort_values("datetime").reset_index(drop=True)
+    p["t"] = p["datetime"]
+    p["hard"] = p["hard_coal"] + p["asphaltite_coal"]
+    p["fuel_oil"] = p["fuel_oil"] + p["naphtha"] + p["LNG"] + p["gas_oil"]
+    p["L"] = p["total_generation_MWh"] - p[NONDISP].sum(axis=1)
+    p["hour"], p["month"], p["dow"], p["year"] = p.t.dt.hour, p.t.dt.month, p.t.dt.dayofweek, p.t.dt.year
+    return p, n_dup
+
+
+def main():
+    DD.mkdir(parents=True, exist_ok=True)
+    IMG.mkdir(parents=True, exist_ok=True)
+    PROC.mkdir(parents=True, exist_ok=True)
+    d = load_grid()
+    ef = load_ef()
+    ef_hard = (ef["hard_coal"] * d.loc[d.year == 2023, "hard_coal"].sum()
+               + ef["asphaltite"] * d.loc[d.year == 2023, "asphaltite_coal"].sum()) / d.loc[d.year == 2023, "hard"].sum()
+    EF = {"natural_gas": ef["natural_gas"], "coal_imported": ef["coal_imported"], "lignite": ef["lignite"],
+          "hard": ef_hard, "fuel_oil": ef["fuel_oil"], "international": 0.0, "hydro_dam": 0.0}
+
+    # --- 1) sınama: 2018-2022 eğit, 2023 test
+    tr, te = d[d.year <= 2022], d[d.year == 2023].reset_index(drop=True)
+    train_models = {s: fit(tr, s) for s in DISP}
+    level, change, alt_emp, flags = validate(train_models, tr, te)
+    for v_ in level.values():  # şema v1.1 alan adları (site bunları okuyor)
+        v_["mean_2023_MWh"], v_["std_2023_MWh"] = v_["mean_test_MWh"], v_["std_test_MWh"]
     metrics = {
         "level_test_2023": level,
         "marginal_shares_2023": change,
@@ -178,6 +208,45 @@ def main():
 
     # --- 2) karşı-olgu (tam veriyle eğitilmiş modeller, 2023 temel)
     models = {s: fit(d, s) for s in DISP}
+
+    # --- 2b) 2024 dış sınaması: 2018-2023 modelleri, 2024 verisi (Kaggle MIT seti, yalnız doğrulama)
+    t24, n_dup = load_2024()
+    test_2024 = None
+    if t24 is not None:
+        lv24, ch24, alt24, fl24 = validate(models, d, t24)
+        ey = pd.read_csv(RAW / "ember" / "ember_yearly_turkey.csv")
+        e24 = ey[ey.Year == 2024].set_index("Electricity source")["Generation (TWh)"]
+        ours = {
+            "Coal": float((t24.coal_imported + t24.lignite + t24.hard).sum()) / 1e6,
+            "Gas": float(t24.natural_gas.sum()) / 1e6,
+            "Hydro": float((t24.hydro_dam + t24.hydro_river).sum()) / 1e6,
+            "Wind": float(t24.wind.sum()) / 1e6, "Solar": float(t24.solar.sum()) / 1e6,
+            "Total generation": float((t24.total_generation_MWh - t24.international).sum()) / 1e6,
+        }
+        test_2024 = {
+            "source": "Kaggle 'Hourly Electricity Production & Weather of Turkey' (MIT), EPİAŞ derlemesi",
+            "hours": int(len(t24)), "duplicate_timestamps_dropped_all_years": n_dup,
+            "train_years": "2018-2023",
+            "level": lv24, "marginal_shares": ch24, "marginal_shares_alt_empirical": alt24,
+            "large_deviations_gt15pts": fl24,
+            "ember_2024_twh_check": {k_: {"dataset": round(v_, 2), "ember": round(float(e24.get(k_, float("nan"))), 2)}
+                                     for k_, v_ in ours.items()},
+            "notes_tr": [
+                "Tekrarlı zaman damgalarında (her ~30 günde bir gün, değerler farklı) ilk satır tutuldu; 2023'te ilk satır ana veriyle daha iyi uyuşuyor.",
+                "2023 çakışma kontrolü: kaynak bazında yıllık fark ≤ %0,5 (net ithalat %1,1), saatlik r ≥ 0,97.",
+                "Model 2018-2023 ile eğitildi; 'year' girdisi 2024 için ağaçlarda 2023 gibi işlenir.",
+                "Rüzgâr kalibrasyonu 2024'te sınanmadı (yeni Open-Meteo çağrısı yapılmadı, kota).",
+                "Güneş Ember'e göre çok düşükse neden yine lisanssız güneşin veride olmamasıdır.",
+            ],
+        }
+        print("2024 duzey:", json.dumps({k_: (v_["R2"], v_["MAE_pct_of_mean"]) for k_, v_ in lv24.items()}))
+        print("2024 tum paylar:", {k_: (v_["empirical"], v_["model_normalized"], v_["diff_pts"]) for k_, v_ in ch24["tum"]["shares"].items()})
+        print("2024 alt:", alt24, "sapma:", fl24)
+        print("2024 ember:", test_2024["ember_2024_twh_check"])
+        for mp in (PROC / "model_metrics.json", DD / "model_metrics.json"):
+            mm = json.loads(mp.read_text(encoding="utf-8"))
+            mm["test_2024"] = test_2024
+            mp.write_text(json.dumps(mm, indent=1, ensure_ascii=False), encoding="utf-8")
     b = d[d.year == 2023].reset_index(drop=True)
     assert len(b) == H
     X0 = b[FEATS].to_numpy(float)
