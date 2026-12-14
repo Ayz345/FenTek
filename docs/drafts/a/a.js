@@ -473,7 +473,7 @@ function enterPlay(fromChapter) {
   moveCamera(...CAM.home()); renderRoute(); renderPlay();
   history.replaceState(null, '', '#sen-dene');
 }
-function setKind(k) { play.kind = k; document.querySelectorAll('.chip').forEach(x => x.classList.toggle('is-on', x.dataset.kind === k)); }
+function setKind(k) { play.kind = k; document.querySelectorAll('.chip').forEach(x => x.classList.toggle('is-on', x.dataset.kind === k)); const ok = $('opt-kind'); if (ok) ok.value = k; }
 let lastR = null;
 function renderPlay() {
   const marg = play.kind === 'wind' ? margW : margS, n = norm(marg);
@@ -512,14 +512,16 @@ function setOptProgress(f, txt) {
   const el = $('opt-progress'); if (f == null) { el.hidden = true; return; }
   el.hidden = false; el.querySelector('.fill').style.width = Math.round(f * 100) + '%'; el.querySelector('span').textContent = txt + ' %' + Math.round(f * 100);
 }
-const BUDGET_OPTS = { gw: [['5000', '5 GW'], ['10000', '10 GW'], ['15000', '15 GW'], ['20000', '20 GW']], usd: [['usd5', '5 milyar dolar'], ['usd10', '10 milyar dolar'], ['usd20', '20 milyar dolar']] };
+const BUDGET_OPTS = { gw: [['100', '100 MW'], ['500', '500 MW'], ['1000', '1 GW'], ['5000', '5 GW'], ['10000', '10 GW'], ['15000', '15 GW'], ['20000', '20 GW']], usd: [['usd1', '1 milyar dolar'], ['usd5', '5 milyar dolar'], ['usd10', '10 milyar dolar'], ['usd20', '20 milyar dolar']] };
 function setBudgetUnit(u) {
   if (u === 'usd' && !costs) u = 'gw';
   document.querySelectorAll('[data-unit]').forEach(b => b.classList.toggle('on', b.dataset.unit === u));
   $('opt-budget').innerHTML = BUDGET_OPTS[u].map(([v, t]) => `<option value="${v}"${v === '10000' || v === 'usd10' ? ' selected' : ''}>${t}</option>`).join('');
 }
+const KIND_LABEL = { wind: 'Rüzgâr için', solar: 'Güneş için', both: 'Rüzgâr ve güneş için' };
 function runOptimize() {
   const b = $('opt-budget').value, cap = +$('opt-cap').value;
+  const kSel = ($('opt-kind') && $('opt-kind').value) || play.kind, kinds = kSel === 'both' ? ['solar', 'wind'] : [kSel];
   const before = E.evaluate({ add: play.add, nuclearMW: playNucMW() });
   const btn = $('opt-run'); btn.disabled = true;
   let p;
@@ -527,9 +529,9 @@ function runOptimize() {
     if (!costs) { setHint('Maliyet verisi yok; dolar bütçesi kullanılamıyor'); btn.disabled = false; return; }
     const T = costs.technologies;
     p = E.optimizeUSD({ budgetUSD: +b.slice(3) * 1e9, usdPerKW: { solar: T.solar.capex_usd_per_kw, wind: T.wind.capex_usd_per_kw, nuclear: T.nuclear.capex_usd_per_kw },
-      capMW: cap, maxUnits: 0, noWind: noWind(), baseNuclearMW: playNucMW(), kinds: ['solar', 'wind'], onProgress: f => setOptProgress(f, 'Dolar başına en iyi yerleşim') })
+      capMW: cap, maxUnits: 0, noWind: noWind(), baseNuclearMW: playNucMW(), kinds: kinds, onProgress: f => setOptProgress(f, 'Dolar başına en iyi yerleşim') })
       .then(o => o.add);
-  } else p = E.optimize({ budgetMW: +b, capMW: cap, nuclearMW: playNucMW(), noWind: noWind(), onProgress: f => setOptProgress(f, 'En iyi yerleşim aranıyor') });
+  } else p = E.optimize({ budgetMW: +b, capMW: cap, nuclearMW: playNucMW(), noWind: noWind(), kinds: kinds, onProgress: f => setOptProgress(f, 'En iyi yerleşim aranıyor') });
   p.then(add => {
     const oldKeys = new Set(Object.keys(play.add));
     play.add = add; setOptProgress(null); btn.disabled = false;
@@ -537,7 +539,8 @@ function runOptimize() {
     renderPlay(); moveCamera(...CAM.home(), 900);
     const R = E.evaluate({ add, nuclearMW: playNucMW() }), n = Object.keys(add).length, changed = Object.keys(add).filter(k => !oldKeys.has(k)).length;
     const d = R.avoided_mt - before.avoided_mt;
-    $('opt-result').textContent = `Bulunan yerleşim: ${n} il, ${nf2.format(R.avoided_mt)} Mt CO₂/yıl` + (Math.abs(d) < 0.005 ? ' · öncekiyle aynı' : ` · öncekine göre ${d > 0 ? '+' : '−'}${nf2.format(Math.abs(d))} Mt`) + (changed ? ` · ${changed} yeni il` : '');
+    $('opt-result').textContent = `${KIND_LABEL[kSel]} en iyi yerleşim: ${n} il, ${nf2.format(R.avoided_mt)} Mt CO₂/yıl` + (Math.abs(d) < 0.005 ? ' · öncekiyle aynı' : ` · öncekine göre ${d > 0 ? '+' : '−'}${nf2.format(Math.abs(d))} Mt`) + (changed ? ` · ${changed} yeni il` : '') +
+      (kSel === 'both' && R.solar_mw === 0 && R.wind_mw > 0 ? '. MW başına rüzgâr daha çok CO₂ önlediği için bütçenin tamamı rüzgâra gitti; yalnız güneşi görmek için “Güneş”i seç.' : '');
     $('opt-result').hidden = false;
   });
 }
@@ -717,6 +720,7 @@ $('t-reset').addEventListener('click', () => { play.add = {}; play.units = 0; pl
 $('t-best').addEventListener('click', () => { if (!recs) return; play.add = JSON.parse(JSON.stringify(recs.max.add)); play.units = BEST.akkuyuUnits; play.extra = {}; renderPlay(); });
 $('t-story').addEventListener('click', () => show(chapter));
 $('opt-run').addEventListener('click', runOptimize);
+if ($('opt-kind')) $('opt-kind').addEventListener('change', () => { const v = $('opt-kind').value; if (v !== 'both' && v !== play.kind) { setKind(v); renderPlay(); } });
 document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => setBudgetUnit(b.dataset.unit)));
 const dense = $('opt-dense');
 if (dense) dense.addEventListener('change', () => { includeDense = dense.checked; renderPlay(); });
