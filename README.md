@@ -1,4 +1,6 @@
-# Türkiye Karbonsuz Şebeke Simülatörü
+# Bir Sonraki Santral
+
+Türkiye için temiz enerji yerleşim simülatörü
 
 Türkiye'nin gerçek saatlik elektrik verisinden şebekenin davranışını öğrenip, bir sonraki temiz santralin nereye ve hangi türde kurulması gerektiğini harita üzerinde gösteren araç.
 

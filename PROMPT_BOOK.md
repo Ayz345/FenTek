@@ -1,6 +1,6 @@
 # Prompt Book ve YZ Kullanım Beyanı
 
-Proje: Türkiye Karbonsuz Şebeke Simülatörü (TA-1 Temiz Enerji Dönüşümü)
+Proje: Bir Sonraki Santral (TA-1 Temiz Enerji Dönüşümü)
 
 Takım: FenTek
 
