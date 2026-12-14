@@ -71,7 +71,7 @@ FEATS = ["L", "hour", "month", "dow", "year"]
 def fit(df, s):
     m = HistGradientBoostingRegressor(max_iter=400, learning_rate=0.06, max_leaf_nodes=31,
                                       min_samples_leaf=40, l2_regularization=1.0,
-                                      monotonic_cst=[1, 0, 0, 0, 0], random_state=0)
+                                      monotonic_cst=[1] + [0] * (len(FEATS) - 1), random_state=0)
     m.fit(df[FEATS].to_numpy(float), df[s].to_numpy(float))
     return m
 
@@ -183,11 +183,26 @@ def main():
     level, change, alt_emp, flags = validate(train_models, tr, te)
     for v_ in level.values():  # şema v1.1 alan adları (site bunları okuyor)
         v_["mean_2023_MWh"], v_["std_2023_MWh"] = v_["mean_test_MWh"], v_["std_test_MWh"]
+    exp_p = PROC / "experiment_hydro.json"
+    exp_h = None
+    if exp_p.exists():
+        eh = json.loads(exp_p.read_text(encoding="utf-8"))
+        exp_h = {"distance_pts_to_ramp_removed_empirical": eh["distance_pts_to_ramp_removed_empirical"],
+                 "R2_old_new": {yr: {s_: [eh["old"][f"test_{yr}"]["R2"][s_], eh["new"][f"test_{yr}"]["R2"][s_]] for s_ in DISP}
+                                for yr in ("2023", "2024")},
+                 "share_model_old_new": {yr: {s_: [eh["old"][f"test_{yr}"]["share_model_norm"][s_], eh["new"][f"test_{yr}"]["share_model_norm"][s_]]
+                                              for s_ in DISP} for yr in ("2023", "2024")},
+                 "decision_tr": ("DENENDİ, KABUL EDİLMEDİ: akarsu hidro üretiminin geriye dönük 30 günlük ortalaması (hidroloji vekili) ek girdi olarak denendi. "
+                                 "2024'te gaz ve barajlı hidro payları rampa ayıklanmış ampirik ölçülere belirgin yaklaştı (gaz 8,2→4,7, hidro 6,2→1,0 puan), "
+                                 "ancak temel yıl 2023'te barajlı hidro uzaklaştı (8,6→11,4 puan; gaz 10,4→8,5) ve gaz/linyit düzey R2 düştü; "
+                                 "ölçüt (2023 kötüleşmesin) sağlanmadığından eski model kullanılıyor."),
+                 "script": "scripts/experiment_hydro.py"}
     metrics = {
         "level_test_2023": level,
         "marginal_shares_2023": change,
         "marginal_shares_2023_alt_empirical": alt_emp,
         "large_deviations_gt15pts": flags,
+        "experiment_hydro": exp_h,
         "notes_tr": [
             "Eğitim 2018-2022, test 2023. Karşı-olgu için modeller 2018-2023'ün tamamıyla yeniden eğitildi. Fiyat girdi değil; L üzerinde monoton artan kısıt.",
             "Düzey R2 kömür ve ithalatta düşük: bu kaynaklar dar bantta neredeyse sabit çalışıyor (küçük std) ve 2023 ortalaması eğitim yıllarından kaydı (mean_train vs mean_2023); küçük varyansta küçük bir düzey kayması R2'yi negatife iter.",
@@ -433,6 +448,9 @@ def main():
         "Güneş: Open-Meteo/ERA5 tabanlı CF, PVGIS'e göre ortalamada %7 yüksek; Karadeniz illerinde %20-29 yüksek tahmin (Giresun, Rize, Trabzon).",
         "Güneş verisi yalnızca lisanslı santralleri içerir; lisanssız güneş kalan yükte talep gibi görünür.",
         "Emisyon katsayıları doğrudan (baca) CO2'dir; gaz ve ithal kömür verimleri varsayımdır.",
+        ("Model yılın hidroloji (yağış) koşulunu bilmiyor. Yağışlı 2024'te gazın marjinal payını rampa ayıklanmış ampirik ölçülere göre "
+         "yaklaşık 8 puan fazla, barajlı hidronunkini az veriyor; bu tür yıllarda önlenen CO2 kabaca %5-10 fazla tahmin ediliyor olabilir "
+         "(model_metrics.json → test_2024)."),
     ]
     for mp in (PROC / "model_metrics.json", DD / "model_metrics.json"):
         mm = json.loads(mp.read_text(encoding="utf-8"))
@@ -598,7 +616,15 @@ def main():
                 "not": r.get("not") or ("" if r.get("capex_usd_per_kw") else "doğrulanamadı"),
             }
         ak = cx.get("akkuyu", {})
-        costs["akkuyu"] = {k_: ak.get(k_) for k_ in ("toplam_usd", "kapasite_mw", "capex_usd_per_kw", "kaynak", "tarih", "not")}
+        costs["akkuyu"] = {k_: ak.get(k_) for k_ in ("toplam_usd", "toplam_usd_low", "toplam_usd_high", "kapasite_mw",
+                                                     "capex_usd_per_kw", "capex_usd_per_kw_low", "capex_usd_per_kw_high",
+                                                     "kaynak", "tarih", "alinti", "not")}
+        costs["comparability_tr"] = [
+            "Para birimi yılları farklı: IRENA USD 2025, IEA/NEA nükleer USD 2018, Akkuyu cari (2024) fiyatlar; aynı yıla çevrilmedi.",
+            "IRENA güneş maliyeti kW(DC) başınadır; rüzgâr ve nükleer kW(AC)/kWe başınadır.",
+            "Nükleer değeri gece maliyetidir (inşaat süresi faizi hariç). Akkuyu rakamı bir yönetici açıklamasıdır, denetlenmiş proje maliyeti değildir; finansmanın dahil olup olmadığı belirtilmemiştir.",
+            "Türkiye güneş ve rüzgâr değerleri IRENA raporundaki grafik etiketlerinden okunmuştur.",
+        ]
         (DD / "costs.json").write_text(json.dumps(costs, indent=1, ensure_ascii=False), encoding="utf-8")
 
         def mt_per_bn(capex, t_per_mw):
@@ -614,6 +640,8 @@ def main():
             "nuclear_akkuyu_cost": mt_per_bn(costs["akkuyu"].get("capex_usd_per_kw"), nuc),
             "wind_best5_mean": mt_per_bn(t["wind"]["capex_usd_per_kw"], best_w),
             "solar_best5_mean": mt_per_bn(t["solar"]["capex_usd_per_kw"], best_s),
+            "wind_best5_turkiye_cost": mt_per_bn(t["wind"].get("turkiye_usd_per_kw"), best_w),
+            "solar_best5_turkiye_cost": mt_per_bn(t["solar"].get("turkiye_usd_per_kw"), best_s),
             "inputs": {"tco2_per_mw_year": {"nuclear": round(float(nuc), 1), "wind_best5": round(best_w, 1), "solar_best5": round(best_s, 1)},
                        "capex_usd_per_kw": {k_: v_["capex_usd_per_kw"] for k_, v_ in t.items()} | {"akkuyu": costs["akkuyu"].get("capex_usd_per_kw")}},
             "note_tr": ("1 milyar USD yatırımın kurduğu kapasitenin yılda önlediği MtCO2 (2023 şebekesi, ilk basamak marjinal değer). "

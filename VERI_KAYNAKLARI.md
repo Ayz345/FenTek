@@ -20,9 +20,33 @@ Model ya da yeniden analiz verileri ölçüm değildir; aşağıda **[MODEL]** d
 | 13 | Open-Meteo ERA5 **[MODEL]**, il içi ızgara noktalarında `wind_speed_100m` (eleme: 1.300 nokta × 2 hafta; tam yıl: il başına 1 seçilmiş nokta) | https://archive-api.open-meteo.com/v1/archive | CC BY 4.0 | İl rüzgâr profilleri (merkez noktası yerine) | `data/raw/openmeteo_wind_grid/` |
 | 14 | Türkiye rüzgâr filosu kapasite faktörü 2023 ≈ %32,8 (33,88 TWh / 11,81 GW yıl sonu kapasite) | Ember yıllık veri (#6) | CC BY 4.0 | Rüzgâr CF'si için makullük kıyası (ölçek düzeltmesi uygulanmadı) | `data/raw/ember/ember_yearly_turkey.csv` |
 
+## Yatırım maliyetleri (`docs/data/costs.json`; ham: `data/raw/capex_sources.json`, `capex_sources_SOURCE.txt`)
+
+| # | Veri | Kaynak | Lisans | Değer |
+|---|------|--------|--------|-------|
+| 21 | Şebeke ölçekli güneş PV ve kara rüzgârı, toplam kurulu maliyet (2025 devreye giren projeler, USD 2025) | IRENA (2026), *Renewable Power Generation Costs in 2025*. Güneş: s. 61 (Şekil 3.1), Türkiye s. 63 (Şekil 3.2). Rüzgâr: s. 45 (Şekil 2.3), Türkiye s. 47 (Şekil 2.4) | IRENA: atıfla serbest yeniden kullanım | Güneş 667 USD/kW (5.-95. yüzdelik 383-1.211), Türkiye 1.095. Rüzgâr 976 USD/kW (632-2.208), Türkiye 1.345. Güneş kW(DC) başına. Türkiye değerleri grafik etiketinden okundu |
+| 22 | Nükleer gece maliyeti (8 ülke, USD 2018) | IEA ve OECD-NEA (2020), *Projected Costs of Generating Electricity 2020*, Tablo 3.1 (s. 43) ve Tablo 3.4a (s. 49) | ÇELİŞKİLİ: PDF künyesi yazılı izin istiyor, IEA web sayfası CC BY 4.0 diyor | Medyan 3.370 USD/kWe (2.157-6.920) |
+| 23 | Akkuyu NGS açıklanan proje bedeli | Interfax, 13.06.2024 (Rosatom Genel Müdürü açıklaması; TASS aynı tarih) | Haber; yalnızca atıf | 24-25 milyar USD "cari fiyatlarla", 4 × 1.200 MW → 5.000-5.208 USD/kW (orta değer 5.104). Denetlenmiş proje maliyeti değildir |
+
+Kıyaslanabilirlik: para birimi yılları farklıdır (2025 / 2018 / 2024 cari) ve aynı yıla çevrilmedi. Değerler yalnızca yatırım maliyetidir; işletme, yakıt, ömür ve finansman dahil değildir.
+
+## Ek Kaggle setleri (14.12.2026, planlama oturumu indirdi)
+
+Lisanslar indirme çıktısından alınmıştır; MIT olan `data/raw/kaggle/dataset-metadata.json` ile doğrulandı, diğerleri doğrulanmadı. "other" ya da "unknown" lisanslı setler **yalnızca çapraz kontrol** için kullanılır, sitede ve modelde veri olarak kullanılmaz.
+
+| # | Set | Lisans | Kullanım | Dosya |
+|---|-----|--------|----------|-------|
+| 15 | Hourly Electricity Production & Weather of Turkey (EPİAŞ + OpenMeteo derlemesi), 2016-2024 | MIT | 2024 dış sınaması (model_metrics.json → test_2024). Her ~30 günde bir gün farklı değerlerle iki kez yazılmış; tekrarlarda ilk satır tutuldu | `data/raw/kaggle/hourly-electricity-production-and-weather-of-turkey/productionDataset.csv` |
+| 16 | 2018-2024 years electric Turkey PTF market (saatlik PTF TL/USD/EUR) | other | Yalnızca çapraz kontrol (kullanılmadı) | `data/raw/kaggle/2018-2024-years-electric-turkey-ptf-market/` |
+| 17 | Electricity load and generation in Turkey, 2016-2022/05 | unknown | Yalnızca çapraz kontrol (kullanılmadı) | `data/raw/kaggle/electricity-load-and-generation-in-turkey/` |
+| 18 | Electrical Power Demand In Turkey, 2020-2022 | DbCL-1.0 | Çapraz kontrol (kullanılmadı) | `data/raw/kaggle/electrical-power-demand-in-turkey/` |
+| 19 | Hourly Power Consumption of Turkey (2016-2020) | DbCL-1.0 | Çapraz kontrol (kullanılmadı) | `data/raw/kaggle/hourly-power-consumption-of-turkey-20162020/` |
+| 20 | Hourly Power Production of Turkey (2013-2020) | DbCL-1.0 | Çapraz kontrol (kullanılmadı) | `data/raw/kaggle/hourly-power-production-of-turkey-20132020/` |
+
 ## Notlar
 - **Güneş eksikliği:** 1 numaralı veri yalnızca lisanslı güneş santrallerini içerir. 2023'te bu veride 3,8 TWh, Ember'de 18,4 TWh güneş var. Lisanssız (çatı vb.) güneş "kalan yük" içinde talep gibi görünür.
 - **Saat hizası:** EPİAŞ saatleri yerel saattir (UTC+3, 2016'dan beri yaz saati yok). Open-Meteo `timezone=Europe/Istanbul` ile alındı. Işınım "önceki saatin ortalaması" olduğundan bir saat kaydırıldı (bkz. `docs/data/profiles_meta.json`).
 - **Kapasite faktörleri:** güneş il merkezi noktasında, rüzgâr il içi seçilmiş ERA5 ızgara noktasında hesaplandı. ERA5 engebeli arazide rüzgârı düşük verir; ölçek düzeltmesi uygulanmadı.
 - **Güneş doğrulaması (PVGIS):** 81 ilde bizim CF ortalaması 0,155, PVGIS yatayda 0,145 (oran 1,07; r = 0,87). Karadeniz illerinde ERA5 güneşi PVGIS'e göre %20-29 yüksek veriyor (Giresun, Rize, Trabzon). Ayrıntı: `data/processed/solar_cf_vs_pvgis.csv`.
+- **Kasım 2023 farkı (doğrulanmadı):** #1 ile #15 arasında Kasım 2023'te 501 saatte gaz üretimi 100 MWh'ten fazla farklı. Nedeni araştırılmadı; gerçek zamanlı ve kesinleşmiş EPİAŞ verisi farkı olabilir. Model #1'i kullanır.
 - **Ana Kaggle setinin lisansı** Kaggle sayfasında ayrıca kontrol edilmeli. Bu oturumdan sayfa okunamadı.

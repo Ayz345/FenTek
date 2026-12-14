@@ -21,17 +21,21 @@
   <div id="labels" aria-hidden="true"></div>
   <div id="tip" class="tip" hidden></div>
 
-  <header class="brand">
-    <span class="brand-dot"></span>
-    <span class="brand-name">Karbonsuz Şebeke</span>
-    <span id="badge" class="badge">veri yükleniyor…</span>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">Karbonsuz Şebeke</span>
+      <span id="badge" class="badge">veri yükleniyor…</span>
+    </div>
+    <!-- Nerede olduğunu gösteren yol çubuğu -->
+    <nav id="route" class="route" aria-label="Bölümler"></nav>
   </header>
 
-  <!-- Hikâye kartı -->
-  <section id="story" class="story" aria-live="polite">
-    <div class="story-step"><span id="st-num">01</span><span class="st-of">/ 05</span></div>
+  <!-- Hikâye kartı (sol alt) -->
+  <section id="story" class="card story" aria-live="polite">
+    <div class="story-step"><span id="st-num">01</span><span class="st-of">/ 05</span><span id="st-kicker" class="st-kicker"></span></div>
     <h1 id="st-title">Bir sonraki temiz santrali nereye kurmalı?</h1>
-    <p id="st-text">2023'ün 8.760 saati, 81 il ve şebekenin gerçek tepkisi.</p>
+    <p id="st-text"></p>
     <div class="story-figure">
       <strong id="st-value">—</strong>
       <span id="st-unit"></span>
@@ -40,35 +44,41 @@
     <p id="st-foot" class="story-foot"></p>
     <nav class="story-nav">
       <button id="prev" type="button" aria-label="Önceki bölüm">←</button>
-      <div id="dots" class="dots"></div>
       <button id="next" type="button" class="next">Devam →</button>
     </nav>
   </section>
 
-  <!-- Sen dene: üç sayı + iki seçim -->
-  <section id="hud" class="hud" hidden aria-live="polite">
-    <div class="hud-row">
-      <div class="hud-cell"><span class="hud-k">Önlenen CO₂</span><strong id="h-avoided">—</strong><span class="tag">model tahmini</span></div>
-      <div class="hud-cell"><span class="hud-k">Şebeke yoğunluğu</span><strong id="h-ci">—</strong></div>
-      <div class="hud-cell"><span class="hud-k">Üretim fazlası</span><strong id="h-surplus">—</strong></div>
-    </div>
-    <div id="h-vs" class="hud-vs"></div>
-  </section>
+  <!-- Sağ kart: haritada ne görüyorsun / senin portföyün -->
+  <aside id="side" class="card side" aria-live="polite">
+    <h2 id="sd-title" class="side-title">Haritada ne görüyorsun?</h2>
+    <div id="sd-legend" class="legend"></div>
+    <div id="sd-list" class="rank"></div>
+    <p id="sd-note" class="side-note"></p>
+  </aside>
 
-  <section id="tools" class="tools" hidden>
-    <div class="chips" role="group" aria-label="Tıklayınca eklenecek teknoloji">
-      <button type="button" class="chip is-on" data-kind="solar">☀ Güneş</button>
-      <button type="button" class="chip" data-kind="wind">≋ Rüzgâr</button>
-    </div>
-    <p class="tools-hint">İle tıkla: +100 MW · sağ tık: −100 MW · Akkuyu sütunu: +1 ünite</p>
+  <!-- Sen dene: sayılar (sağ üst kartın içinde gösterilir) + araçlar (sol alt) -->
+  <section id="tools" class="card tools" hidden>
+    <ol class="steps">
+      <li><b>1</b> Teknoloji seç
+        <div class="chips" role="group" aria-label="Tıklayınca eklenecek teknoloji">
+          <button type="button" class="chip is-on" data-kind="wind">≋ Rüzgâr</button>
+          <button type="button" class="chip" data-kind="solar">☀ Güneş</button>
+        </div>
+      </li>
+      <li><b>2</b> Işıldayan bir ile tıkla <span class="mute">(+100 MW · sağ tık −100 · Akkuyu sütunu +1 ünite)</span></li>
+      <li><b>3</b> Sonucu sağda izle, bizim çözümle kıyasla</li>
+    </ol>
     <div class="tools-actions">
       <button type="button" id="t-best" class="link">Bizim çözümü yükle</button>
       <button type="button" id="t-reset" class="link">Sıfırla</button>
-      <button type="button" id="t-story" class="link">Hikâyeye dön</button>
+      <button type="button" id="t-story" class="link">← Hikâyeye dön</button>
     </div>
   </section>
 
-  <footer class="foot">Model tahmini · 2023 EPİAŞ (Kaggle), Open-Meteo ERA5 (CC BY 4.0), geoBoundaries (CC BY-SA), Wikidata · İl merkezi verisi iller arası kıyas içindir; iletim kısıtı modellenmedi.</footer>
+  <!-- Şimdi ne yap? -->
+  <div id="hint" class="hint"><i></i><span id="hint-text">Yükleniyor…</span></div>
+
+  <footer class="foot">Model tahmini · 2023 EPİAŞ (Kaggle), Open-Meteo ERA5 (CC BY 4.0), geoBoundaries (CC BY-SA), Wikidata · iletim kısıtı modellenmedi</footer>
 
   <div id="loader" class="loader"><span></span>Şebeke hesaplanıyor…</div>
 

@@ -289,5 +289,27 @@
   ],
   "pearson_r": 0.869,
   "note_tr": "Yıllar farklı (bizim 2023 ERA5, PVGIS 2005-2023 SARAH3 uydu ortalaması); kayıp varsayımları farklı (bizde 0,85 + sıcaklık, PVGIS %14 + sıcaklık/açısal). Optimum eğim yatayın üzerindedir; sitedeki güneş değerleri yatay kurulum için muhafazakârdır."
+ },
+ "mtco2_per_bn_usd_year": {
+  "nuclear": 1.041,
+  "nuclear_akkuyu_cost": 0.688,
+  "wind_best5_mean": 1.88,
+  "solar_best5_mean": 0.983,
+  "wind_best5_turkiye_cost": 1.364,
+  "solar_best5_turkiye_cost": 0.599,
+  "inputs": {
+   "tco2_per_mw_year": {
+    "nuclear": 3509.5,
+    "wind_best5": 1834.5,
+    "solar_best5": 655.7
+   },
+   "capex_usd_per_kw": {
+    "solar": 667,
+    "wind": 976,
+    "nuclear": 3370,
+    "akkuyu": 5104.17
+   }
+  },
+  "note_tr": "1 milyar USD yatırımın kurduğu kapasitenin yılda önlediği MtCO2 (2023 şebekesi, ilk basamak marjinal değer). Yalnızca yatırım maliyetidir; işletme, yakıt, ömür ve finansman dahil değildir. Rüzgâr değerleri kalibre (k) profillerdendir."
  }
 }

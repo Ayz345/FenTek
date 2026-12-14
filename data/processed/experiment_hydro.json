@@ -1,0 +1,248 @@
+{
+ "old": {
+  "test_2023": {
+   "R2": {
+    "natural_gas": 0.797,
+    "coal_imported": 0.12,
+    "lignite": -0.52,
+    "hard": -0.822,
+    "hydro_dam": 0.238,
+    "international": -1.116,
+    "fuel_oil": -0.35
+   },
+   "MAE_pct": {
+    "natural_gas": 18.7,
+    "coal_imported": 16.4,
+    "lignite": 11.9,
+    "hard": 18.1,
+    "hydro_dam": 30.3,
+    "international": 71.6,
+    "fuel_oil": 19.6
+   },
+   "share_model_norm": {
+    "natural_gas": 0.616,
+    "coal_imported": 0.164,
+    "lignite": 0.037,
+    "hard": 0.005,
+    "hydro_dam": 0.171,
+    "international": 0.007,
+    "fuel_oil": 0.001
+   },
+   "share_emp_hourly": {
+    "natural_gas": 0.464,
+    "coal_imported": 0.104,
+    "lignite": 0.019,
+    "hard": 0.001,
+    "hydro_dam": 0.412,
+    "international": -0.0,
+    "fuel_oil": 0.0
+   },
+   "share_emp_daily": {
+    "natural_gas": 0.732,
+    "coal_imported": 0.161,
+    "lignite": 0.014,
+    "hard": 0.005,
+    "hydro_dam": 0.084,
+    "international": 0.004,
+    "fuel_oil": 0.0
+   },
+   "share_emp_anomaly": {
+    "natural_gas": 0.707,
+    "coal_imported": 0.162,
+    "lignite": 0.032,
+    "hard": 0.007,
+    "hydro_dam": 0.086,
+    "international": 0.006,
+    "fuel_oil": 0.0
+   }
+  },
+  "test_2024": {
+   "R2": {
+    "natural_gas": 0.481,
+    "coal_imported": 0.821,
+    "lignite": 0.387,
+    "hard": -0.246,
+    "hydro_dam": -0.019,
+    "international": -2.282,
+    "fuel_oil": -1.644
+   },
+   "MAE_pct": {
+    "natural_gas": 29.1,
+    "coal_imported": 7.4,
+    "lignite": 8.1,
+    "hard": 19.1,
+    "hydro_dam": 32.9,
+    "international": 559.3,
+    "fuel_oil": 15.1
+   },
+   "share_model_norm": {
+    "natural_gas": 0.661,
+    "coal_imported": 0.138,
+    "lignite": 0.036,
+    "hard": 0.006,
+    "hydro_dam": 0.148,
+    "international": 0.011,
+    "fuel_oil": 0.0
+   },
+   "share_emp_hourly": {
+    "natural_gas": 0.348,
+    "coal_imported": 0.089,
+    "lignite": 0.01,
+    "hard": 0.001,
+    "hydro_dam": 0.55,
+    "international": 0.001,
+    "fuel_oil": 0.0
+   },
+   "share_emp_daily": {
+    "natural_gas": 0.581,
+    "coal_imported": 0.159,
+    "lignite": 0.031,
+    "hard": 0.004,
+    "hydro_dam": 0.222,
+    "international": 0.003,
+    "fuel_oil": 0.0
+   },
+   "share_emp_anomaly": {
+    "natural_gas": 0.577,
+    "coal_imported": 0.162,
+    "lignite": 0.052,
+    "hard": 0.006,
+    "hydro_dam": 0.197,
+    "international": 0.005,
+    "fuel_oil": 0.0
+   }
+  }
+ },
+ "new": {
+  "test_2023": {
+   "R2": {
+    "natural_gas": 0.757,
+    "coal_imported": 0.184,
+    "lignite": -0.737,
+    "hard": -0.517,
+    "hydro_dam": 0.478,
+    "international": -1.001,
+    "fuel_oil": -0.319
+   },
+   "MAE_pct": {
+    "natural_gas": 20.5,
+    "coal_imported": 15.2,
+    "lignite": 12.7,
+    "hard": 15.8,
+    "hydro_dam": 25.0,
+    "international": 69.4,
+    "fuel_oil": 19.5
+   },
+   "share_model_norm": {
+    "natural_gas": 0.635,
+    "coal_imported": 0.136,
+    "lignite": 0.024,
+    "hard": 0.003,
+    "hydro_dam": 0.199,
+    "international": 0.003,
+    "fuel_oil": 0.001
+   },
+   "share_emp_hourly": {
+    "natural_gas": 0.464,
+    "coal_imported": 0.104,
+    "lignite": 0.019,
+    "hard": 0.001,
+    "hydro_dam": 0.412,
+    "international": -0.0,
+    "fuel_oil": 0.0
+   },
+   "share_emp_daily": {
+    "natural_gas": 0.732,
+    "coal_imported": 0.161,
+    "lignite": 0.014,
+    "hard": 0.005,
+    "hydro_dam": 0.084,
+    "international": 0.004,
+    "fuel_oil": 0.0
+   },
+   "share_emp_anomaly": {
+    "natural_gas": 0.707,
+    "coal_imported": 0.162,
+    "lignite": 0.032,
+    "hard": 0.007,
+    "hydro_dam": 0.086,
+    "international": 0.006,
+    "fuel_oil": 0.0
+   }
+  },
+  "test_2024": {
+   "R2": {
+    "natural_gas": 0.677,
+    "coal_imported": 0.803,
+    "lignite": 0.255,
+    "hard": -0.011,
+    "hydro_dam": 0.472,
+    "international": -1.994,
+    "fuel_oil": -1.245
+   },
+   "MAE_pct": {
+    "natural_gas": 24.3,
+    "coal_imported": 7.6,
+    "lignite": 8.7,
+    "hard": 17.1,
+    "hydro_dam": 25.4,
+    "international": 553.1,
+    "fuel_oil": 13.4
+   },
+   "share_model_norm": {
+    "natural_gas": 0.626,
+    "coal_imported": 0.148,
+    "lignite": 0.018,
+    "hard": 0.003,
+    "hydro_dam": 0.2,
+    "international": 0.004,
+    "fuel_oil": 0.0
+   },
+   "share_emp_hourly": {
+    "natural_gas": 0.348,
+    "coal_imported": 0.089,
+    "lignite": 0.01,
+    "hard": 0.001,
+    "hydro_dam": 0.55,
+    "international": 0.001,
+    "fuel_oil": 0.0
+   },
+   "share_emp_daily": {
+    "natural_gas": 0.581,
+    "coal_imported": 0.159,
+    "lignite": 0.031,
+    "hard": 0.004,
+    "hydro_dam": 0.222,
+    "international": 0.003,
+    "fuel_oil": 0.0
+   },
+   "share_emp_anomaly": {
+    "natural_gas": 0.577,
+    "coal_imported": 0.162,
+    "lignite": 0.052,
+    "hard": 0.006,
+    "hydro_dam": 0.197,
+    "international": 0.005,
+    "fuel_oil": 0.0
+   }
+  }
+ },
+ "distance_pts_to_ramp_removed_empirical": {
+  "old_2023": {
+   "natural_gas": 10.4,
+   "hydro_dam": 8.6
+  },
+  "old_2024": {
+   "natural_gas": 8.2,
+   "hydro_dam": 6.2
+  },
+  "new_2023": {
+   "natural_gas": 8.5,
+   "hydro_dam": 11.4
+  },
+  "new_2024": {
+   "natural_gas": 4.7,
+   "hydro_dam": 1.0
+  }
+ }
+}

@@ -297,6 +297,152 @@
   "aksam_18_23: natural_gas +19.2 puan",
   "aksam_18_23: hydro_dam -20.2 puan"
  ],
+ "experiment_hydro": {
+  "distance_pts_to_ramp_removed_empirical": {
+   "old_2023": {
+    "natural_gas": 10.4,
+    "hydro_dam": 8.6
+   },
+   "old_2024": {
+    "natural_gas": 8.2,
+    "hydro_dam": 6.2
+   },
+   "new_2023": {
+    "natural_gas": 8.5,
+    "hydro_dam": 11.4
+   },
+   "new_2024": {
+    "natural_gas": 4.7,
+    "hydro_dam": 1.0
+   }
+  },
+  "R2_old_new": {
+   "2023": {
+    "natural_gas": [
+     0.797,
+     0.757
+    ],
+    "coal_imported": [
+     0.12,
+     0.184
+    ],
+    "lignite": [
+     -0.52,
+     -0.737
+    ],
+    "hard": [
+     -0.822,
+     -0.517
+    ],
+    "hydro_dam": [
+     0.238,
+     0.478
+    ],
+    "international": [
+     -1.116,
+     -1.001
+    ],
+    "fuel_oil": [
+     -0.35,
+     -0.319
+    ]
+   },
+   "2024": {
+    "natural_gas": [
+     0.481,
+     0.677
+    ],
+    "coal_imported": [
+     0.821,
+     0.803
+    ],
+    "lignite": [
+     0.387,
+     0.255
+    ],
+    "hard": [
+     -0.246,
+     -0.011
+    ],
+    "hydro_dam": [
+     -0.019,
+     0.472
+    ],
+    "international": [
+     -2.282,
+     -1.994
+    ],
+    "fuel_oil": [
+     -1.644,
+     -1.245
+    ]
+   }
+  },
+  "share_model_old_new": {
+   "2023": {
+    "natural_gas": [
+     0.616,
+     0.635
+    ],
+    "coal_imported": [
+     0.164,
+     0.136
+    ],
+    "lignite": [
+     0.037,
+     0.024
+    ],
+    "hard": [
+     0.005,
+     0.003
+    ],
+    "hydro_dam": [
+     0.171,
+     0.199
+    ],
+    "international": [
+     0.007,
+     0.003
+    ],
+    "fuel_oil": [
+     0.001,
+     0.001
+    ]
+   },
+   "2024": {
+    "natural_gas": [
+     0.661,
+     0.626
+    ],
+    "coal_imported": [
+     0.138,
+     0.148
+    ],
+    "lignite": [
+     0.036,
+     0.018
+    ],
+    "hard": [
+     0.006,
+     0.003
+    ],
+    "hydro_dam": [
+     0.148,
+     0.2
+    ],
+    "international": [
+     0.011,
+     0.004
+    ],
+    "fuel_oil": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "decision_tr": "DENENDİ, KABUL EDİLMEDİ: akarsu hidro üretiminin geriye dönük 30 günlük ortalaması (hidroloji vekili) ek girdi olarak denendi. 2024'te gaz ve barajlı hidro payları rampa ayıklanmış ampirik ölçülere belirgin yaklaştı (gaz 8,2→4,7, hidro 6,2→1,0 puan), ancak temel yıl 2023'te barajlı hidro uzaklaştı (8,6→11,4 puan; gaz 10,4→8,5) ve gaz/linyit düzey R2 düştü; ölçüt (2023 kötüleşmesin) sağlanmadığından eski model kullanılıyor.",
+  "script": "scripts/experiment_hydro.py"
+ },
  "notes_tr": [
   "Eğitim 2018-2022, test 2023. Karşı-olgu için modeller 2018-2023'ün tamamıyla yeniden eğitildi. Fiyat girdi değil; L üzerinde monoton artan kısıt.",
   "Düzey R2 kömür ve ithalatta düşük: bu kaynaklar dar bantta neredeyse sabit çalışıyor (küçük std) ve 2023 ortalaması eğitim yıllarından kaydı (mean_train vs mean_2023); küçük varyansta küçük bir düzey kayması R2'yi negatife iter.",
@@ -304,5 +450,418 @@
   "Alternatif ampirik paylar gün içi rampayı ayıklar: (a) günlük ortalamaların günden güne farkı, (b) aynı ay-saat ortalamasından sapma. Saatlik farkta barajlı hidronun payı yüksek çıkar, çünkü gün içi puantı hidro takip eder; günlük ve sapma ölçülerinde gaz payı artar, hidro payı düşer.",
   "Sabit üretim (ör. nükleer) için sürekli tepkiyi ölçen günlük ortalama farkı, gün içi şekli olan güneş için saatlik fark daha ilgili ölçü olabilir; model ikisinin arasında kaldığından nükleerin önlediği CO2'yi biraz düşük, güneşinkini biraz yüksek tahmin ediyor olabilir (kesin değil).",
   "Model payı: 2018-2022 modelinde [f(L) − f(L − 1000 MW)] / 1000, 2023 saatleri ortalaması; model_normalized toplamı 1'e ölçeklenmiş halidir."
+ ],
+ "test_2024": {
+  "source": "Kaggle 'Hourly Electricity Production & Weather of Turkey' (MIT), EPİAŞ derlemesi",
+  "hours": 8784,
+  "duplicate_timestamps_dropped_all_years": 2615,
+  "train_years": "2018-2023",
+  "level": {
+   "natural_gas": {
+    "MAE_MWh": 2102.5,
+    "R2": 0.481,
+    "mean_test_MWh": 7218.4,
+    "std_test_MWh": 3891.0,
+    "mean_train_MWh": 8725.5,
+    "MAE_pct_of_mean": 29.1
+   },
+   "coal_imported": {
+    "MAE_MWh": 630.4,
+    "R2": 0.821,
+    "mean_test_MWh": 8511.7,
+    "std_test_MWh": 1844.0,
+    "mean_train_MWh": 7128.8,
+    "MAE_pct_of_mean": 7.4
+   },
+   "lignite": {
+    "MAE_MWh": 382.3,
+    "R2": 0.387,
+    "mean_test_MWh": 4745.1,
+    "std_test_MWh": 614.9,
+    "mean_train_MWh": 4901.6,
+    "MAE_pct_of_mean": 8.1
+   },
+   "hard": {
+    "MAE_MWh": 124.6,
+    "R2": -0.246,
+    "mean_test_MWh": 651.7,
+    "std_test_MWh": 137.6,
+    "mean_train_MWh": 651.1,
+    "MAE_pct_of_mean": 19.1
+   },
+   "hydro_dam": {
+    "MAE_MWh": 2136.6,
+    "R2": -0.019,
+    "mean_test_MWh": 6486.5,
+    "std_test_MWh": 2937.8,
+    "mean_train_MWh": 5614.3,
+    "MAE_pct_of_mean": 32.9
+   },
+   "international": {
+    "MAE_MWh": 589.7,
+    "R2": -2.282,
+    "mean_test_MWh": -105.4,
+    "std_test_MWh": 398.8,
+    "mean_train_MWh": 53.0,
+    "MAE_pct_of_mean": 559.3
+   },
+   "fuel_oil": {
+    "MAE_MWh": 12.5,
+    "R2": -1.644,
+    "mean_test_MWh": 82.7,
+    "std_test_MWh": 11.2,
+    "mean_train_MWh": 83.7,
+    "MAE_pct_of_mean": 15.1
+   }
+  },
+  "marginal_shares": {
+   "tum": {
+    "shares": {
+     "natural_gas": {
+      "empirical": 0.348,
+      "model": 0.672,
+      "model_normalized": 0.661,
+      "diff_pts": 31.3
+     },
+     "coal_imported": {
+      "empirical": 0.089,
+      "model": 0.14,
+      "model_normalized": 0.138,
+      "diff_pts": 4.9
+     },
+     "lignite": {
+      "empirical": 0.01,
+      "model": 0.037,
+      "model_normalized": 0.036,
+      "diff_pts": 2.6
+     },
+     "hard": {
+      "empirical": 0.001,
+      "model": 0.006,
+      "model_normalized": 0.006,
+      "diff_pts": 0.5
+     },
+     "hydro_dam": {
+      "empirical": 0.55,
+      "model": 0.15,
+      "model_normalized": 0.148,
+      "diff_pts": -40.2
+     },
+     "international": {
+      "empirical": 0.001,
+      "model": 0.011,
+      "model_normalized": 0.011,
+      "diff_pts": 1.0
+     },
+     "fuel_oil": {
+      "empirical": 0.0,
+      "model": 0.0,
+      "model_normalized": 0.0,
+      "diff_pts": 0.0
+     }
+    },
+    "sum_empirical": 0.999,
+    "sum_model": 1.016,
+    "n_hours": 8783
+   },
+   "gece_0_6": {
+    "shares": {
+     "natural_gas": {
+      "empirical": 0.333,
+      "model": 0.752,
+      "model_normalized": 0.718,
+      "diff_pts": 38.5
+     },
+     "coal_imported": {
+      "empirical": 0.062,
+      "model": 0.178,
+      "model_normalized": 0.17,
+      "diff_pts": 10.8
+     },
+     "lignite": {
+      "empirical": 0.013,
+      "model": 0.04,
+      "model_normalized": 0.038,
+      "diff_pts": 2.5
+     },
+     "hard": {
+      "empirical": 0.002,
+      "model": 0.007,
+      "model_normalized": 0.007,
+      "diff_pts": 0.5
+     },
+     "hydro_dam": {
+      "empirical": 0.502,
+      "model": 0.054,
+      "model_normalized": 0.052,
+      "diff_pts": -45.0
+     },
+     "international": {
+      "empirical": 0.087,
+      "model": 0.015,
+      "model_normalized": 0.014,
+      "diff_pts": -7.3
+     },
+     "fuel_oil": {
+      "empirical": 0.0,
+      "model": 0.001,
+      "model_normalized": 0.001,
+      "diff_pts": 0.1
+     }
+    },
+    "sum_empirical": 0.999,
+    "sum_model": 1.047,
+    "n_hours": 2561
+   },
+   "gunduz_7_17": {
+    "shares": {
+     "natural_gas": {
+      "empirical": 0.397,
+      "model": 0.641,
+      "model_normalized": 0.633,
+      "diff_pts": 23.6
+     },
+     "coal_imported": {
+      "empirical": 0.138,
+      "model": 0.153,
+      "model_normalized": 0.151,
+      "diff_pts": 1.3
+     },
+     "lignite": {
+      "empirical": 0.014,
+      "model": 0.038,
+      "model_normalized": 0.038,
+      "diff_pts": 2.4
+     },
+     "hard": {
+      "empirical": 0.001,
+      "model": 0.006,
+      "model_normalized": 0.006,
+      "diff_pts": 0.5
+     },
+     "hydro_dam": {
+      "empirical": 0.459,
+      "model": 0.162,
+      "model_normalized": 0.16,
+      "diff_pts": -29.9
+     },
+     "international": {
+      "empirical": -0.009,
+      "model": 0.012,
+      "model_normalized": 0.012,
+      "diff_pts": 2.1
+     },
+     "fuel_oil": {
+      "empirical": 0.0,
+      "model": 0.0,
+      "model_normalized": 0.0,
+      "diff_pts": 0.0
+     }
+    },
+    "sum_empirical": 1.0,
+    "sum_model": 1.012,
+    "n_hours": 4026
+   },
+   "aksam_18_23": {
+    "shares": {
+     "natural_gas": {
+      "empirical": 0.291,
+      "model": 0.636,
+      "model_normalized": 0.643,
+      "diff_pts": 35.2
+     },
+     "coal_imported": {
+      "empirical": 0.06,
+      "model": 0.069,
+      "model_normalized": 0.07,
+      "diff_pts": 1.0
+     },
+     "lignite": {
+      "empirical": 0.015,
+      "model": 0.033,
+      "model_normalized": 0.033,
+      "diff_pts": 1.8
+     },
+     "hard": {
+      "empirical": 0.001,
+      "model": 0.004,
+      "model_normalized": 0.004,
+      "diff_pts": 0.3
+     },
+     "hydro_dam": {
+      "empirical": 0.662,
+      "model": 0.241,
+      "model_normalized": 0.244,
+      "diff_pts": -41.8
+     },
+     "international": {
+      "empirical": -0.029,
+      "model": 0.006,
+      "model_normalized": 0.006,
+      "diff_pts": 3.5
+     },
+     "fuel_oil": {
+      "empirical": 0.0,
+      "model": 0.0,
+      "model_normalized": 0.0,
+      "diff_pts": 0.0
+     }
+    },
+    "sum_empirical": 1.0,
+    "sum_model": 0.989,
+    "n_hours": 2196
+   }
+  },
+  "marginal_shares_alt_empirical": {
+   "daily_mean_diffs": {
+    "natural_gas": 0.581,
+    "coal_imported": 0.159,
+    "lignite": 0.031,
+    "hard": 0.004,
+    "hydro_dam": 0.222,
+    "international": 0.003,
+    "fuel_oil": 0.0
+   },
+   "anomaly_from_month_hour_mean": {
+    "natural_gas": 0.577,
+    "coal_imported": 0.162,
+    "lignite": 0.052,
+    "hard": 0.006,
+    "hydro_dam": 0.197,
+    "international": 0.005,
+    "fuel_oil": 0.0
+   }
+  },
+  "large_deviations_gt15pts": [
+   "tum: natural_gas +31.3 puan",
+   "tum: hydro_dam -40.2 puan",
+   "gece_0_6: natural_gas +38.5 puan",
+   "gece_0_6: hydro_dam -45.0 puan",
+   "gunduz_7_17: natural_gas +23.6 puan",
+   "gunduz_7_17: hydro_dam -29.9 puan",
+   "aksam_18_23: natural_gas +35.2 puan",
+   "aksam_18_23: hydro_dam -41.8 puan"
+  ],
+  "ember_2024_twh_check": {
+   "Coal": {
+    "dataset": 122.17,
+    "ember": 121.32
+   },
+   "Gas": {
+    "dataset": 63.41,
+    "ember": 63.28
+   },
+   "Hydro": {
+    "dataset": 74.57,
+    "ember": 74.57
+   },
+   "Wind": {
+    "dataset": 36.46,
+    "ember": 36.53
+   },
+   "Solar": {
+    "dataset": 5.23,
+    "ember": 25.67
+   },
+   "Total generation": {
+    "dataset": 322.14,
+    "ember": 341.23
+   }
+  },
+  "notes_tr": [
+   "Tekrarlı zaman damgalarında (her ~30 günde bir gün, değerler farklı) ilk satır tutuldu; 2023'te ilk satır ana veriyle daha iyi uyuşuyor.",
+   "2023 çakışma kontrolü: kaynak bazında yıllık fark ≤ %0,5 (net ithalat %1,1), saatlik r ≥ 0,97.",
+   "Model 2018-2023 ile eğitildi; 'year' girdisi 2024 için ağaçlarda 2023 gibi işlenir.",
+   "Rüzgâr kalibrasyonu 2024'te sınanmadı (yeni Open-Meteo çağrısı yapılmadı, kota).",
+   "Güneş Ember'e göre çok düşükse neden yine lisanssız güneşin veride olmamasıdır."
+  ]
+ },
+ "wind_calibration": {
+  "k": 1.3196,
+  "target_fleet_cf": 0.3275,
+  "top_n": 15,
+  "top_provinces": [
+   "İstanbul",
+   "Çanakkale",
+   "Tekirdağ",
+   "İzmir",
+   "Kırklareli",
+   "Edirne",
+   "Sinop",
+   "Balıkesir",
+   "Muğla",
+   "Kocaeli",
+   "Yalova",
+   "Sivas",
+   "Kilis",
+   "Bursa",
+   "Şanlıurfa"
+  ],
+  "top_raw_mean_cf": 0.174,
+  "national_cf_mean_linear_capacity": 0.3321,
+  "capacity_gw_2022_end": 11.4,
+  "capacity_gw_2023_end": 11.81,
+  "hourly_r_calibrated": 0.883,
+  "hourly_r_raw": 0.84,
+  "daily_r_calibrated": 0.909,
+  "monthly": {
+   "1": {
+    "national": 0.314,
+    "top15_calibrated": 0.268
+   },
+   "2": {
+    "national": 0.37,
+    "top15_calibrated": 0.403
+   },
+   "3": {
+    "national": 0.355,
+    "top15_calibrated": 0.345
+   },
+   "4": {
+    "national": 0.288,
+    "top15_calibrated": 0.264
+   },
+   "5": {
+    "national": 0.272,
+    "top15_calibrated": 0.301
+   },
+   "6": {
+    "national": 0.271,
+    "top15_calibrated": 0.272
+   },
+   "7": {
+    "national": 0.354,
+    "top15_calibrated": 0.3
+   },
+   "8": {
+    "national": 0.367,
+    "top15_calibrated": 0.405
+   },
+   "9": {
+    "national": 0.398,
+    "top15_calibrated": 0.407
+   },
+   "10": {
+    "national": 0.259,
+    "top15_calibrated": 0.264
+   },
+   "11": {
+    "national": 0.395,
+    "top15_calibrated": 0.371
+   },
+   "12": {
+    "national": 0.347,
+    "top15_calibrated": 0.337
+   }
+  },
+  "note_tr": "Ulusal CF = EPİAŞ saatlik rüzgâr üretimi / kurulu güç (Ember yıl sonu 2022 → 2023 doğrusal ara değer). Kalibrasyon ölçütü: ham CF'ye göre en iyi 15 ilin ortalama yıllık CF'si = Ember 2023 filo CF'si."
+ },
+ "limits_tr": [
+  "Rüzgâr hızları, iller arası sıralama korunarak, ülke filo kapasite faktörüne (Ember 2023) tek katsayıyla (k = 1.3196) kalibre edilmiştir; il değerleri saha ölçümü değildir.",
+  "Rüzgâr doğrulaması: en iyi 15 ilin kalibre saatlik CF'si ile ulusal rüzgâr CF'si arasında saatlik r = 0.883, günlük r = 0.909.",
+  "Güneş: Open-Meteo/ERA5 tabanlı CF, PVGIS'e göre ortalamada %7 yüksek; Karadeniz illerinde %20-29 yüksek tahmin (Giresun, Rize, Trabzon).",
+  "Güneş verisi yalnızca lisanslı santralleri içerir; lisanssız güneş kalan yükte talep gibi görünür.",
+  "Emisyon katsayıları doğrudan (baca) CO2'dir; gaz ve ithal kömür verimleri varsayımdır.",
+  "Model yılın hidroloji (yağış) koşulunu bilmiyor. Yağışlı 2024'te gazın marjinal payını rampa ayıklanmış ampirik ölçülere göre yaklaşık 8 puan fazla, barajlı hidronunkini az veriyor; bu tür yıllarda önlenen CO2 kabaca %5-10 fazla tahmin ediliyor olabilir (model_metrics.json → test_2024)."
  ]
 }

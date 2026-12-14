@@ -1,94 +1,107 @@
 /* ==========================================================================
-   Taslak B — "Canlı Gün" (Three.js r160 3B Türkiye Haritası)
-   - Ortak motor: window.Sim.data / window.Sim.engine (../../data/ gerçek veri)
-   - Palet: Siyah (#0a0a0b/#141416), Sonbahar (#2a1608..#ffd27a), Macenta (#ff3d7f)
-   - 81 il GeoJSON -> THREE.Shape -> ExtrudeGeometry
-   - 24 saat boyunca nefes alan yükselti + renk + dönen güneş ışığı + macenta kuleler
+   Taslak B (v2 — Sakin Kartografik 3B Türkiye Atlası)
+   Kullanıcı geri bildirimlerine göre revize edildi:
+   - Varsayılan olarak SAKİN ve DURGUN (sürekli renk/zaman akışı yok)
+   - Dengeli, alçak rölyef yükselti (Marmara/İstanbul orantısız yükselmez, dev kule yok)
+   - Pembe kaldırıldı; siyah + sonbahar sarı-turuncu ana palet, 3. renk (#5ce1d6) çok ölçülü
+   - Şehirlerden çıkan zarif 3B->2B oklar/lider çizgileri (callout leaders)
+   - Sol/sağ kenardan açılan bilgi pencereleri (Analiz + Şehir Detayı)
    ========================================================================== */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const Sim = window.Sim;
 
-// Projeksiyon sabitleri (sözleşmeye birebir uyumlu)
 const COS39 = Math.cos((39 * Math.PI) / 180);
-const SCALE_XY = 1.42; // 3B sahne ölçeği (Türkiye ~20 birim genişlik)
-const BASE_DEPTH = 0.24;
+const SCALE_XY = 1.40;
+const BASE_DEPTH = 0.22;
 const CLICK_BLOCK_MW = 200;
 const UNIT_MW = 1200;
 
-// Sonbahar renk rampası (6 basamak) + tek vurucu renk (sıcak macenta)
+// Ana palet: Sonbahar sarı-turuncu (6 ton) + ölçülü 3. renk (buzul-teal)
 const AUTUMN_HEX = [0x2a1608, 0x6b2e0e, 0xb4471a, 0xe2711d, 0xf4a43a, 0xffd27a];
 const AUTUMN_COLORS = AUTUMN_HEX.map((h) => new THREE.Color(h));
-const ACCENT_COLOR = new THREE.Color(0xff3d7f);
-const NIGHT_TINT = new THREE.Color(0x160f0c);
+const ACCENT_HEX = 0x5ce1d6;
+const ACCENT_COLOR = new THREE.Color(ACCENT_HEX);
 
 const nf0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const nf2 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-// Uygulama durumu
+// Uygulama durumu (varsayılan: Yıllık ortalama görünüm, durgun/sakin)
 const state = {
   D: null,
   R: null,
   tech: 'solar',           // 'solar' | 'wind'
-  nuclearUnits: 0,         // 0 veya 4 (Akkuyu 4,8 GW)
+  nuclearUnits: 0,         // 0 veya 4
   add: {},                 // { [plaka]: { solar: MW, wind: MW } }
-  hour: 12.0,              // sürekli saat 0..24
-  playing: true,
-  speed: 1.5,              // saat / saniye (16 sn'de tam gün)
+  hourMode: -1,            // -1 = Yıllık ortalama (sakin, sabit renk); 0..23 = seçili saat
+  playing: false,          // Varsayılan DURGUN (göz yormaz)
+  playAccum: 0,
   hoveredPlaka: null,
+  selectedPlaka: null,
   busy: false,
-  dailyCF: null,           // Array(81) -> { solar[24], wind[24] }
+  dailyCF: null,
   marginalSolar: null,
-  marginalWind: null
+  marginalWind: null,
+  akkuyuPos: [0, 0]
 };
 
-// 3B Sahne nesneleri
-let renderer, scene, camera, controls, sunLight, rimLight, ambientLight;
-let mapGroup, siteGroup, pillarGroup;
-const provinceMeshes = [];         // { plaka, mesh, borderLine, baseMat, centroid, targetScaleZ, curScaleZ, curColor, targetColor }
+// 3B sahne nesneleri
+let renderer, scene, camera, controls, sunLight;
+let mapGroup, markerGroup;
+const provinceMeshes = [];
 const meshByPlaka = new Map();
-const capacityPillars = new Map(); // plaka -> THREE.Mesh (macenta dikey sütun)
-let akkuyuBeacon = null;
+const accentPins = new Map(); // Seçili / eklenmiş illerde sadece ince küçük vurgu noktası (dev kule yok)
+let akkuyuPin = null;
 
 // Raycaster & etkileşim
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2(-9, -9);
 let pointerDownPos = { x: 0, y: 0 };
-let isDraggingDial = false;
 
 // DOM referansları
 const hostEl = document.getElementById('scene-host');
+const calloutSvg = document.getElementById('callout-lines');
+const calloutLayer = document.getElementById('callout-layer');
 const hoverEl = document.getElementById('map-hover');
-const dialSvg = document.getElementById('clock-dial');
-const dialHourEl = document.getElementById('dial-hour');
-const dialPhaseEl = document.getElementById('dial-phase');
-const btnPlay = document.getElementById('btn-play');
-const btnNuclear = document.getElementById('btn-nuclear');
-const nuclearTxt = document.getElementById('nuclear-txt');
-const btnOptimize = document.getElementById('btn-optimize');
-const btnClear = document.getElementById('btn-clear');
-const loaderEl = document.getElementById('loader');
-const loaderTextEl = document.getElementById('loader-text');
-const dataStatusEl = document.getElementById('data-status');
-const addedSummaryEl = document.getElementById('added-summary');
-const windCalibEl = document.getElementById('wind-calib');
-const storyCaptionEl = document.getElementById('story-caption');
 
 const mAvoidedEl = document.getElementById('m-avoided');
 const mCiEl = document.getElementById('m-ci');
 const mSurplusEl = document.getElementById('m-surplus');
+const storyCaptionEl = document.getElementById('story-caption');
+
+const timePlayBtn = document.getElementById('btn-play');
+const timeSlider = document.getElementById('time-slider');
+const timeReadout = document.getElementById('time-readout');
+const timePhase = document.getElementById('time-phase');
+
+const btnNuclear = document.getElementById('btn-nuclear');
+const nuclearTxt = document.getElementById('nuclear-txt');
+const btnOptimize = document.getElementById('btn-optimize');
+const btnClear = document.getElementById('btn-clear');
+
+const tabLeft = document.getElementById('tab-left');
+const tabRight = document.getElementById('tab-right');
+const drawerLeft = document.getElementById('drawer-left');
+const drawerRight = document.getElementById('drawer-right');
+const dPortfolioSummary = document.getElementById('d-portfolio-summary');
+const dProvinceList = document.getElementById('d-province-list');
+const dFuelBars = document.getElementById('d-fuel-bars');
+const drTitle = document.getElementById('dr-title');
+const drBody = document.getElementById('dr-body');
+
+const dataStatusEl = document.getElementById('data-status');
+const windCalibEl = document.getElementById('wind-calib');
+const loaderEl = document.getElementById('loader');
+const loaderTextEl = document.getElementById('loader-text');
 
 /* ==========================================================================
    Yardımcılar
    ========================================================================== */
 
 function projectLonLat(lon, lat) {
-  return [
-    (lon - 35) * COS39 * SCALE_XY,
-    (lat - 39) * SCALE_XY
-  ];
+  return [(lon - 35) * COS39 * SCALE_XY, (lat - 39) * SCALE_XY];
 }
 
 function sampleAutumn(t, outColor) {
@@ -96,32 +109,12 @@ function sampleAutumn(t, outColor) {
   const scaled = clamped * (AUTUMN_COLORS.length - 1);
   const i0 = Math.floor(scaled);
   const i1 = Math.min(AUTUMN_COLORS.length - 1, i0 + 1);
-  const f = scaled - i0;
-  return outColor.copy(AUTUMN_COLORS[i0]).lerp(AUTUMN_COLORS[i1], f);
-}
-
-function interp24(arr, hourFloat) {
-  const h = ((hourFloat % 24) + 24) % 24;
-  const h0 = Math.floor(h);
-  const h1 = (h0 + 1) % 24;
-  const f = h - h0;
-  return arr[h0] * (1 - f) + arr[h1] * f;
+  return outColor.copy(AUTUMN_COLORS[i0]).lerp(AUTUMN_COLORS[i1], scaled - i0);
 }
 
 function fmtMW(mw) {
   if (!mw) return '0 MW';
   return mw >= 1000 ? nf1.format(mw / 1000) + ' GW' : nf0.format(mw) + ' MW';
-}
-
-function phaseLabel(h) {
-  const hr = Math.floor(((h % 24) + 24) % 24);
-  if (hr < 5) return 'Gece tabanı';
-  if (hr < 8) return 'Gün doğumu';
-  if (hr < 11) return 'Sabah artışı';
-  if (hr < 15) return 'Öğle zirvesi';
-  if (hr < 18) return 'İkindi geçişi';
-  if (hr < 21) return 'Akşam puantı';
-  return 'Gece rüzgârı';
 }
 
 function extractPlaka(feat) {
@@ -135,6 +128,15 @@ function extractPlaka(feat) {
   return null;
 }
 
+function phaseText(hr) {
+  if (hr < 0) return 'Ortalama';
+  if (hr < 6) return 'Gece';
+  if (hr < 11) return 'Sabah';
+  if (hr < 15) return 'Öğle';
+  if (hr < 19) return 'İkindi';
+  return 'Akşam';
+}
+
 function totalAddedMW() {
   let s = 0, w = 0;
   for (const k of Object.keys(state.add)) {
@@ -145,7 +147,7 @@ function totalAddedMW() {
 }
 
 /* ==========================================================================
-   Three.js Sahne Kurulumu
+   Three.js Sahne Kurulumu (Sakin Stüdyo Aydınlatması)
    ========================================================================== */
 
 function fitCameraToViewport() {
@@ -153,9 +155,8 @@ function fitCameraToViewport() {
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
-  // Dikey/dar ekranlarda tüm 81 ili (20 birim genişlik) eksiksiz çerçevele
-  const distFactor = aspect < 1.15 ? (1.15 / Math.max(0.45, aspect)) : 1;
-  camera.position.set(0.4, -17.5 * distFactor, 16.5 * distFactor);
+  const distFactor = aspect < 1.2 ? (1.2 / Math.max(0.48, aspect)) : 1;
+  camera.position.set(0.4, -17.2 * distFactor, 17.8 * distFactor);
   controls.update();
 }
 
@@ -165,65 +166,58 @@ function setupScene() {
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setClearColor(0x0a0a0b, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.28;
+  renderer.toneMappingExposure = 1.18;
   hostEl.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0a0a0b, 0.012);
+  scene.fog = new THREE.FogExp2(0x0a0a0b, 0.011);
 
-  camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 200);
+  camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 200);
   camera.up.set(0, 0, 1);
 
   controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0.4, -0.4, 0.5);
+  controls.target.set(0.4, -0.3, 0.35);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.06;
-  controls.maxPolarAngle = Math.PI * 0.46;
-  controls.minPolarAngle = 0.18;
-  controls.minDistance = 9;
-  controls.maxDistance = 65;
+  controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI * 0.44;
+  controls.minPolarAngle = 0.22;
+  controls.minDistance = 10;
+  controls.maxDistance = 60;
   controls.enablePan = true;
   fitCameraToViewport();
 
-  // Aydınlatma: 24 saat boyunca okunaklı sonbahar tonları + sıcak güneş + macenta kenar yansıması
-  ambientLight = new THREE.AmbientLight(0x6e533e, 1.55);
-  scene.add(ambientLight);
+  // Sabit, dingin stüdyo ışığı (yanıp sönmez, renk titremez)
+  scene.add(new THREE.AmbientLight(0x6b5848, 1.45));
+  const hemi = new THREE.HemisphereLight(0xffdf9e, 0x1d120b, 0.72);
+  hemi.position.set(0, 0, 22);
+  scene.add(hemi);
 
-  const hemiLight = new THREE.HemisphereLight(0xffd27a, 0x2a1608, 0.75);
-  hemiLight.position.set(0, 0, 20);
-  scene.add(hemiLight);
-
-  sunLight = new THREE.DirectionalLight(0xffd27a, 2.35);
-  sunLight.position.set(14, -8, 16);
+  sunLight = new THREE.DirectionalLight(0xffe0a3, 1.85);
+  sunLight.position.set(10, -10, 18);
   scene.add(sunLight);
 
-  rimLight = new THREE.DirectionalLight(0xff3d7f, 0.55);
-  rimLight.position.set(-14, 10, 6);
-  scene.add(rimLight);
+  const backLight = new THREE.DirectionalLight(0x9e8c7a, 0.45);
+  backLight.position.set(-14, 12, 8);
+  scene.add(backLight);
 
-  // Çok ince karanlık ızgara tabanı (derinlik referansı, kalabalık yaratmaz)
-  const grid = new THREE.GridHelper(48, 32, 0x2a231e, 0x161413);
+  const grid = new THREE.GridHelper(46, 30, 0x241f1c, 0x151312);
   grid.rotation.x = Math.PI / 2;
-  grid.position.set(0.4, -0.2, -0.05);
+  grid.position.set(0.4, -0.2, -0.04);
   scene.add(grid);
 
   mapGroup = new THREE.Group();
-  pillarGroup = new THREE.Group();
-  siteGroup = new THREE.Group();
+  markerGroup = new THREE.Group();
   scene.add(mapGroup);
-  scene.add(pillarGroup);
-  scene.add(siteGroup);
+  scene.add(markerGroup);
 
-  window.addEventListener('resize', onResize);
-}
-
-function onResize() {
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  fitCameraToViewport();
+  window.addEventListener('resize', () => {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    fitCameraToViewport();
+  });
 }
 
 /* ==========================================================================
-   81 İl 3B Geometri Oluşturma (provinces.geojson -> ExtrudeGeometry)
+   81 İl 3B Geometri (Alçak, Dengeli Rölyef)
    ========================================================================== */
 
 function ringToShape(ring) {
@@ -253,7 +247,6 @@ function buildProvinceShapes(geom) {
   if (!geom) return shapes;
   const polys = geom.type === 'Polygon' ? [geom.coordinates]
     : (geom.type === 'MultiPolygon' ? geom.coordinates : []);
-
   for (const poly of polys) {
     if (!poly || !poly.length || poly[0].length < 3) continue;
     const outer = ringToShape(poly[0]);
@@ -270,8 +263,8 @@ function buildMapGeometry(D) {
   const extrudeSettings = {
     depth: BASE_DEPTH,
     bevelEnabled: true,
-    bevelThickness: 0.025,
-    bevelSize: 0.018,
+    bevelThickness: 0.02,
+    bevelSize: 0.014,
     bevelSegments: 1,
     curveSegments: 1
   };
@@ -284,24 +277,23 @@ function buildMapGeometry(D) {
 
     const geometry = new THREE.ExtrudeGeometry(shapes, extrudeSettings);
     const mat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(AUTUMN_HEX[0]),
+      color: new THREE.Color(AUTUMN_HEX[1]),
       emissive: new THREE.Color(0x000000),
-      emissiveIntensity: 0.35,
-      roughness: 0.52,
-      metalness: 0.14
+      emissiveIntensity: 0.28,
+      roughness: 0.58,
+      metalness: 0.10
     });
 
     const mesh = new THREE.Mesh(geometry, mat);
     mesh.userData.plaka = plaka;
 
-    // İnce karanlık sınır çizgisi (il ayrımı için)
     const edges = new THREE.EdgesGeometry(geometry, 35);
-    const lineMat = new THREE.LineBasicMaterial({
+    const borderMat = new THREE.LineBasicMaterial({
       color: 0x0a0a0b,
       transparent: true,
-      opacity: 0.65
+      opacity: 0.72
     });
-    const borderLine = new THREE.LineSegments(edges, lineMat);
+    const borderLine = new THREE.LineSegments(edges, borderMat);
     mesh.add(borderLine);
 
     mapGroup.add(mesh);
@@ -309,78 +301,52 @@ function buildMapGeometry(D) {
     const prov = D.provinces[plaka - 1];
     const centroid = prov ? projectLonLat(prov.lon, prov.lat) : [0, 0];
 
-    const record = {
-      plaka,
-      mesh,
-      borderLine,
-      mat,
-      centroid,
-      curScaleZ: 1,
-      targetScaleZ: 1,
-      curColor: new THREE.Color(AUTUMN_HEX[0]),
-      targetColor: new THREE.Color(AUTUMN_HEX[0]),
+    const rec = {
+      plaka, mesh, mat, borderMat, centroid,
+      curScaleZ: 1, targetScaleZ: 1,
+      curColor: new THREE.Color(AUTUMN_HEX[1]),
+      targetColor: new THREE.Color(AUTUMN_HEX[1]),
       curEmissive: new THREE.Color(0x000000),
       targetEmissive: new THREE.Color(0x000000)
     };
-    provinceMeshes.push(record);
-    meshByPlaka.set(plaka, record);
+    provinceMeshes.push(rec);
+    meshByPlaka.set(plaka, rec);
   }
 
-  // Akkuyu Nükleer Sütunu (sabit saha işareti — 4 ünite açılınca macenta ışık kulesi yükselir)
+  // Akkuyu: dev sütun yerine zarif küçük nokta + ince taban halkası (3. renk ölçülü)
   const akkuyuSite = (D.nuclearSites || []).find((s) => s.id === 'akkuyu') || { lon: 33.541, lat: 36.144 };
-  const [ax, ay] = projectLonLat(akkuyuSite.lon, akkuyuSite.lat);
-  const beaconGeo = new THREE.CylinderGeometry(0.14, 0.22, 1, 16);
-  beaconGeo.rotateX(Math.PI / 2);
-  beaconGeo.translate(0, 0, 0.5);
-  const beaconMat = new THREE.MeshStandardMaterial({
-    color: ACCENT_COLOR,
-    emissive: ACCENT_COLOR,
-    emissiveIntensity: 0.75,
-    roughness: 0.25,
-    metalness: 0.3
-  });
-  akkuyuBeacon = new THREE.Mesh(beaconGeo, beaconMat);
-  akkuyuBeacon.position.set(ax, ay, 0.25);
-  akkuyuBeacon.scale.set(1, 1, 0.001);
-  akkuyuBeacon.visible = false;
-  siteGroup.add(akkuyuBeacon);
+  state.akkuyuPos = projectLonLat(akkuyuSite.lon, akkuyuSite.lat);
+  const [ax, ay] = state.akkuyuPos;
 
-  // Akkuyu taban halkası (her zaman hafifçe görünen aday saha işareti)
-  const ringGeo = new THREE.RingGeometry(0.24, 0.31, 24);
+  const pinGeo = new THREE.SphereGeometry(0.14, 16, 16);
+  const pinMat = new THREE.MeshBasicMaterial({ color: ACCENT_HEX });
+  akkuyuPin = new THREE.Mesh(pinGeo, pinMat);
+  akkuyuPin.position.set(ax, ay, 0.55);
+  akkuyuPin.visible = false;
+  markerGroup.add(akkuyuPin);
+
+  const ringGeo = new THREE.RingGeometry(0.20, 0.25, 28);
   const ringMat = new THREE.MeshBasicMaterial({
-    color: 0xff3d7f,
-    side: THREE.DoubleSide,
-    transparent: true,
-    opacity: 0.55
+    color: ACCENT_HEX, side: THREE.DoubleSide, transparent: true, opacity: 0.55
   });
-  const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-  ringMesh.position.set(ax, ay, 0.32);
-  siteGroup.add(ringMesh);
+  const akkuyuRing = new THREE.Mesh(ringGeo, ringMat);
+  akkuyuRing.position.set(ax, ay, 0.36);
+  markerGroup.add(akkuyuRing);
 }
 
 /* ==========================================================================
-   Portföydeki İller İçin 3B Macenta Kapasite Sütunları
+   Ölçülü Vurgu Noktaları (Dev kuleler yerine ince, alçak pinler)
    ========================================================================== */
 
-const sharedPillarGeo = (() => {
-  const g = new THREE.CylinderGeometry(0.085, 0.12, 1, 12);
-  g.rotateX(Math.PI / 2);
-  g.translate(0, 0, 0.5);
-  return g;
-})();
+const sharedPinGeo = new THREE.SphereGeometry(0.10, 14, 14);
+const sharedPinMat = new THREE.MeshBasicMaterial({ color: ACCENT_HEX });
 
-function syncCapacityPillars() {
-  // Önce mevcut olmayanları gizle
-  for (const [pk, mesh] of capacityPillars.entries()) {
+function syncAccentPins() {
+  for (const [pk, pin] of accentPins.entries()) {
     const a = state.add[pk];
     const mw = a ? (a.solar || 0) + (a.wind || 0) : 0;
-    if (mw <= 0) {
-      mesh.visible = false;
-      mesh.userData.targetHeight = 0.001;
-    }
+    pin.visible = mw > 0;
   }
-
-  // Eklenen her il için ince parlayan macenta sütun
   for (const k of Object.keys(state.add)) {
     const pk = +k;
     const a = state.add[k];
@@ -388,137 +354,330 @@ function syncCapacityPillars() {
     if (mw <= 0) continue;
     const rec = meshByPlaka.get(pk);
     if (!rec) continue;
-
-    let pillar = capacityPillars.get(pk);
-    if (!pillar) {
-      const mat = new THREE.MeshStandardMaterial({
-        color: ACCENT_COLOR,
-        emissive: ACCENT_COLOR,
-        emissiveIntensity: 0.65,
-        roughness: 0.3,
-        metalness: 0.25
-      });
-      pillar = new THREE.Mesh(sharedPillarGeo, mat);
-      pillar.position.set(rec.centroid[0], rec.centroid[1], 0);
-      pillar.scale.set(1, 1, 0.01);
-      pillar.userData.curHeight = 0.01;
-      pillarGroup.add(pillar);
-      capacityPillars.set(pk, pillar);
+    let pin = accentPins.get(pk);
+    if (!pin) {
+      pin = new THREE.Mesh(sharedPinGeo, sharedPinMat);
+      pin.position.set(rec.centroid[0], rec.centroid[1], 0.5);
+      markerGroup.add(pin);
+      accentPins.set(pk, pin);
     }
-    pillar.visible = true;
-    pillar.userData.targetHeight = 0.55 + Math.min(2.8, (mw / 2000) * 2.4);
+    pin.visible = true;
   }
 }
 
 /* ==========================================================================
-   24 Saatlik Dairesel Zaman Kadranı (SVG + Sürükleme)
+   Hedef Yükselti ve Renk Hesabı (Sakin & Dengeli Rölyef — Marmara taşmaz)
    ========================================================================== */
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
-
-function svgEl(tag, attrs) {
-  const el = document.createElementNS(SVG_NS, tag);
-  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
-  return el;
-}
-
-function buildClockDial() {
-  dialSvg.innerHTML = '';
-  const cx = 90, cy = 90, rOuter = 76, rInner = 64;
-
-  // Arka halka
-  dialSvg.appendChild(svgEl('circle', {
-    cx, cy, r: 70, fill: 'none', stroke: 'rgba(243,236,226,0.10)', 'stroke-width': 8
-  }));
-
-  // 24 saatlik dilim çubukları (veri güncellenince renk/uzunluk alır)
-  const gTicks = svgEl('g', { id: 'dial-ticks' });
-  for (let h = 0; h < 24; h++) {
-    const ang = ((h / 24) * 360 - 90) * (Math.PI / 180);
-    const x1 = cx + Math.cos(ang) * rInner;
-    const y1 = cy + Math.sin(ang) * rInner;
-    const x2 = cx + Math.cos(ang) * rOuter;
-    const y2 = cy + Math.sin(ang) * rOuter;
-    gTicks.appendChild(svgEl('line', {
-      x1: x1.toFixed(1), y1: y1.toFixed(1),
-      x2: x2.toFixed(1), y2: y2.toFixed(1),
-      stroke: '#6b2e0e', 'stroke-width': h % 6 === 0 ? 3.2 : 2,
-      'stroke-linecap': 'round', 'data-h': h
-    }));
+function computeVisualTargets() {
+  if (!state.D) return;
+  const vals = state.tech === 'wind' ? state.marginalWind : state.marginalSolar;
+  let minV = Infinity, maxV = -Infinity;
+  for (let i = 0; i < 81; i++) {
+    if (vals[i] < minV) minV = vals[i];
+    if (vals[i] > maxV) maxV = vals[i];
   }
-  dialSvg.appendChild(gTicks);
+  const spanV = Math.max(1, maxV - minV);
 
-  // 4 ana saat etiketi (00, 06, 12, 18)
-  const labels = [
-    { t: '00', x: 90, y: 11 },
-    { t: '06', x: 171, y: 94 },
-    { t: '12', x: 90, y: 176 },
-    { t: '18', x: 10, y: 94 }
-  ];
-  for (const lb of labels) {
-    const txt = svgEl('text', {
-      x: lb.x, y: lb.y, 'text-anchor': 'middle',
-      fill: '#a39a8f', 'font-size': '9.5', 'font-family': 'IBM Plex Sans, sans-serif'
-    });
-    txt.textContent = lb.t;
-    dialSvg.appendChild(txt);
-  }
+  const tmp = new THREE.Color();
+  for (let i = 0; i < provinceMeshes.length; i++) {
+    const rec = provinceMeshes[i];
+    const pk = rec.plaka;
+    const added = state.add[pk];
+    const addedMW = added ? (added.solar || 0) + (added.wind || 0) : 0;
+    const isSel = state.selectedPlaka === pk;
+    const isHov = state.hoveredPlaka === pk;
 
-  // Aktif saat kolu (macenta nokta)
-  dialSvg.appendChild(svgEl('circle', {
-    id: 'dial-knob', cx: 90, cy: 160, r: 6.5,
-    fill: '#ff3d7f', stroke: '#0a0a0b', 'stroke-width': 2
-  }));
-}
+    // Normalize 0..1 değeri: Yıllık modda sabit marjinal CO2 etkisi; saat modunda o saatin CF'i
+    let norm;
+    if (state.hourMode < 0) {
+      norm = (vals[pk - 1] - minV) / spanV;
+    } else {
+      const cfObj = state.dailyCF[pk - 1];
+      const cfNow = (state.tech === 'wind' ? cfObj.wind : cfObj.solar)[state.hourMode] || 0;
+      norm = state.tech === 'wind'
+        ? Math.min(1, Math.max(0, (cfNow - 0.02) / 0.34))
+        : Math.min(1, cfNow / 0.65);
+    }
 
-function updateClockDialAppearance() {
-  const h = ((state.hour % 24) + 24) % 24;
-  const ang = ((h / 24) * 360 - 90) * (Math.PI / 180);
-  const knob = document.getElementById('dial-knob');
-  if (knob) {
-    knob.setAttribute('cx', (90 + Math.cos(ang) * 70).toFixed(1));
-    knob.setAttribute('cy', (90 + Math.sin(ang) * 70).toFixed(1));
-  }
+    // DENGELİ ALÇAK RÖLYEF: Tüm iller 1.0..2.35 aralığında; eklenen iller logaritmik/tavanlı max +1.25 kabarır.
+    // Böylece İstanbul ve Marmara çevre illeri asla orantısız devasa bloklara dönüşmez!
+    const relief = 0.95 + norm * 1.40;
+    const addLift = addedMW > 0 ? Math.min(1.25, 0.38 + Math.log1p(addedMW / 500) * 0.55) : 0;
+    const focusLift = isSel ? 0.35 : (isHov ? 0.22 : 0);
+    rec.targetScaleZ = relief + addLift + focusLift;
 
-  const hh = Math.floor(h);
-  const mm = Math.floor((h - hh) * 60);
-  dialHourEl.textContent = String(hh).padStart(2, '0') + ':' + String(mm >= 30 ? 30 : 0).padStart(2, '0');
-  dialPhaseEl.textContent = phaseLabel(h);
-  dialSvg.setAttribute('aria-valuenow', String(hh));
+    // Renk: Yalnız sıcak sonbahar rampası; 3. renk büyük il yüzeylerini boyamaz (çok ölçülü!)
+    sampleAutumn(0.14 + norm * 0.86, tmp);
+    rec.targetColor.copy(tmp);
 
-  // 24 saatlik çubukları günlük üretim fazlası / eklenen temiz güç ile boya
-  const gTicks = document.getElementById('dial-ticks');
-  if (gTicks && state.R && state.R.daily) {
-    const d = state.R.daily;
-    const maxAdd = Math.max(1, ...d.added);
-    const lines = gTicks.children;
-    for (let i = 0; i < 24; i++) {
-      const line = lines[i];
-      if (!line) continue;
-      if (d.surplus[i] > 20) {
-        line.setAttribute('stroke', '#ff3d7f');
-      } else {
-        const norm = Math.min(1, d.added[i] / maxAdd);
-        const colIdx = Math.min(5, Math.floor(norm * 5.99));
-        line.setAttribute('stroke', '#' + AUTUMN_HEX[colIdx].toString(16).padStart(6, '0'));
-      }
+    // Çok hafif parlama sadece seçili/hover ilde veya ekli il sınırında
+    if (isSel) {
+      rec.targetEmissive.copy(ACCENT_COLOR).multiplyScalar(0.24);
+      rec.borderMat.color.setHex(ACCENT_HEX);
+      rec.borderMat.opacity = 0.95;
+    } else if (isHov) {
+      rec.targetEmissive.copy(AUTUMN_COLORS[5]).multiplyScalar(0.22);
+      rec.borderMat.color.setHex(0xffd27a);
+      rec.borderMat.opacity = 0.9;
+    } else if (addedMW > 0) {
+      rec.targetEmissive.copy(AUTUMN_COLORS[4]).multiplyScalar(0.12);
+      rec.borderMat.color.setHex(ACCENT_HEX);
+      rec.borderMat.opacity = 0.65;
+    } else {
+      rec.targetEmissive.setHex(0x000000);
+      rec.borderMat.color.setHex(0x0a0a0b);
+      rec.borderMat.opacity = 0.72;
     }
   }
 }
 
-function setHourFromPointer(evt) {
-  const rect = dialSvg.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  const dx = evt.clientX - cx;
-  const dy = evt.clientY - cy;
-  let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
-  if (deg < 0) deg += 360;
-  state.hour = (deg / 360) * 24;
-  state.playing = false;
-  btnPlay.textContent = 'Oynat';
-  updateClockDialAppearance();
-  updateInstantReadout();
+/* ==========================================================================
+   Şehirlerden Çıkan İnce Oklar / Lider Çizgileri (3B -> 2B Ekran Projeksiyonu)
+   ========================================================================== */
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const tmpVec3 = new THREE.Vector3();
+let activeCallouts = []; // [{ id, plaka, worldPos, name, sub, isAccent, dx, dy }]
+
+function rebuildCalloutList() {
+  activeCallouts = [];
+  if (!state.D) return;
+
+  // En büyük paya sahip en fazla 3 portföy ili + varsa seçili il + açıksa Akkuyu
+  const addedKeys = Object.keys(state.add)
+    .map((k) => ({ pk: +k, s: state.add[k].solar || 0, w: state.add[k].wind || 0 }))
+    .filter((x) => x.s + x.w > 0)
+    .sort((a, b) => (b.s + b.w) - (a.s + a.w));
+
+  const picked = [];
+  if (state.selectedPlaka && state.add[state.selectedPlaka]) {
+    const a = state.add[state.selectedPlaka];
+    picked.push({ pk: state.selectedPlaka, s: a.solar || 0, w: a.wind || 0 });
+  }
+  for (const item of addedKeys) {
+    if (picked.length >= 3) break;
+    if (!picked.some((p) => p.pk === item.pk)) picked.push(item);
+  }
+  // Eğer seçili il portföyde değilse yine de ok çıkar
+  if (state.selectedPlaka && !picked.some((p) => p.pk === state.selectedPlaka)) {
+    picked.unshift({ pk: state.selectedPlaka, s: 0, w: 0 });
+    if (picked.length > 3) picked.pop();
+  }
+
+  // Marmara gibi sıkışık kuzeybatı illerinde okları yelpaze gibi dağıt (çakışmasın)
+  let nwCount = 0;
+  for (const item of picked) {
+    const rec = meshByPlaka.get(item.pk);
+    const prov = state.D.provinces[item.pk - 1];
+    if (!rec || !prov) continue;
+    const isNW = prov.lon < 31 && prov.lat > 39.5;
+    let dx = prov.lon < 35 ? -68 : 68;
+    let dy = prov.lat > 39 ? -54 : 52;
+    if (isNW) {
+      // Yelpaze ofseti (üst üste binmez)
+      const offsets = [
+        [-115, -62],
+        [-22, -92],
+        [92, -68]
+      ];
+      const off = offsets[nwCount % offsets.length];
+      dx = off[0]; dy = off[1];
+      nwCount++;
+    }
+    const mw = item.s + item.w;
+    const sub = mw > 0
+      ? [item.s ? fmtMW(item.s) + ' güneş' : '', item.w ? fmtMW(item.w) + ' rüzgâr' : ''].filter(Boolean).join(' · ')
+      : nf0.format(state.tech === 'wind' ? state.marginalWind[item.pk - 1] : state.marginalSolar[item.pk - 1]) + ' t CO₂/MW';
+
+    activeCallouts.push({
+      id: 'p-' + item.pk,
+      plaka: item.pk,
+      x: rec.centroid[0],
+      y: rec.centroid[1],
+      zFn: () => BASE_DEPTH * rec.curScaleZ + 0.14,
+      name: prov.il,
+      sub,
+      isAccent: item.pk === state.selectedPlaka,
+      dx, dy
+    });
+  }
+
+  if (state.nuclearUnits > 0) {
+    activeCallouts.push({
+      id: 'akkuyu',
+      plaka: 33,
+      x: state.akkuyuPos[0],
+      y: state.akkuyuPos[1],
+      zFn: () => 0.58,
+      name: 'Akkuyu Nükleer',
+      sub: fmtMW(state.nuclearUnits * UNIT_MW) + ' · %90 KF',
+      isAccent: true,
+      dx: -20,
+      dy: 64
+    });
+  }
+
+  // DOM kartlarını bir kez oluştur
+  calloutLayer.innerHTML = '';
+  for (const c of activeCallouts) {
+    const card = document.createElement('div');
+    card.className = 'callout-card' + (c.isAccent ? ' is-accent' : '');
+    card.innerHTML = '<span class="callout-name">' + c.name + '</span><span class="callout-val">' + c.sub + '</span>';
+    card.addEventListener('click', () => {
+      if (c.plaka) openProvinceDrawer(c.plaka);
+    });
+    calloutLayer.appendChild(card);
+    c.el = card;
+  }
+}
+
+function updateCalloutPositions() {
+  if (!activeCallouts.length) {
+    calloutSvg.innerHTML = '';
+    return;
+  }
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  let svgHtml = '';
+
+  // Mobilde kalabalık olmaması için en fazla 2 ok göster
+  const limit = W < 680 ? 2 : activeCallouts.length;
+
+  for (let i = 0; i < activeCallouts.length; i++) {
+    const c = activeCallouts[i];
+    if (i >= limit) {
+      c.el.style.display = 'none';
+      continue;
+    }
+    tmpVec3.set(c.x, c.y, c.zFn());
+    tmpVec3.project(camera);
+    if (tmpVec3.z > 1) {
+      c.el.style.display = 'none';
+      continue;
+    }
+    const sx = (tmpVec3.x * 0.5 + 0.5) * W;
+    const sy = (-tmpVec3.y * 0.5 + 0.5) * H;
+
+    const ex = Math.max(90, Math.min(W - 90, sx + c.dx));
+    const ey = Math.max(106, Math.min(H - 94, sy + c.dy));
+    const elbowX = sx + (ex - sx) * 0.45;
+    const stroke = c.isAccent ? '#5ce1d6' : '#f4a43a';
+
+    // İnce kırık lider çizgisi + şehir ucunda küçük ok/nokta
+    svgHtml +=
+      '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="3" fill="' + stroke + '"/>' +
+      '<polyline points="' + sx.toFixed(1) + ',' + sy.toFixed(1) + ' ' + elbowX.toFixed(1) + ',' + ey.toFixed(1) + ' ' + ex.toFixed(1) + ',' + ey.toFixed(1) + '" ' +
+      'fill="none" stroke="' + stroke + '" stroke-width="1.2" stroke-opacity="0.78"/>';
+
+    c.el.style.display = 'block';
+    const cardW = c.el.offsetWidth || 120;
+    const cardH = c.el.offsetHeight || 38;
+    const left = ex >= sx ? ex : ex - cardW;
+    c.el.style.left = Math.max(10, Math.min(W - cardW - 10, left)).toFixed(1) + 'px';
+    c.el.style.top = (ey - cardH / 2).toFixed(1) + 'px';
+  }
+  calloutSvg.innerHTML = svgHtml;
+}
+
+/* ==========================================================================
+   Kenardan Açılan Pencereler (Sol: Analiz, Sağ: Şehir Detayı)
+   ========================================================================== */
+
+function toggleDrawer(side, forceOpen) {
+  const drawer = side === 'left' ? drawerLeft : drawerRight;
+  const tab = side === 'left' ? tabLeft : tabRight;
+  const open = typeof forceOpen === 'boolean' ? forceOpen : drawer.hidden;
+  drawer.hidden = !open;
+  tab.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function renderLeftDrawer() {
+  const R = state.R;
+  if (!R || !state.D) return;
+  const sums = totalAddedMW();
+  const keys = Object.keys(state.add)
+    .filter((k) => (state.add[k].solar || 0) + (state.add[k].wind || 0) > 0)
+    .sort((a, b) => ((state.add[b].solar + state.add[b].wind) - (state.add[a].solar + state.add[a].wind)));
+
+  dPortfolioSummary.textContent = sums.total > 0
+    ? fmtMW(sums.total) + ' toplam (' + keys.length + ' il' + (sums.nuclear ? ' + Akkuyu 4,8 GW' : '') + ')'
+    : 'Henüz kapasite eklenmedi.';
+
+  let listHtml = '';
+  if (state.nuclearUnits > 0) {
+    listHtml += '<div class="d-list-row is-nuc"><span>Akkuyu Nükleer</span><span class="d-list-val">' + fmtMW(state.nuclearUnits * UNIT_MW) + '</span></div>';
+  }
+  for (const k of keys) {
+    const a = state.add[k];
+    const prov = state.D.provinces[+k - 1];
+    const parts = [];
+    if (a.solar) parts.push(fmtMW(a.solar) + ' G');
+    if (a.wind) parts.push(fmtMW(a.wind) + ' R');
+    listHtml += '<div class="d-list-row"><button type="button" data-focus-plaka="' + k + '">' +
+      String(+k).padStart(2, '0') + ' ' + prov.il + '</button><span class="d-list-val">' + parts.join(' · ') + '</span></div>';
+  }
+  dProvinceList.innerHTML = listHtml || '<p class="drawer-note">Haritada bir ile tıklayın veya "Önerimiz" düğmesine basın.</p>';
+
+  // Yakıt kırılımı yatay barlar
+  const fuels = [
+    { label: 'Doğal gaz', val: R.byFuel.natural_gas || 0 },
+    { label: 'İthal kömür', val: R.byFuel.coal_imported || 0 },
+    { label: 'Linyit', val: R.byFuel.lignite || 0 },
+    { label: 'Ertelenen hidro*', val: R.byFuel.hydro_deferred || 0 }
+  ];
+  const maxF = Math.max(1, ...fuels.map((f) => f.val));
+  dFuelBars.innerHTML = fuels.map((f) => {
+    const pct = Math.min(100, (f.val / maxF) * 100);
+    return '<div class="d-bar-row"><div class="d-bar-head"><span>' + f.label + '</span><strong>' +
+      nf0.format(f.val / 1000) + ' GWh</strong></div><div class="d-bar-track"><div class="d-bar-fill" style="width:' +
+      pct.toFixed(1) + '%"></div></div></div>';
+  }).join('');
+}
+
+function renderRightDrawer() {
+  const pk = state.selectedPlaka;
+  if (!pk || !state.D) {
+    drTitle.textContent = 'Bir şehir seçin';
+    drBody.innerHTML = '<p class="drawer-note">Haritada herhangi bir ile tıkladığınızda o ilin güneş/rüzgâr potansiyeli ve kapasite kontrolleri burada açılır.</p>';
+    return;
+  }
+  const prov = state.D.provinces[pk - 1];
+  const a = state.add[pk] || { solar: 0, wind: 0 };
+  const ms = state.marginalSolar[pk - 1];
+  const mw = state.marginalWind[pk - 1];
+  const cs = Sim.engine.annualCF(pk, 'solar') * 100;
+  const cw = Sim.engine.annualCF(pk, 'wind') * 100;
+
+  drTitle.textContent = String(pk).padStart(2, '0') + ' ' + prov.il;
+  drBody.innerHTML =
+    '<div class="dr-stat-grid">' +
+      '<div class="dr-stat"><span>1 MW güneş (model)</span><strong>' + nf0.format(ms) + ' t CO₂/yıl</strong></div>' +
+      '<div class="dr-stat"><span>1 MW rüzgâr (model)</span><strong>' + nf0.format(mw) + ' t CO₂/yıl</strong></div>' +
+      '<div class="dr-stat"><span>Yıllık güneş KF</span><strong>%' + nf1.format(cs) + '</strong></div>' +
+      '<div class="dr-stat"><span>Yıllık rüzgâr KF</span><strong>%' + nf1.format(cw) + '</strong></div>' +
+    '</div>' +
+    '<div class="dr-ctrl"><span class="dr-ctrl-lbl">Güneş kapasitesi</span>' +
+      '<div class="dr-stepper">' +
+        '<button type="button" class="dr-btn" data-dr-kind="solar" data-dr-delta="-200"' + (a.solar <= 0 ? ' disabled' : '') + '>−200</button>' +
+        '<strong class="dr-val">' + fmtMW(a.solar) + '</strong>' +
+        '<button type="button" class="dr-btn" data-dr-kind="solar" data-dr-delta="200">+200</button>' +
+      '</div></div>' +
+    '<div class="dr-ctrl"><span class="dr-ctrl-lbl">Rüzgâr kapasitesi</span>' +
+      '<div class="dr-stepper">' +
+        '<button type="button" class="dr-btn" data-dr-kind="wind" data-dr-delta="-200"' + (a.wind <= 0 ? ' disabled' : '') + '>−200</button>' +
+        '<strong class="dr-val">' + fmtMW(a.wind) + '</strong>' +
+        '<button type="button" class="dr-btn" data-dr-kind="wind" data-dr-delta="200">+200</button>' +
+      '</div></div>' +
+    '<p class="drawer-note">İlk 1 MW değerleri marjinal model tahminidir. Büyük eklemelerde 8.760 saat boyunca doğrusal olmayan doyma hesaplanır.</p>';
+}
+
+function openProvinceDrawer(plaka) {
+  state.selectedPlaka = plaka;
+  computeVisualTargets();
+  rebuildCalloutList();
+  renderRightDrawer();
+  toggleDrawer('right', true);
 }
 
 /* ==========================================================================
@@ -530,124 +689,75 @@ function evaluatePortfolio() {
     add: state.add,
     nuclearMW: state.nuclearUnits * UNIT_MW
   });
-  syncCapacityPillars();
-  updateStaticReadout();
-  updateInstantReadout();
-  updateClockDialAppearance();
+  syncAccentPins();
+  computeVisualTargets();
+  rebuildCalloutList();
+  updateMetrics();
+  renderLeftDrawer();
+  renderRightDrawer();
 }
 
-function updateStaticReadout() {
+function updateMetrics() {
   const R = state.R;
   if (!R) return;
   mAvoidedEl.textContent = nf2.format(R.avoided_mt) + ' Mt/yıl';
 
-  const sums = totalAddedMW();
-  const parts = [];
-  if (sums.nuclear) parts.push(fmtMW(sums.nuclear) + ' Akkuyu');
-  if (sums.solar) parts.push(fmtMW(sums.solar) + ' güneş');
-  if (sums.wind) parts.push(fmtMW(sums.wind) + ' rüzgâr');
-  addedSummaryEl.textContent = parts.length ? parts.join(' + ') : '0 MW eklendi';
+  if (state.hourMode < 0) {
+    mCiEl.textContent = nf0.format(R.intensity_before) + ' → ' + nf0.format(R.intensity_after) + ' g/kWh';
+    mSurplusEl.textContent = nf0.format(R.surplus_mwh / 1000) + ' GWh/yıl';
+  } else {
+    const hr = state.hourMode;
+    mCiEl.textContent = nf0.format(R.daily.ci_before[hr]) + ' → ' + nf0.format(R.daily.ci_after[hr]) + ' g/kWh';
+    const sur = R.daily.surplus[hr];
+    mSurplusEl.textContent = sur >= 1000 ? nf1.format(sur / 1000) + ' GW' : nf0.format(sur) + ' MW';
+  }
 
   const nucOn = state.nuclearUnits > 0;
   btnNuclear.classList.toggle('is-on', nucOn);
   btnNuclear.setAttribute('aria-pressed', nucOn ? 'true' : 'false');
   nuclearTxt.textContent = nucOn ? 'Akkuyu 4,8 GW' : 'Akkuyu 0 GW';
 
-  // Hikâye cümlesi portföyün durumunu 1 satırda özetler
+  const sums = totalAddedMW();
   const nProv = Object.keys(state.add).length;
-  if (sums.total === 0) {
-    storyCaptionEl.textContent = 'Harita şu an 81 ilin saatlik potansiyelini soluyor · herhangi bir ile tıklayıp +200 MW ekle.';
-  } else {
-    storyCaptionEl.textContent =
-      fmtMW(sums.total) + ' temiz kapasite (' + nProv + ' il' + (sums.nuclear ? ' + Akkuyu' : '') +
-      ') · haritaya tıkla ekle, sağ tıkla azalt.';
-  }
+  storyCaptionEl.textContent = sums.total > 0
+    ? fmtMW(sums.total) + ' (' + nProv + ' il' + (sums.nuclear ? ' + Akkuyu' : '') + ') · ok etiketine veya ile tıkla, yan pencerelerden detayı aç'
+    : 'İle sol tık (+200 MW), sağ tık (−200 MW) · kenardaki sekmelerden analiz ve şehir detayını aç';
 }
 
-function updateInstantReadout() {
-  const R = state.R;
-  if (!R || !R.daily) return;
-  const ciBefore = interp24(R.daily.ci_before, state.hour);
-  const ciAfter = interp24(R.daily.ci_after, state.hour);
-  const surplusMW = interp24(R.daily.surplus, state.hour);
-
-  mCiEl.textContent = nf0.format(ciBefore) + ' → ' + nf0.format(ciAfter) + ' g/kWh';
-  mSurplusEl.textContent = surplusMW >= 1000
-    ? nf1.format(surplusMW / 1000) + ' GW'
-    : nf0.format(surplusMW) + ' MW';
-  mSurplusEl.classList.toggle('is-alert', surplusMW > 80);
+function updateTimeUI() {
+  timeSlider.value = String(state.hourMode);
+  timeReadout.textContent = state.hourMode < 0 ? 'Yıllık' : String(state.hourMode).padStart(2, '0') + ':00';
+  timePhase.textContent = phaseText(state.hourMode);
+  timePlayBtn.textContent = state.playing ? '❚❚' : '▶';
+  timePlayBtn.classList.toggle('is-playing', state.playing);
+  computeVisualTargets();
+  updateMetrics();
 }
 
 /* ==========================================================================
-   3B Animasyon Döngüsü (Nefes Alan Harita + Dönen Güneş + Macenta Sütunlar)
+   Yumuşak Render Döngüsü (Titreşim Yok, Göz Yormaz)
    ========================================================================== */
 
-let lastFrameTs = performance.now();
-const tmpColor = new THREE.Color();
+let lastTs = performance.now();
 
 function animate(now) {
   requestAnimationFrame(animate);
-  const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
-  lastFrameTs = now;
+  const dt = Math.min(0.05, (now - lastTs) / 1000);
+  lastTs = now;
 
-  if (state.playing && !isDraggingDial) {
-    state.hour = (state.hour + dt * state.speed) % 24;
-    updateClockDialAppearance();
-    updateInstantReadout();
+  // Sadece kullanıcı oynat'a bastıysa sakin tempoda (1.2 saniyede 1 saat) ilerler
+  if (state.playing) {
+    state.playAccum += dt;
+    if (state.playAccum >= 1.2) {
+      state.playAccum = 0;
+      state.hourMode = state.hourMode < 0 ? 6 : (state.hourMode + 1) % 24;
+      updateTimeUI();
+    }
   }
 
-  // Güneş ışığı 24 saat boyunca doğudan batıya kavis çizer (gece de harita sıcak kehribar silüetini korur)
-  const sunAngle = ((state.hour - 6) / 12) * Math.PI; // 06:00 doğu, 12:00 tepe, 18:00 batı
-  const sunUp = Math.max(0, Math.sin(sunAngle));
-  sunLight.position.set(
-    -Math.cos(sunAngle) * 18,
-    -6 - sunUp * 6,
-    8 + sunUp * 14
-  );
-  sunLight.intensity = 1.25 + sunUp * 1.45;
-  ambientLight.intensity = 1.35 + sunUp * 0.4;
-
-  // Anlık üretim fazlası yüksekse kenar ışığı sıcak macenta nabzı verir
-  const instantSurplus = state.R && state.R.daily ? interp24(state.R.daily.surplus, state.hour) : 0;
-  const surplusFactor = Math.min(1, instantSurplus / 1800);
-  rimLight.intensity = 0.42 + surplusFactor * 1.0;
-
-  // 81 ilin yükseltisini ve sonbahar rengini akıcı güncelle
-  const lerpK = 1 - Math.exp(-dt * 8);
+  const lerpK = 1 - Math.exp(-dt * 7);
   for (let i = 0; i < provinceMeshes.length; i++) {
     const rec = provinceMeshes[i];
-    const cfObj = state.dailyCF ? state.dailyCF[rec.plaka - 1] : null;
-    const cfNow = cfObj ? interp24(state.tech === 'wind' ? cfObj.wind : cfObj.solar, state.hour) : 0;
-
-    const added = state.add[rec.plaka];
-    const addedMW = added ? (added.solar || 0) + (added.wind || 0) : 0;
-    const isHovered = state.hoveredPlaka === rec.plaka;
-
-    // 1) Yükselti: saatlik potansiyel nefes alır + eklenen kapasite ili belirgin yükseltir
-    // Rüzgârda ERA5 il merkezi CF'leri 0.05..0.38 bandında olduğu için ölçek 0.34'e göre normalize edilir
-    const cfNorm = state.tech === 'wind'
-      ? Math.min(1, Math.max(0, (cfNow - 0.02) / 0.34))
-      : Math.min(1, cfNow / 0.65);
-    const addBoost = addedMW > 0 ? 1.8 + Math.min(5.2, (addedMW / 2000) * 4.6) : 0;
-    rec.targetScaleZ = 0.9 + cfNorm * 4.2 + addBoost + (isHovered ? 1.1 : 0);
-
-    // 2) Renk: Sonbahar sarı-turuncu rampası — gece/düşük saatte bile sıcak koyu amber taban görünür
-    const rampT = 0.14 + cfNorm * 0.86;
-    sampleAutumn(rampT, tmpColor);
-    if (addedMW > 0) {
-      tmpColor.lerp(ACCENT_COLOR, 0.36 + surplusFactor * 0.22);
-    }
-    rec.targetColor.copy(tmpColor);
-
-    // 3) Emissive parıltı (hover veya eklenmiş kapasite veya yüksek CF)
-    if (isHovered) {
-      rec.targetEmissive.copy(ACCENT_COLOR).multiplyScalar(0.55);
-    } else if (addedMW > 0) {
-      rec.targetEmissive.copy(ACCENT_COLOR).multiplyScalar(0.22 + surplusFactor * 0.28);
-    } else {
-      rec.targetEmissive.copy(rec.targetColor).multiplyScalar(0.10 + cfNorm * 0.22);
-    }
-
     rec.curScaleZ += (rec.targetScaleZ - rec.curScaleZ) * lerpK;
     rec.curColor.lerp(rec.targetColor, lerpK);
     rec.curEmissive.lerp(rec.targetEmissive, lerpK);
@@ -656,31 +766,23 @@ function animate(now) {
     rec.mat.color.copy(rec.curColor);
     rec.mat.emissive.copy(rec.curEmissive);
 
-    // Portföy sütununu ilin üst yüzeyine oturt
-    const pillar = capacityPillars.get(rec.plaka);
-    if (pillar && pillar.visible) {
-      const topZ = BASE_DEPTH * rec.curScaleZ + 0.02;
-      pillar.position.z = topZ;
-      pillar.userData.curHeight += (pillar.userData.targetHeight - pillar.userData.curHeight) * lerpK;
-      pillar.scale.z = pillar.userData.curHeight;
+    const pin = accentPins.get(rec.plaka);
+    if (pin && pin.visible) {
+      pin.position.z = BASE_DEPTH * rec.curScaleZ + 0.12;
     }
   }
 
-  // Akkuyu nükleer kulesi animasyonu
-  if (akkuyuBeacon) {
-    const targetH = state.nuclearUnits > 0 ? 0.9 + state.nuclearUnits * 0.55 : 0.001;
-    akkuyuBeacon.visible = state.nuclearUnits > 0 || akkuyuBeacon.scale.z > 0.04;
-    if (akkuyuBeacon.visible) {
-      akkuyuBeacon.scale.z += (targetH - akkuyuBeacon.scale.z) * lerpK;
-    }
+  if (akkuyuPin) {
+    akkuyuPin.visible = state.nuclearUnits > 0;
   }
 
   controls.update();
   renderer.render(scene, camera);
+  updateCalloutPositions();
 }
 
 /* ==========================================================================
-   Harita Etkileşimleri (Hover, Sol Tık +200 MW, Sağ Tık -200 MW)
+   Etkileşim Bağlama
    ========================================================================== */
 
 function pickProvince(clientX, clientY) {
@@ -700,38 +802,32 @@ function updateHoverCard(plaka, clientX, clientY) {
   }
   hostEl.classList.add('is-hovering');
   const prov = state.D.provinces[plaka - 1];
-  const cfObj = state.dailyCF[plaka - 1];
-  const sNow = interp24(cfObj.solar, state.hour) * 100;
-  const wNow = interp24(cfObj.wind, state.hour) * 100;
   const marg = state.tech === 'wind' ? state.marginalWind[plaka - 1] : state.marginalSolar[plaka - 1];
   const added = state.add[plaka];
   const addedText = added && (added.solar || added.wind)
-    ? [added.solar ? fmtMW(added.solar) + ' güneş' : '', added.wind ? fmtMW(added.wind) + ' rüzgâr' : ''].filter(Boolean).join(' + ')
-    : 'Henüz yok';
+    ? [added.solar ? fmtMW(added.solar) + ' G' : '', added.wind ? fmtMW(added.wind) + ' R' : ''].filter(Boolean).join(' · ')
+    : '—';
 
   hoverEl.innerHTML =
-    '<strong><span>' + String(plaka).padStart(2, '0') + ' ' + prov.il + '</span></strong>' +
-    '<div class="mh-row"><span>Anlık güneş / rüzgâr KF</span><span>%' + nf0.format(sNow) + ' / %' + nf0.format(wNow) + '</span></div>' +
-    '<div class="mh-row"><span>1 MW yıllık etki (model)</span><span>' + nf0.format(marg) + ' t CO₂</span></div>' +
-    '<div class="mh-row"><span>Eklenen kapasite</span><span class="' + (added ? 'mh-accent' : '') + '">' + addedText + '</span></div>' +
-    '<div class="mh-hint">Sol tık: +200 MW ' + (state.tech === 'wind' ? 'rüzgâr' : 'güneş') + ' · Sağ tık: −200 MW</div>';
+    '<strong>' + String(plaka).padStart(2, '0') + ' ' + prov.il + '</strong>' +
+    '<div class="mh-row"><span>1 MW yıllık etki</span><span>' + nf0.format(marg) + ' t CO₂</span></div>' +
+    '<div class="mh-row"><span>Portföyde</span><span class="' + (added ? 'mh-accent' : '') + '">' + addedText + '</span></div>';
 
   hoverEl.hidden = false;
-  const pad = 16;
-  const w = hoverEl.offsetWidth || 210;
-  const h = hoverEl.offsetHeight || 110;
-  const left = clientX + pad + w > window.innerWidth ? clientX - w - pad : clientX + pad;
-  const top = clientY + pad + h > window.innerHeight ? clientY - h - pad : clientY + pad;
+  const w = hoverEl.offsetWidth || 184;
+  const h = hoverEl.offsetHeight || 72;
+  const left = clientX + 16 + w > window.innerWidth ? clientX - w - 16 : clientX + 16;
+  const top = clientY + 14 + h > window.innerHeight ? clientY - h - 14 : clientY + 14;
   hoverEl.style.left = Math.max(8, left) + 'px';
   hoverEl.style.top = Math.max(8, top) + 'px';
 }
 
-function adjustProvince(plaka, deltaMW) {
+function adjustProvince(plaka, kind, deltaMW) {
   const cur = state.add[plaka] || { solar: 0, wind: 0 };
-  const nextVal = Math.max(0, (cur[state.tech] || 0) + deltaMW);
-  cur[state.tech] = nextVal;
+  cur[kind] = Math.max(0, (cur[kind] || 0) + deltaMW);
   if (cur.solar <= 0 && cur.wind <= 0) delete state.add[plaka];
   else state.add[plaka] = cur;
+  state.selectedPlaka = plaka;
   evaluatePortfolio();
 }
 
@@ -740,12 +836,16 @@ function bindEvents() {
 
   dom.addEventListener('pointermove', (e) => {
     const pk = pickProvince(e.clientX, e.clientY);
-    state.hoveredPlaka = pk;
+    if (pk !== state.hoveredPlaka) {
+      state.hoveredPlaka = pk;
+      computeVisualTargets();
+    }
     updateHoverCard(pk, e.clientX, e.clientY);
   });
 
   dom.addEventListener('pointerleave', () => {
     state.hoveredPlaka = null;
+    computeVisualTargets();
     hoverEl.hidden = true;
     hostEl.classList.remove('is-hovering');
   });
@@ -755,50 +855,35 @@ function bindEvents() {
   });
 
   dom.addEventListener('pointerup', (e) => {
-    const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-    if (dist > 6) return; // kamera sürükleme
+    if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) return;
     const pk = pickProvince(e.clientX, e.clientY);
     if (!pk) return;
-    if (e.button === 0) adjustProvince(pk, CLICK_BLOCK_MW);
-    else if (e.button === 2) adjustProvince(pk, -CLICK_BLOCK_MW);
+    if (e.button === 0) {
+      adjustProvince(pk, state.tech, CLICK_BLOCK_MW);
+      toggleDrawer('right', true);
+    } else if (e.button === 2) {
+      adjustProvince(pk, state.tech, -CLICK_BLOCK_MW);
+    }
     updateHoverCard(pk, e.clientX, e.clientY);
   });
 
   dom.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  // Dairesel kadran etkileşimi
-  dialSvg.addEventListener('pointerdown', (e) => {
-    isDraggingDial = true;
-    dialSvg.setPointerCapture(e.pointerId);
-    setHourFromPointer(e);
-  });
-  dialSvg.addEventListener('pointermove', (e) => {
-    if (isDraggingDial) setHourFromPointer(e);
-  });
-  dialSvg.addEventListener('pointerup', (e) => {
-    isDraggingDial = false;
-    try { dialSvg.releasePointerCapture(e.pointerId); } catch (_) {}
-  });
-  dialSvg.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      state.playing = false; btnPlay.textContent = 'Oynat';
-      state.hour = (state.hour + 1) % 24;
-      updateClockDialAppearance(); updateInstantReadout();
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      state.playing = false; btnPlay.textContent = 'Oynat';
-      state.hour = (state.hour + 23) % 24;
-      updateClockDialAppearance(); updateInstantReadout();
-    }
+  // İnce saat çubuğu (varsayılan: Yıllık = -1, isteğe bağlı saat seçimi 0..23)
+  timeSlider.addEventListener('input', () => {
+    state.playing = false;
+    state.hourMode = parseInt(timeSlider.value, 10);
+    updateTimeUI();
   });
 
-  btnPlay.addEventListener('click', () => {
+  timePlayBtn.addEventListener('click', () => {
     state.playing = !state.playing;
-    btnPlay.textContent = state.playing ? 'Duraklat' : 'Oynat';
+    if (state.playing && state.hourMode < 0) state.hourMode = 6;
+    state.playAccum = 0;
+    updateTimeUI();
   });
 
-  // Teknoloji seçici (Güneş / Rüzgâr)
+  // Teknoloji seçimi
   document.querySelectorAll('[data-tech]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.tech = btn.getAttribute('data-tech') === 'wind' ? 'wind' : 'solar';
@@ -807,32 +892,31 @@ function bindEvents() {
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      computeVisualTargets();
+      rebuildCalloutList();
     });
   });
 
-  // Akkuyu 4 ünite aç / kapat
+  // Akkuyu
   btnNuclear.addEventListener('click', () => {
     state.nuclearUnits = state.nuclearUnits > 0 ? 0 : 4;
     evaluatePortfolio();
   });
 
-  // Önerimiz: Akkuyu 4 ünite + 10 GW matematiksel optimizasyon (2 GW il+teknoloji sınırı)
+  // Önerimiz
   btnOptimize.addEventListener('click', async () => {
     if (state.busy) return;
     state.busy = true;
     btnOptimize.disabled = true;
-    btnOptimize.textContent = 'Optimize ediliyor…';
+    btnOptimize.textContent = 'Hesaplanıyor…';
     state.nuclearUnits = 4;
-    const bestAdd = await Sim.engine.optimize({
+    state.add = await Sim.engine.optimize({
       budgetMW: 10000,
       blockMW: 100,
       capMW: 2000,
       nuclearMW: state.nuclearUnits * UNIT_MW,
-      onProgress: (f) => {
-        btnOptimize.textContent = 'Hesaplanıyor %' + Math.round(f * 100);
-      }
+      onProgress: (f) => { btnOptimize.textContent = '%' + Math.round(f * 100); }
     });
-    state.add = bestAdd;
     state.busy = false;
     btnOptimize.disabled = false;
     btnOptimize.textContent = 'Önerimiz (10 GW)';
@@ -843,51 +927,64 @@ function bindEvents() {
   btnClear.addEventListener('click', () => {
     state.add = {};
     state.nuclearUnits = 0;
+    state.selectedPlaka = null;
     evaluatePortfolio();
+  });
+
+  // Kenar pencere sekmeleri ve kapatma butonları
+  tabLeft.addEventListener('click', () => toggleDrawer('left'));
+  tabRight.addEventListener('click', () => toggleDrawer('right'));
+  document.querySelectorAll('[data-close]').forEach((b) => {
+    b.addEventListener('click', () => toggleDrawer(b.getAttribute('data-close'), false));
+  });
+
+  // Sol pencereden ile tıklayınca sağ şehir penceresini aç
+  dProvinceList.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-focus-plaka]');
+    if (btn) openProvinceDrawer(+btn.getAttribute('data-focus-plaka'));
+  });
+
+  // Sağ pencereden +200 / -200 kontrolü
+  drBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-dr-kind]');
+    if (!btn || !state.selectedPlaka) return;
+    adjustProvince(state.selectedPlaka, btn.getAttribute('data-dr-kind'), +btn.getAttribute('data-dr-delta'));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      toggleDrawer('left', false);
+      toggleDrawer('right', false);
+    }
   });
 }
 
 /* ==========================================================================
-   Başlatma Akışı
+   Başlat
    ========================================================================== */
 
 async function start() {
   try {
     setupScene();
-    buildClockDial();
-
-    loaderTextEl.textContent = '2023 şebeke tepki tablosu ve 81 il profilleri yükleniyor…';
     const D = await Sim.data.load();
     state.D = D;
     Sim.engine.init(D);
 
-    // 81 ilin 24 saatlik ortalama güneş/rüzgâr CF profillerini önbelleğe al (anlık 60fps için)
     state.dailyCF = new Array(81);
-    for (let p = 1; p <= 81; p++) {
-      state.dailyCF[p - 1] = Sim.engine.provinceDaily(p);
-    }
+    for (let p = 1; p <= 81; p++) state.dailyCF[p - 1] = Sim.engine.provinceDaily(p);
     state.marginalSolar = Sim.engine.marginal('solar');
     state.marginalWind = Sim.engine.marginal('wind');
 
-    if (D.isMock) {
-      dataStatusEl.textContent = 'ÖRNEK VERİ';
-      dataStatusEl.classList.add('is-mock-text');
-    } else {
-      dataStatusEl.textContent = '2023 gerçek veri';
-    }
-
-    // Fable isteği: rüzgâr kalibrasyon notunu profiles_meta.wind_calibration.label_tr'den göster
-    const calibLabel = D.profiles && D.profiles.meta && D.profiles.meta.wind_calibration && D.profiles.meta.wind_calibration.label_tr;
-    if (windCalibEl && calibLabel) {
-      windCalibEl.textContent = calibLabel;
+    dataStatusEl.textContent = D.isMock ? 'ÖRNEK VERİ' : '2023 gerçek veri';
+    const calib = D.profiles && D.profiles.meta && D.profiles.meta.wind_calibration && D.profiles.meta.wind_calibration.label_tr;
+    if (windCalibEl && calib) {
+      windCalibEl.textContent = calib;
       windCalibEl.hidden = false;
     }
 
-    loaderTextEl.textContent = '81 il 3B geometrisi oluşturuluyor…';
     buildMapGeometry(D);
     bindEvents();
 
-    // Açılışta boş ekran yerine önerilen senaryoyu hemen hesapla (etkileyici ilk kare)
     loaderTextEl.textContent = 'Önerilen 10 GW + Akkuyu yerleşimi hesaplanıyor…';
     state.nuclearUnits = 4;
     state.add = await Sim.engine.optimize({
@@ -897,11 +994,12 @@ async function start() {
       nuclearMW: state.nuclearUnits * UNIT_MW
     });
     evaluatePortfolio();
+    updateTimeUI();
 
     loaderEl.classList.add('is-done');
-    setTimeout(() => { loaderEl.style.display = 'none'; }, 400);
+    setTimeout(() => { loaderEl.style.display = 'none'; }, 350);
 
-    lastFrameTs = performance.now();
+    lastTs = performance.now();
     requestAnimationFrame(animate);
   } catch (err) {
     console.error(err);

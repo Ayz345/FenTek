@@ -225,33 +225,54 @@
   var SRC_LABEL = { natural_gas: 'Doğal gaz', coal_imported: 'İthal kömür', lignite: 'Linyit', hard: 'Taş kömürü + asfaltit',
     hydro_dam: 'Barajlı hidro', international: 'Net ithalat', fuel_oil: 'Fuel-oil' };
   function num(v, f) { return v == null || isNaN(v) ? '—' : f.format(v); }
+  function metricsTable(title, lv, ms, alt) {
+    lv = lv || {}; ms = ms || {}; alt = alt || {};
+    var dm = alt.daily_mean_diffs || {}, an = alt.anomaly_from_month_hour_mean || {};
+    var pct = function (v) { return v == null ? '—' : '%' + nf1.format(v * 100); };
+    var keys = Object.keys(SRC_LABEL).filter(function (k) { return lv[k] || ms[k]; });
+    var rows = keys.map(function (k) {
+      var L = lv[k] || {}, S = ms[k] || {};
+      var r2c = L.R2 == null ? 'num' : (L.R2 < 0 ? 'num is-neg is-weak' : (L.R2 < 0.5 ? 'num is-weak' : 'num'));
+      var dc = S.diff_pts != null && Math.abs(S.diff_pts) > 15 ? 'num is-weak' : 'num';
+      return '<tr><td>' + SRC_LABEL[k] + '</td><td class="' + r2c + '">' + num(L.R2, nf3) + '</td>' +
+        '<td class="num">' + (L.MAE_pct_of_mean == null ? '—' : '%' + nf1.format(L.MAE_pct_of_mean)) + '</td>' +
+        '<td class="num">' + pct(S.empirical) + '</td><td class="num">' + pct(dm[k]) + '</td><td class="num">' + pct(an[k]) + '</td>' +
+        '<td class="num">' + pct(S.model_normalized) + '</td><td class="' + dc + '">' + (S.diff_pts == null ? '—' : nf1.format(S.diff_pts)) + '</td></tr>';
+    }).join('');
+    return '<div class="metrics-block" style="min-width:0;flex:1 1 440px"><h4 class="method-title">' + esc(title) + '</h4>' +
+      '<div class="table-scroll" style="overflow-x:auto"><table class="metrics-table"><thead><tr>' +
+      '<th>Kaynak</th><th>Düzey R²</th><th>MAE / ort.</th><th>Pay: saatlik fark</th><th>Günlük ort. fark</th><th>Ay-saat anomalisi</th><th>Model payı</th><th>Fark (puan)</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }
+  function liList(arr) { return (arr || []).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join(''); }
   function renderMetrics() {
     var el = $('model-metrics'); if (!el) return;
-    fetch('data/model_metrics.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (M) {
-      var lv = M.level_test_2023 || {}, ms = (M.marginal_shares_2023 && M.marginal_shares_2023.tum && M.marginal_shares_2023.tum.shares) || {};
-      var alt = M.marginal_shares_2023_alt_empirical || {}, dm = alt.daily_mean_diffs || {}, an = alt.anomaly_from_month_hour_mean || {};
-      var keys = Object.keys(SRC_LABEL).filter(function (k) { return lv[k] || ms[k]; });
-      var pct = function (v) { return v == null ? '—' : '%' + nf1.format(v * 100); };
-      var rows = keys.map(function (k) {
-        var L = lv[k] || {}, S = ms[k] || {};
-        var r2c = L.R2 == null ? '' : (L.R2 < 0 ? ' class="num is-neg is-weak"' : (L.R2 < 0.5 ? ' class="num is-weak"' : ' class="num"'));
-        var dc = S.diff_pts != null && Math.abs(S.diff_pts) > 15 ? ' class="num is-weak"' : ' class="num"';
-        return '<tr><td>' + SRC_LABEL[k] + '</td><td' + (r2c || ' class="num"') + '>' + num(L.R2, nf3) + '</td>' +
-          '<td class="num">' + num(L.MAE_MWh, nf0) + '</td><td class="num">' + (L.MAE_pct_of_mean == null ? '—' : '%' + nf1.format(L.MAE_pct_of_mean)) + '</td>' +
-          '<td class="num">' + pct(S.empirical) + '</td><td class="num">' + pct(dm[k]) + '</td><td class="num">' + pct(an[k]) + '</td>' +
-          '<td class="num">' + pct(S.model_normalized) + '</td><td' + dc + '>' + (S.diff_pts == null ? '—' : nf1.format(S.diff_pts)) + '</td></tr>';
-      }).join('');
-      var notes = (M.notes_tr || []).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('');
-      var limits = (M.limits_tr || []).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('');
-      var dev = (M.large_deviations_gt15pts || []).map(esc).join(' · ');
-      el.innerHTML = '<h3 class="method-title">Model doğrulama (2023 test yılı, olduğu gibi)</h3>' +
-        '<div class="table-scroll" style="overflow-x:auto"><table class="metrics-table"><thead><tr>' +
-        '<th>Kaynak</th><th>Düzey R²</th><th>MAE (MWh)</th><th>MAE / ort.</th>' +
-        '<th>Marjinal pay: saatlik fark</th><th>Günlük ort. fark</th><th>Ay-saat anomalisi</th><th>Model payı</th><th>Fark (puan)</th>' +
-        '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
-        (dev ? '<p class="control-hint"><strong>15 puandan büyük sapmalar:</strong> ' + dev + '</p>' : '') +
-        (limits ? '<h4 class="method-title">Bilinen sınırlar (veri oturumu)</h4><ul class="limits-list">' + limits + '</ul>' : '') +
-        (notes ? '<ul class="limits-list">' + notes + '</ul>' : '');
+    fetch((global.SIM_DATA_BASE || 'data/') + 'model_metrics.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (M) {
+      var tum = function (x) { return x && x.tum && x.tum.shares; };
+      var html = '<h3 class="method-title">Model doğrulama: eğitimde görülmeyen yıllar, olduğu gibi</h3>' +
+        '<div class="metrics-pair" style="display:flex;flex-wrap:wrap;gap:24px">' +
+        metricsTable('Test 2023', M.level_test_2023, tum(M.marginal_shares_2023), M.marginal_shares_2023_alt_empirical);
+      var T = M.test_2024;
+      if (T) html += metricsTable('Test 2024' + (T.train_years ? ' (eğitim ' + esc(T.train_years) + ')' : ''), T.level, tum(T.marginal_shares), T.marginal_shares_alt_empirical);
+      html += '</div>';
+      var dev = (M.large_deviations_gt15pts || []).map(function (s) { return '2023 ' + s; })
+        .concat(T && T.large_deviations_gt15pts ? T.large_deviations_gt15pts.map(function (s) { return '2024 ' + s; }) : []);
+      if (dev.length) html += '<p class="control-hint"><strong>15 puandan büyük sapmalar:</strong> ' + dev.map(esc).join(' · ') + '</p>';
+      if (T && T.ember_2024_twh_check) {
+        var EL = { Coal: 'Kömür', Gas: 'Doğal gaz', Hydro: 'Hidro', Wind: 'Rüzgâr', Solar: 'Güneş', 'Total generation': 'Toplam üretim' };
+        var er = Object.keys(T.ember_2024_twh_check).map(function (k) {
+          var v = T.ember_2024_twh_check[k], d = v.ember ? (v.dataset / v.ember - 1) * 100 : null;
+          return '<tr><td>' + esc(EL[k] || k) + '</td><td class="num">' + num(v.dataset, nf1) + '</td><td class="num">' + num(v.ember, nf1) + '</td>' +
+            '<td class="' + (d != null && Math.abs(d) > 5 ? 'num is-weak' : 'num') + '">' + (d == null ? '—' : (d >= 0 ? '+' : '−') + '%' + nf1.format(Math.abs(d))) + '</td></tr>';
+        }).join('');
+        html += '<h4 class="method-title">2024 veri kontrolü: veri seti ve Ember (TWh)</h4><div class="table-scroll" style="overflow-x:auto"><table class="metrics-table">' +
+          '<thead><tr><th>Kaynak</th><th>Veri seti</th><th>Ember</th><th>Fark</th></tr></thead><tbody>' + er + '</tbody></table></div>';
+      }
+      var lim = liList(M.limits_tr);
+      if (lim) html += '<h4 class="method-title">Bilinen sınırlar (veri oturumu)</h4><ul class="limits-list">' + lim + '</ul>';
+      var notes = liList(M.notes_tr) + (T ? liList((T.notes_tr || []).map(function (s) { return '2024: ' + s; })) : '');
+      if (notes) html += '<h4 class="method-title">Notlar</h4><ul class="limits-list">' + notes + '</ul>';
+      el.innerHTML = html;
       el.hidden = false;
     }).catch(function () { el.hidden = true; });
   }
