@@ -29,7 +29,7 @@ data/processed/     Ara çıktılar: model_metrics.json, sanity.json, karşıla�
 docs/               Yayınlanan site (GitHub Pages)
 docs/data/          Sitenin okuduğu veri dosyaları; şema: docs/data/SCHEMA.md
 docs/img/           Doğrulama grafikleri
-docs/drafts/        Tasarım taslakları
+teslim/             Sunum: sunum.pdf, sunum.html, fonts/ (yerel yazı tipleri), fentek-demo.mp4 (demo kaydı)
 VERI_KAYNAKLARI.md  Her veri için bağlantı, indirme tarihi, lisans
 PROMPT_BOOK.md      Prompt kayıtları ve YZ Kullanım Beyanı
 ```
@@ -55,7 +55,7 @@ Zincir baştan sona tek seferde yeniden çalıştırılarak sınanmamıştır; 7
 9. `python scripts/build_sites.py` (`--offline` ile kayıtlı yanıtı kullanır): nükleer sahalar ve kömür santralleri.
 10. `python scripts/build_climatetrace.py`: Climate TRACE santral tahminlerini illere toplar (girdi `data/raw/climatetrace/tur_co2e_20yr_source.csv`, elle iletildi).
 11. `python scripts/build_province_energy.py`: il tüketimi, kurulu güç, üretim ve Climate TRACE katmanı → `docs/data/province_energy.json`.
-12. `python scripts/build_slide_charts.py`: sunum grafikleri → `teslim/img/` (ardından PDF: `teslim/README-sunum.txt`).
+12. Sunum: güncel sürüm `teslim/sunum.html` içinde grafikler satır içi duruyor. `python scripts/build_slide_charts.py` yalnız `teslim/img/` altındaki yedek PNG'leri üretir. PDF komutu `teslim/README-sunum.txt`'te.
 
 Notlar:
 

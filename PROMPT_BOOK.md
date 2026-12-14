@@ -111,20 +111,42 @@ Bu belge, yapay zekâ araçlarına verilen önemli komutları, alınan çıktıl
 - **Çıktı özeti:** Akkuyu bütün dosyalarda %90 kapasite faktörüyle hesaplandı: 17,87 Mt/yıl. Gaz verimi %45-55 duyarlılığı 17,0-18,9 Mt; ana değer artık kendi aralığının içinde. %100 değeri (20,0 Mt) yalnız "kıyas için" etiketiyle kaldı. 460 ile Ember 495 gCO2/kWh farkı Ember'in yöntem belgesinden (PDF s. 95) doğrulandı: Ember yaşam döngüsü CO2e kullanıyor (yukarı akış metan, tedarik zinciri, imalat; yenilenebilirlere de katsayı), biz yalnız baca CO2'si. Payda iki tarafta da üretim. Basit yöntem kıyası (eklenen MWh × 2023 ortalama yoğunluk): 1 GW'ta model 3,9, basit 4,0 Mt; 10 GW'ta 42,3'e 40,3; 30 GW'ta model 69,2, basit 120,9 Mt. Büyük eklemede fark üretim fazlasından (30 GW'ta 116 TWh) ve barajlı hidro ertelemesinden geliyor. İstanbul kuralı: nüfus yoğunluğu 1.000 kişi/km² üstündeki iller (yalnız İstanbul, 2.886 kişi/km²) rüzgâr önerilerinden çıkarıldı. Rüzgâr "en iyi 5 il" Tekirdağ, Çanakkale, İzmir, Kırklareli, Edirne oldu; 1 milyar USD'nin yıllık etkisi 1,88'den 1,79 Mt'a indi (Türkiye maliyetiyle 1,36'dan 1,30'a). En çok CO2 senaryosu 36,4'ten 35,6 Mt'a indi. Düzey hatası ayrıca "ortalama saatlik hata, MW" diye etiketlendi.
 - **Doğrulama / değişiklik:** Gözden geçirmenin önerdiği bir açıklama (karbon yoğunluğu farkının nedeni lisanssız güneş) yapay zekâ tarafından yönü yanlış olduğu için reddedildi: lisanssız güneş eklenirse bizim değer düşer ve fark büyür. İstanbul için önerilen "verimi %45 ile sınırla" yerine, nüfus yoğunluğuna dayalı ve sitede "varsayım" diye etiketlenen bir arazi kuralı seçildi.
 
+### Kayıt 11. Takım verisinden il emisyon katmanı
+
+- **Araç:** Claude Code (planlama oturumu ile veri oturumu).
+- **Amaç:** Takım üyesinin gönderdiği Climate TRACE dosyalarını doğrulayıp siteye bağlamak.
+- **Prompt (kısaltıldı):**
+  > Yeni veri geldi, il emisyonu kararı değişti: takımdan biri Climate TRACE Türkiye paketini gönderdi; santral bazlı yayımlanmış veriyle il emisyon katmanı yap [...] Lisansı ve kaynak adresini doğrula [...] Çapraz kontrol: 2024 için yakıt bazında toplam TWh ve Mt ile bizim productionDataset/Ember 2024 değerleri [...] Büyük sapma varsa katmanı yayınlamadan bana yaz.
+- **Çıktı özeti:** 149 santral illere atandı; 2023 elektrik CO2'si Climate TRACE API ile il il doğrulandı (150,8 Mt; modelimiz 140,6 Mt, fark kömür katsayısından).
+- **Doğrulama / değişiklik:** Daha önce "il emisyonu yapılmayacak" kararı verilmişti (veri yoktu); yayımlanmış santral verisi gelince karar değişti. 2025 elektrik toplamındaki %6 fark açıklanamadığı için haritada kendi santral bazlı hesabımız kullanıldı. "%100 yenilenebilir" görünen iller, dayanağı zayıf olduğu için "kayıtlı büyük fosil santral yok" olarak değiştirildi. AFAD deprem verisi izin gerektirdiği için kullanılmadı.
+
+### Kayıt 12. İnsan denetimiyle bulunan hatalar
+
+- **Araç:** Claude Code (site oturumu).
+- **Amaç:** Takımın sitede bulduğu hataları gidermek.
+- **Prompt (kısaltıldı):**
+  > Sen dene'de Rüzgâr ya da Güneş seçip 'En iyi yerleşimi bul'a basınca her iki durumda da AYNI iller çıkıyor [...] E.optimize seçili teknolojiyi kullanmıyor [...] Düzeltme: Hangi kaynak? seçimi [...]
+- **Çıktı özeti:** Optimizasyon seçilen kaynağa göre arıyor (10 GW: rüzgâr 18,49 Mt, güneş 6,81 Mt); tarayıcı önbelleği yüzünden eski sürümün görünmesi sürüm etiketiyle giderildi.
+- **Doğrulama / değişiklik:** Hatayı yapay zekâ değil takım buldu (siteyi kullanırken). Ayrıca planlama oturumunun ekran görüntüsüyle yakaladığı çökme (doğrudan #bolum-5 açılışı) ve slaytla çelişen iki sayı (%66 yerine %62; 3.724 yerine 3.510) düzeltildi. Yapay zekânın önerdiği sohbet botu ve tek "uygunluk puanı" fikirleri veri dürüstlüğü gerekçesiyle uygulanmadı.
+
 ## YZ Kullanım Beyanı
 
 | Araç | Hangi aşamada | Hangi amaçla |
 |------|---------------|--------------|
 | Claude Code, planlama ve analiz oturumu | Faz 1, 2 ve 3 | Fikir araştırması, web araması, şartname uygunluk kontrolü, diğer oturumlara görev yazımı, sonuçların kontrolü, raporlar, sürüm yönetimi (commit ve yayın), bu belgenin, README'nin ve sunum slaytlarının taslağı |
 | Claude Code, veri ve model oturumu | Faz 2 | Veri indirme ve doğrulama betikleri, makine öğrenmesi modeli, il profilleri, doğrulama tabloları, maliyet verisinin kaynaklardan okunması |
-| Claude Code, site motoru oturumu | Faz 2 ve 3 | Tarayıcıdaki hesap motoru, optimizasyon, uygulama mantığı, site taslağı |
+| Claude Code, site motoru oturumu | Faz 2 ve 3 | Tarayıcıdaki hesap motoru, optimizasyon, uygulama mantığı, site taslağı, iki sunumun birleştirilmesi |
 | Antigravity | Faz 1, 2 ve 3 | Fikrin eleştirisi, sayfa tasarımı, harita ve grafikler, üç ekran genişliğinde görsel denetim |
 | Gmail bağlayıcısı (Claude Code üzerinden) | Faz 2 | Durum raporlarının e-postayla gönderilmesi |
+| Claude (takım üyesinin kendi oturumu) | Faz 3 | 60 saniyelik demo ekran kaydının hazırlanması; sunumun görsel tasarımı (birleşik sunumun esas aldığı sürüm) |
+| Takım üyesinin kendi yapay zekâ oturumu (araç adı: ................) | Faz 2 ve 3 | Climate TRACE verisinden il tablosunun türetilmesi; BM ve COP31 eşleştirme özeti; ölçütlere göre ön değerlendirme raporu |
+
+Araç adı takım tarafından doldurulacak.
 
 Beyan:
 
-- Yukarıdaki araçlar dışında yapay zekâ aracı kullanılmamıştır.
-- Yapay zekâ araçlarına kişisel veri girilmemiştir; sitede ve depoda kişi adı, fotoğraf ya da okul bilgisi yoktur.
+- Kullanılan yapay zekâ araçlarının tamamı bu tabloda beyan edilmiştir; araç adı boş bırakılan satır teslimden önce takımca doldurulur.
+- Yapay zekâ araçlarına ad-soyad, kimlik numarası, telefon, adres, fotoğraf, ses ya da sağlık bilgisi girilmemiştir. Durum raporlarının gönderilmesi için takım üyelerinin e-posta adresleri e-posta aracına verilmiştir. Sitede ve depoda kişi adı, fotoğraf ya da okul bilgisi yoktur.
 - Yapay zekâ ile üretilmiş görsel kullanılmamıştır.
 - Sitedeki ve sunumdaki bütün sonuç sayıları model tahminidir ve böyle etiketlenmiştir. Open-Meteo ve PVGIS verileri ölçüm değil, model ve yeniden analiz verisidir; Veri Kaynakları Listesi'nde **[MODEL]** diye işaretlidir.
 - Etkinlik öncesinde yazılmış kod, tasarım ya da sunum kullanılmamıştır; depodaki ilk commit etkinlik günü atılmıştır.
