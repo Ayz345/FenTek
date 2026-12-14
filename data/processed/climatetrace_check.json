@@ -1,0 +1,174 @@
+{
+ "rows": 447,
+ "plants": 149,
+ "years": {
+  "2024": 149,
+  "2025": 149,
+  "2026": 149
+ },
+ "outside_polygon_nearest": [
+  "İstanbul: Mavibayrak Doğu power station"
+ ],
+ "by_year_group": {
+  "2024": {
+   "biyokutle": {
+    "TWh": 7.55,
+    "MtCO2e20": 0.0,
+    "MW": 1022.5,
+    "t_per_MWh": 0.0
+   },
+   "gaz": {
+    "TWh": 68.32,
+    "MtCO2e20": 28.57,
+    "MW": 22579.6,
+    "t_per_MWh": 0.418
+   },
+   "komur": {
+    "TWh": 121.93,
+    "MtCO2e20": 123.51,
+    "MW": 20415.4,
+    "t_per_MWh": 1.013
+   },
+   "petrol": {
+    "TWh": 0.06,
+    "MtCO2e20": 0.05,
+    "MW": 526.0,
+    "t_per_MWh": 0.792
+   }
+  },
+  "2025": {
+   "biyokutle": {
+    "TWh": 7.38,
+    "MtCO2e20": 0.0,
+    "MW": 1022.5,
+    "t_per_MWh": 0.0
+   },
+   "gaz": {
+    "TWh": 84.11,
+    "MtCO2e20": 35.19,
+    "MW": 22579.6,
+    "t_per_MWh": 0.418
+   },
+   "komur": {
+    "TWh": 121.15,
+    "MtCO2e20": 122.23,
+    "MW": 20415.4,
+    "t_per_MWh": 1.009
+   },
+   "petrol": {
+    "TWh": 0.07,
+    "MtCO2e20": 0.05,
+    "MW": 526.0,
+    "t_per_MWh": 0.792
+   }
+  },
+  "2026": {
+   "biyokutle": {
+    "TWh": 5.57,
+    "MtCO2e20": 0.0,
+    "MW": 1022.5,
+    "t_per_MWh": 0.0
+   },
+   "gaz": {
+    "TWh": 50.54,
+    "MtCO2e20": 21.32,
+    "MW": 23469.6,
+    "t_per_MWh": 0.422
+   },
+   "komur": {
+    "TWh": 79.33,
+    "MtCO2e20": 81.27,
+    "MW": 20415.4,
+    "t_per_MWh": 1.025
+   },
+   "petrol": {
+    "TWh": 0.05,
+    "MtCO2e20": 0.04,
+    "MW": 526.0,
+    "t_per_MWh": 0.792
+   }
+  }
+ },
+ "top10_plants_2025": [
+  {
+   "name": "ZETES power stations",
+   "il": "Zonguldak",
+   "assetType": "coal",
+   "MtCO2e20": 18.31,
+   "TWh": 20.0,
+   "MW": 2790.0
+  },
+  {
+   "name": "İÇDAŞ Biga power station",
+   "il": "Çanakkale",
+   "assetType": "coal",
+   "MtCO2e20": 12.69,
+   "TWh": 12.14,
+   "MW": 1605.0
+  },
+  {
+   "name": "İsken Sugözü power station",
+   "il": "Adana",
+   "assetType": "coal",
+   "MtCO2e20": 9.24,
+   "TWh": 9.59,
+   "MW": 1210.0
+  },
+  {
+   "name": "Atlas Enerji İskenderun power station",
+   "il": "Hatay",
+   "assetType": "coal",
+   "MtCO2e20": 8.25,
+   "TWh": 9.02,
+   "MW": 1200.0
+  },
+  {
+   "name": "EMBA Hunutlu power station",
+   "il": "Adana",
+   "assetType": "coal",
+   "MtCO2e20": 8.12,
+   "TWh": 10.46,
+   "MW": 1320.0
+  },
+  {
+   "name": "Cenal power station",
+   "il": "Çanakkale",
+   "assetType": "coal",
+   "MtCO2e20": 7.69,
+   "TWh": 9.79,
+   "MW": 1320.0
+  },
+  {
+   "name": "Kemerköy power station",
+   "il": "Muğla",
+   "assetType": "coal",
+   "MtCO2e20": 5.96,
+   "TWh": 5.12,
+   "MW": 630.0
+  },
+  {
+   "name": "Afşin-Elbistan A power station",
+   "il": "Kahramanmaraş",
+   "assetType": "coal, oil",
+   "MtCO2e20": 4.63,
+   "TWh": 4.11,
+   "MW": 1022.95
+  },
+  {
+   "name": "Seyitömer power station",
+   "il": "Kütahya",
+   "assetType": "coal",
+   "MtCO2e20": 4.44,
+   "TWh": 3.72,
+   "MW": 600.0
+  },
+  {
+   "name": "Tufanbeyli power station",
+   "il": "Adana",
+   "assetType": "coal",
+   "MtCO2e20": 4.4,
+   "TWh": 3.69,
+   "MW": 450.0
+  }
+ ]
+}

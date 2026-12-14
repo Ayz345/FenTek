@@ -209,6 +209,10 @@ Teknoloji başına yatırım maliyeti, "eşit yatırım" kıyası için.
       "generation_mwh": sayı | null, "generation_licensed_mwh": sayı | null, "generation_year": 2025,
       "renewable_generation_mwh": null, "renewable_share_of_consumption": null,   // il × kaynak üretim verisi yok
       "consumption_minus_generation_mwh": sayı | null, "generation_over_consumption": sayı | null,
+      "ct_year": 2025, "ct_fossil_plants": sayı,
+      "ct_generation_twh_by_fuel": { "komur", "gaz", "petrol", "biyokutle" }, "ct_capacity_mw_by_fuel": { aynı anahtarlar, MW },
+      "ct_emissions_mtco2e20_plants_in_province": Mt,          // ilde BULUNAN santrallerin emisyonu; santral yoksa 0
+      "ct_generation_intensity_gco2e20_per_kwh": sayı | null,  // ct emisyonu / EPDK il üretimi; ilde ÜRETİLEN elektrik
       "flags_tr": ["metin", ...] }   // boş değilse il katmanında uyarı olarak gösterilmeli
   ]
 }
@@ -217,7 +221,8 @@ Teknoloji başına yatırım maliyeti, "eşit yatırım" kıyası için.
 - Üretim alanları EPDK il tablolarından gelir (lisanslı + lisanssız brüt); kurulu güçten türetilmez. Kırşehir, Niğde, Aksaray ve Karaman'da `generation_mwh` null (lisanssız üretim ayrı verilmemiş).
 - Kaynak kırılımı yalnız lisanssız kurulu güç için vardır; lisanslı santraller il başına yalnız toplamdır.
 - `consumption_minus_generation_mwh > 0` ise il net alıcıdır (açık); bu bir göstergedir, elektrik ulusal şebekede dolaşır.
-- İl bazında emisyon alanı yoktur (bkz. `note_tr`).
+- `ct_*` alanları Climate TRACE santral tahminleridir (uydu ve model tabanlı, resmî envanter değil), CO2e 20 yıllık GWP; modelimizin doğrudan CO2 değerleriyle doğrudan kıyaslanamaz. İlin tükettiği elektriğin emisyonu değildir. Etiketler `note_tr` içinde; sitede gösterilmesi zorunlu.
+- Üretici: önce `scripts/build_climatetrace.py`, sonra `scripts/build_province_energy.py`.
 
 ## Atıf (sitede gösterilmeli)
 Open-Meteo (CC BY 4.0, ERA5 yeniden analiz; Copernicus), EPİAŞ verisinin Kaggle derlemesi, geoBoundaries/OpenStreetMap (CC BY-SA), Ember (CC BY 4.0), IPCC AR5 WGIII Ek III. Ayrıntı: `VERI_KAYNAKLARI.md`.

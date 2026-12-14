@@ -3,339 +3,114 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Türkiye Karbonsuz Şebeke Simülatörü — Temiz Enerji Konumlandırma</title>
-  <meta name="description" content="Bir sonraki temiz enerji santralini Türkiye'de nereye ve hangi türde kurmalı? 81 il ve 8.760 saatlik saatlik marjinal emisyon simülatörü.">
+  <title>Karbonsuz Şebeke · Türkiye temiz enerji haritası</title>
+  <meta name="description" content="Bir sonraki temiz santrali Türkiye'de nereye ve hangi türde kurmalı? 81 il, 2023'ün 8.760 saati, şebekenin gerçek tepkisi.">
   <link rel="icon" href="data:,">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="css/site3d.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "./vendor/three@0.160.0/build/three.module.js",
+      "three/addons/": "./vendor/three@0.160.0/examples/jsm/"
+  } }
+  </script>
 </head>
 <body>
-  <div class="app-frame">
-    <!-- Üst şerit: çerçeve rengiyle bütünleşik, ayraçsız -->
-    <header class="topbar">
-      <div class="topbar-brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <rect x="2" y="2" width="20" height="20" rx="5" fill="#1b6c80"/>
-            <path d="M7 15.5L10.5 9.5L13.5 13L17 7.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="17" cy="7.5" r="1.6" fill="#ffffff"/>
-          </svg>
-        </span>
-        <div class="brand-text">
-          <span class="brand-name">Karbonsuz Şebeke</span>
-          <span class="brand-scope">Türkiye · 81 İl · 8.760 Saat · TA-1 Temiz Enerji</span>
+  <canvas id="scene" aria-label="Türkiye'nin 81 ilini gösteren 3B harita"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="tip" class="tip" hidden></div>
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">Karbonsuz Şebeke</span>
+      <span id="badge" class="badge">veri yükleniyor…</span>
+    </div>
+    <nav id="route" class="route" aria-label="Bölümler"></nav>
+    <div class="top-actions">
+      <button type="button" id="btn-auto" class="pill" aria-pressed="false" title="Hikâyeyi otomatik oynat (yaklaşık 55 sn)">▶ Oynat</button>
+      <button type="button" class="pill" data-drawer="details">Ayrıntı</button>
+      <button type="button" class="pill" data-drawer="rank">Hangi illere?</button>
+      <button type="button" class="pill" data-drawer="method">Veri ve yöntem</button>
+    </div>
+  </header>
+
+  <!-- Hikâye kartı (sol alt) -->
+  <section id="story" class="card story" aria-live="polite">
+    <div class="story-step"><span id="st-num">01</span><span class="st-of">/ 06</span><span id="st-kicker" class="st-kicker"></span></div>
+    <h1 id="st-title">Bir sonraki temiz santrali nereye kurmalı?</h1>
+    <p id="st-text"></p>
+    <div id="recs" class="recs" hidden></div>
+    <div class="story-figure">
+      <strong id="st-value">—</strong>
+      <span id="st-unit"></span>
+      <span id="st-tag" class="tag">model tahmini</span>
+    </div>
+    <p id="st-foot" class="story-foot"></p>
+    <nav class="story-nav">
+      <button id="prev" type="button" aria-label="Önceki bölüm">←</button>
+      <button id="try" type="button" class="ghost">Bu senaryoyu dene</button>
+      <button id="next" type="button" class="next">Devam →</button>
+    </nav>
+  </section>
+
+  <!-- Sağ kart -->
+  <aside id="side" class="card side" aria-live="polite">
+    <h2 id="sd-title" class="side-title">Haritada ne görüyorsun?</h2>
+    <div id="sd-legend" class="legend"></div>
+    <div id="sd-list" class="rank"></div>
+    <p id="sd-note" class="side-note"></p>
+  </aside>
+
+  <!-- Sen dene araçları -->
+  <section id="tools" class="card tools" hidden>
+    <ol class="steps">
+      <li><b>1</b> Teknoloji seç
+        <div class="chips" role="group" aria-label="Tıklayınca eklenecek teknoloji">
+          <button type="button" class="chip is-on" data-kind="wind">≋ Rüzgâr</button>
+          <button type="button" class="chip" data-kind="solar">☀ Güneş</button>
         </div>
-      </div>
-
-      <nav class="topbar-nav" aria-label="Bölümler">
-        <a href="#bolum-harita" class="nav-link is-active">Harita ve Senaryo</a>
-        <a href="#bolum-analiz" class="nav-link">Saatlik ve Yakıt Analizi</a>
-        <a href="#bolum-yontem" class="nav-link">Yöntem ve Sınırlar</a>
-      </nav>
-
-      <div class="topbar-status">
-        <span id="data-badge" class="status-badge is-loading" role="status" aria-live="polite">Veri yükleniyor…</span>
-      </div>
-    </header>
-
-    <!-- Ana beyaz çalışma sayfası (Framed Sheet) -->
-    <main class="sheet">
-      <!-- 1. Başlık ve Ana Bulgu Satırı (3 dk sunumda ilk görünen ekran) -->
-      <section class="hero-band" aria-labelledby="page-title">
-        <div class="hero-head">
-          <div class="hero-copy">
-            <h1 id="page-title">Bir sonraki temiz santrali nereye ve hangi türde kurmalı?</h1>
-            <p id="hero-sub" class="hero-sub">2023 Türkiye saatlik şebeke dengesi üzerinden 81 ilin saatlik marjinal emisyon etkisi hesaplanıyor…</p>
-          </div>
-          <div class="hero-metric">
-            <div class="hero-metric-label">
-              <span>Birlikte yıllık önlenen emisyon</span>
-              <span class="model-tag">model tahmini</span>
-            </div>
-            <div class="hero-metric-value-row">
-              <strong id="hero-value" class="hero-value">—</strong>
-            </div>
-          </div>
+      </li>
+      <li><b>2</b> Işıldayan bir ile tıkla <span class="mute">(+100 MW · sağ tık −100 · Akkuyu sütunu +1 ünite)</span></li>
+      <li><b>3</b> Sonucu sağda izle · ya da otomatik yerleştir:
+        <div class="opt-row">
+          <label>Bütçe <select id="opt-budget"><option value="5000">5 GW</option><option value="10000" selected>10 GW</option><option value="15000">15 GW</option><option value="20000">20 GW</option><option value="usd5">5 milyar $</option><option value="usd10">10 milyar $</option><option value="usd20">20 milyar $</option></select></label>
+          <label>İl başına üst sınır <span class="tag tag-assume">varsayım</span> <select id="opt-cap"><option value="1000">1 GW</option><option value="2000" selected>2 GW</option><option value="5000">5 GW</option><option value="0">Sınırsız</option></select></label>
+          <label title="Varsayım: nüfus yoğunluğu 1.000 kişi/km² üstündeki illere rüzgâr önerilmez"><input type="checkbox" id="opt-dense"> Yoğun kentleri dahil et <span class="tag tag-assume">varsayım</span></label>
+          <button type="button" id="opt-run" class="pill pill-solid">En iyi yerleşimi bul</button>
         </div>
+        <div id="opt-progress" class="opt-progress" hidden><div class="track"><div class="fill"></div></div><span></span></div>
+      </li>
+    </ol>
+    <div class="tools-actions">
+      <button type="button" id="t-best" class="link">Önerimizi yükle</button>
+      <button type="button" id="t-reset" class="link">Sıfırla</button>
+      <button type="button" id="t-story" class="link">← Hikâyeye dön</button>
+    </div>
+  </section>
 
-        <!-- Fable kararı: 3 senaryo yan yana (Akkuyu / 10 GW Yenilenebilir / Birlikte) + çakışma farkı -->
-        <div class="hero-trio" role="region" aria-label="Ana senaryo karşılaştırması">
-          <div class="trio-card">
-            <div class="trio-label">Yalnız Akkuyu (4 ünite) <span class="model-tag">model tahmini</span></div>
-            <div id="hero-nuclear" class="trio-value">—</div>
-            <p id="hero-nuclear-sub" class="trio-sub">4,8 GW sabit baz yük (%90 KF)</p>
-          </div>
-          <div class="trio-card">
-            <div class="trio-label">Yalnız 10 GW güneş + rüzgâr <span class="model-tag">model tahmini</span></div>
-            <div id="hero-renew" class="trio-value">—</div>
-            <p id="hero-renew-sub" class="trio-sub">81 ilde matematiksel optimizasyon</p>
-          </div>
-          <div class="trio-card trio-card-primary">
-            <div class="trio-label">İkisi birlikte (Akkuyu + 10 GW) <span class="model-tag">model tahmini</span></div>
-            <div id="hero-combined" class="trio-value">—</div>
-            <p id="hero-combined-sub" class="trio-sub">Ana bileşik etki</p>
-            <div class="trio-overlap">
-              <span class="trio-overlap-label">Ayrı ayrı toplama göre fark:</span>
-              <strong id="hero-overlap">—</strong>
-            </div>
-          </div>
-        </div>
+  <!-- Harita katmanı seçici -->
+  <div id="layers" class="layers" role="group" aria-label="Harita renklendirme ölçütü"></div>
 
-        <!-- Tek yatay bölünmüş KPI şeridi (kart kalabalığı yok, 1px dikey ayraç) -->
-        <div class="kpi-strip" role="region" aria-label="Senaryo özet göstergeleri">
-          <div class="kpi-cell">
-            <div class="kpi-label">Önlenen CO₂ <span class="model-tag">model tahmini</span></div>
-            <div id="kpi-avoided" class="kpi-value">—</div>
-          </div>
-          <div class="kpi-cell">
-            <div class="kpi-label">Şebeke yoğunluğu <span class="model-tag">model tahmini</span></div>
-            <div class="kpi-value kpi-pair">
-              <span id="kpi-ci-before" class="kpi-before">—</span>
-              <span class="kpi-arrow" aria-hidden="true">→</span>
-              <span id="kpi-ci-after" class="kpi-after">—</span>
-            </div>
-          </div>
-          <div class="kpi-cell">
-            <div class="kpi-label">Üretim fazlası <span class="model-tag">model tahmini</span></div>
-            <div class="kpi-value kpi-pair">
-              <span id="kpi-surplus-gwh">—</span>
-              <span class="kpi-sep" aria-hidden="true">·</span>
-              <span id="kpi-surplus-h" class="kpi-muted-val">—</span>
-            </div>
-          </div>
-          <div class="kpi-cell">
-            <div class="kpi-label">En iyi yerleşime göre <span class="model-tag">model tahmini</span></div>
-            <div id="kpi-vs-best" class="kpi-value">—</div>
-          </div>
-        </div>
-      </section>
+  <!-- Kenardan açılan çekmece -->
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 id="drawer-title">Ayrıntı</h2>
+      <button type="button" id="drawer-close" class="pill" aria-label="Kapat">✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
 
-      <!-- 2. Ana Çalışma Alanı: 81 İl Haritası (Sol) + Senaryo Kontrol Paneli (Sağ) -->
-      <section id="bolum-harita" class="workspace-grid" aria-label="Harita ve Senaryo Oluşturucu">
-        <!-- Sol Panel: 81 İl Haritası -->
-        <div class="panel map-panel">
-          <div class="panel-header">
-            <div class="panel-title-group">
-              <h2 class="panel-title">81 il marjinal karbon haritası</h2>
-              <p class="panel-desc">1 MW kurulu gücün yılda önlediği t CO₂ (ilk basamak · model tahmini). Santral eklemek için bir ile tıklayın.</p>
-            </div>
-            <div class="panel-controls">
-              <div class="segmented" role="group" aria-label="Harita katmanı">
-                <button type="button" class="seg-btn is-active" data-layer="solar" aria-pressed="true">Güneş</button>
-                <button type="button" class="seg-btn" data-layer="wind" aria-pressed="false">Rüzgâr</button>
-              </div>
-              <label class="site-toggle">
-                <input type="checkbox" id="toggle-sites" checked>
-                <span>Nükleer ve kömür sahaları</span>
-              </label>
-            </div>
-          </div>
+  <div id="hint" class="hint"><i></i><span id="hint-text">Yükleniyor…</span></div>
 
-          <div class="map-stage">
-            <div id="map" class="map-canvas" role="img" aria-label="Türkiye 81 il marjinal karbon etkisi haritası"></div>
-            <div id="map-tooltip" class="map-tooltip" hidden></div>
+  <footer class="foot">Model tahmini · 2023 EPİAŞ (Kaggle), Open-Meteo ERA5 (CC BY 4.0), geoBoundaries (CC BY-SA), WRI GPPD, Wikidata · iletim kısıtı modellenmedi · <a href="klasik/">klasik görünüm</a></footer>
 
-            <!-- İle tıklanınca açılan ekleme kutusu -->
-            <div id="province-panel" class="province-panel" hidden aria-live="polite"></div>
-          </div>
+  <div id="loader" class="loader"><span></span>Şebeke hesaplanıyor…</div>
 
-          <div class="map-footer">
-            <div id="map-legend" class="map-legend"></div>
-            <div class="map-site-legend">
-              <span class="site-key"><i class="dot dot-nuclear"></i>Nükleer aday saha</span>
-              <span class="site-key"><i class="dot dot-coal"></i>Kömür santrali (SMR adayı)</span>
-              <span class="site-key"><i class="dot dot-added"></i>Portföyde ekli il</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Sağ Panel: Senaryo ve Optimizasyon Kontrolleri -->
-        <aside class="panel control-panel" aria-label="Senaryo ayarları">
-          <div class="panel-header">
-            <div class="panel-title-group">
-              <h2 class="panel-title">Senaryo oluştur</h2>
-              <p class="panel-desc">8.760 saat boyunca anlık doğrusal olmayan şebeke hesabı.</p>
-            </div>
-            <div class="total-badge">
-              <span class="total-badge-label">Toplam ek güç</span>
-              <strong id="total-mw" class="total-badge-val">0 MW</strong>
-            </div>
-          </div>
-
-          <div class="control-body">
-            <!-- Nükleer Kaydırıcı (Akkuyu üniteleri) -->
-            <div class="control-block">
-              <div class="control-row">
-                <label for="nuclear-range" class="control-label">Nükleer baz yük (Akkuyu ünitesi)</label>
-                <span id="nuclear-label" class="control-readout">0 ünite · 0 MW</span>
-              </div>
-              <input type="range" id="nuclear-range" min="0" max="4" step="1" value="0" aria-describedby="nuclear-hint">
-              <div class="range-ticks" aria-hidden="true">
-                <span>0</span><span>1,2 GW</span><span>2,4 GW</span><span>3,6 GW</span><span>4,8 GW</span>
-              </div>
-              <p id="nuclear-hint" class="control-hint">Sabit %90 kapasite faktörüyle yıl boyu kesintisiz baz yük olarak modele eklenir (4,8 GW için yıllık ~37,8 TWh).</p>
-              <!-- Diğer nükleer aday sahalar (Sinop, İğneada) app.js tarafından doldurulur -->
-              <div id="nuclear-extra" class="nuclear-extra"></div>
-            </div>
-
-            <!-- Yenilenebilir Bütçe & Açgözlü Optimizasyon -->
-            <div class="control-block">
-              <div class="control-row">
-                <label for="budget-range" class="control-label">Güneş + rüzgâr bütçesi</label>
-                <span id="budget-label" class="control-readout">5.000 MW</span>
-              </div>
-              <input type="range" id="budget-range" min="500" max="20000" step="500" value="5000">
-              <div class="range-ticks" aria-hidden="true">
-                <span>0,5 GW</span><span>5 GW</span><span>10 GW</span><span>15 GW</span><span>20 GW</span>
-              </div>
-
-              <div class="cap-row">
-                <div class="cap-head">
-                  <label for="cap-select" class="control-label">İl + teknoloji başına üst sınır <span class="assume-tag">varsayım</span></label>
-                  <select id="cap-select" class="cap-select">
-                    <option value="1000">1 GW</option>
-                    <option value="2000" selected>2 GW</option>
-                    <option value="5000">5 GW</option>
-                    <option value="0">Sınırsız</option>
-                  </select>
-                </div>
-                <p class="control-hint">Model iletim kısıtını bilmez; sınırsızda bütçe en iyi rüzgâr iline (Çanakkale) yığılır.</p>
-              </div>
-
-              <div class="action-row">
-                <button type="button" id="btn-optimize" class="btn btn-primary">En iyi yerleşimi bul</button>
-                <button type="button" id="btn-best" class="btn btn-secondary">Önerilen senaryo</button>
-                <button type="button" id="btn-reset" class="btn btn-ghost">Sıfırla</button>
-              </div>
-              <div id="progress" class="opt-progress" aria-live="polite" hidden>
-                <div class="opt-progress-track"><div class="opt-progress-fill"></div></div>
-                <span class="opt-progress-text">Hesaplanıyor…</span>
-              </div>
-            </div>
-
-            <!-- Seçili İller Listesi -->
-            <div class="control-block selected-block">
-              <div class="control-row">
-                <h3 class="control-label">Portföydeki iller</h3>
-                <span class="control-hint-inline">Haritadan ile tıklayarak ekleyin</span>
-              </div>
-              <div id="selected-list" class="selected-list">
-                <p class="empty-state">Henüz il eklenmedi. Haritadan bir ile tıklayın veya "En iyi yerleşimi bul" düğmesini çalıştırın.</p>
-              </div>
-            </div>
-          </div>
-        </aside>
-      </section>
-
-      <!-- 3. Analiz Grafikleri (24 Saat Profili, Yakıt Kırılımı, Nükleer vs Yenilenebilir Kıyas) -->
-      <section id="bolum-analiz" class="analysis-section" aria-label="Ayrıntılı şebeke analizleri">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">Şebeke tepkisi ve teknoloji kıyası</h2>
-            <p class="section-sub">Her grafik 2023 yılının 8.760 saati üzerinden hesaplanan model tahmini çıktılarıdır.</p>
-          </div>
-        </div>
-
-        <div class="charts-grid">
-          <!-- Grafik 1: 24 Saatlik Ortalama Kalan Yük ve Üretim Fazlası -->
-          <article class="panel chart-panel chart-wide">
-            <div class="panel-header">
-              <div class="panel-title-group">
-                <h3 class="panel-title">24 saatlik ortalama kalan yük ve üretim fazlası <span class="model-tag">model tahmini</span></h3>
-                <p class="panel-desc">Mevcut kalan yük ile yeni portföy sonrası kalan yükün saat saat karşılaştırması ve öğle/gece etkisi.</p>
-              </div>
-              <div id="daily-legend" class="inline-legend"></div>
-            </div>
-            <div id="chart-daily" class="chart-body"></div>
-          </article>
-
-          <!-- Grafik 2: Hangi Yakıt Ne Kadar Devreden Çıktı? -->
-          <article class="panel chart-panel">
-            <div class="panel-header">
-              <div class="panel-title-group">
-                <h3 class="panel-title">Devreden çıkan yakıtlar (MWh/yıl) <span class="model-tag">model tahmini</span></h3>
-                <p class="panel-desc">Eklenen temiz elektriğin hangi fosil santrallerin üretimini azalttığı; ertelenen barajlı hidro CO₂ düşüşüne sayılmaz.</p>
-              </div>
-            </div>
-            <div id="chart-fuels" class="chart-body"></div>
-          </article>
-
-          <!-- Grafik 3: Eşdeğer Yıllık Enerjide Nükleer vs Güneş + Rüzgâr -->
-          <article class="panel chart-panel">
-            <div class="panel-header">
-              <div class="panel-title-group">
-                <h3 class="panel-title">Aynı yıllık enerjide nükleer kıyası <span class="model-tag">model tahmini</span></h3>
-                <p class="panel-desc">Seçili portföy ile aynı yıllık GWh enerjiyi üreten sabit baz yük nükleerin önlenen CO₂ ve üretim fazlası karşılaştırması.</p>
-              </div>
-            </div>
-            <div id="chart-compare" class="chart-body"></div>
-          </article>
-        </div>
-      </section>
-
-      <!-- 4. Yöntem, Doğrulama ve Bilinen Sınırlar -->
-      <section id="bolum-yontem" class="method-section" aria-label="Yöntem, doğrulama ve veri kaynakları">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">Yöntem, model doğrulaması ve bilinen sınırlar</h2>
-            <p class="section-sub">Makine öğrenmesi yalnızca şebeke marjinal tepki modelindedir; yerleşim seçimi ayrı bir matematiksel açgözlü optimizasyon katmanıdır.</p>
-          </div>
-        </div>
-
-        <div class="method-grid">
-          <article class="panel method-card">
-            <h3 class="method-title">1. Makine öğrenmesi: saatlik marjinal emisyon</h3>
-            <p>2018–2023 EPİAŞ/Kaggle saatlik verisiyle kalan yükten (tüketim eksi rüzgâr, güneş, akarsu hidro, jeotermal, biyokütle) fosil kaynakların tepkisi öğrenilir. Fiyat (PTF) senaryoda içsel değiştiği için modele verilmez. 2023 yılı doğrulama ve simülasyon yılıdır; tarayıcı 0–30 GW arasında 31 güç basamağında saat saat doğrusal ara değer alır. Nükleer: sabit %90 kapasite faktörü (4,8 GW için yıllık ~37,8 TWh). Olası açıklama: nükleer devredeyken gaz payı tükendikçe yenilenebilir daha çok kömürü yerinden eder; fark modelin marjinal pay belirsizliğinin (gaz payı %46–73) çok altındadır.</p>
-          </article>
-
-          <article class="panel method-card">
-            <h3 class="method-title">2. Konum ve matematiksel optimizasyon</h3>
-            <p>81 il merkezinin 2023 saatlik güneş ışınımı, sıcaklık (PV verim kaybı) ve 100 m rüzgâr hızı profilleri saatlik kapasite faktörüne çevrilir. "En iyi yerleşimi bul" aracı bütçeyi 100 MW adımlarla o an en yüksek net CO₂ düşüşünü veren (il, teknoloji) çiftine atayan matematiksel açgözlü optimizasyon kullanır; bu bir optimizasyon algoritmasıdır, yapay zekâ olarak sunulmaz. Model iletim kısıtını bilmediği için sınırsız seçimde tüm bütçe en yüksek rüzgâr KF'li ile (Çanakkale) gider; bu yüzden varsayılan 2 GW sınır kullanıyoruz.</p>
-          </article>
-
-          <article class="panel method-card">
-            <h3 class="method-title">3. Bilinen sınırlar (şeffaflık notu)</h3>
-            <ul class="limits-list">
-              <li><strong>İl merkezi ve ERA5 çözünürlüğü:</strong> Open-Meteo ERA5 verisi ~25 km ızgaradadır ve il merkezini temsil eder; engebeli arazide rüzgârı düşük gösterebilir. Sonuçlar saha ölçümü değil, <em>iller arası göreceli kıyas</em> içindir.</li>
-              <li><strong>İletim hattı kısıtları:</strong> EPİAŞ verisi ulusal toplamdır; bölgeler arası hat darboğazları ve kayıplar modellenmemiştir.</li>
-              <li><strong>Lisanssız güneş:</strong> Veri setindeki güneş üretimi yalnızca lisanslı santralleri içerir.</li>
-            </ul>
-          </article>
-        </div>
-
-        <!-- Model doğrulama tablosu (docs/data/model_metrics.json, zayıf değerler dahil) -->
-        <div id="model-metrics" class="panel metrics-panel"></div>
-
-        <!-- Veri/Model oturumundan gelen doğrulama grafikleri (varsa görünür) -->
-        <div id="validation-images" class="validation-gallery" hidden></div>
-
-        <footer class="sheet-footer">
-          <div class="footer-sources">
-            <strong>Veri kaynakları ve lisanslar:</strong>
-            EPİAŞ Şeffaflık Platformu (Kaggle derlemesi, 2018–2023) ·
-            Open-Meteo ERA5 Yeniden Analiz (CC BY 4.0, Copernicus) ·
-            geoBoundaries / OpenStreetMap 81 İl Sınırları (CC BY-SA 2.0) ·
-            Ember Elektrik Verileri (CC BY 4.0) ·
-            Global Power Plant Database (WRI, CC BY 4.0) ·
-            Wikidata (CC0) ·
-            IPCC 2006 yakıt bazlı doğrudan (baca) CO₂ katsayıları (modelde kullanılan; yaşam döngüsü değildir).
-            Ayrıntılı kayıtlar: <code>VERI_KAYNAKLARI.md</code>.
-          </div>
-          <div class="footer-meta">
-            COP31 Antalya Gündemi · TA-1 Temiz Enerji Dönüşümü · Tüm simülasyon çıktıları model tahminidir.
-          </div>
-        </footer>
-      </section>
-    </main>
-  </div>
-
-  <!-- Klasik sıralı script yüklemesi (modül yok, derlemesiz GitHub Pages) -->
+  <script>window.SIM_DATA_BASE = 'data/'; window.KLASIK_URL = 'klasik/';</script>
   <script src="js/data.js"></script>
   <script src="js/engine.js"></script>
-  <script src="js/map.js"></script>
-  <script src="js/charts.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/panels.js"></script>
+  <script type="module" src="js/site3d.js"></script>
 </body>
 </html>

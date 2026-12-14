@@ -168,8 +168,8 @@ function frame(now) {
   controls.update(); renderer.render(scene, camera); updateLabels();
 }
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
-addEventListener('resize', resize);
-const narrow = () => innerWidth < 720;
+addEventListener('resize', () => { resize(); if (D) moveCamera(...CAM.home(), 600); });
+const narrow = () => innerWidth < 1000;
 const CAM = {
   home: () => narrow() ? [[0.4, 25, 21], [0.4, 0, 5.5]] : [[0.2, 14, 16], [0.2, 0, 1.4]],
   west: () => narrow() ? [[-4, 17, 17], [-4.5, 0, 4.5]] : [[-4.8, 8.5, 10.5], [-4.8, 0, 0.6]],

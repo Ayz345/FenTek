@@ -36,6 +36,9 @@ def main():
     gen = pd.read_csv(RAW / "province_generation.csv").set_index("plaka") if (RAW / "province_generation.csv").exists() else None
     up = RAW / "province_capacity_unlicensed_by_source.csv"
     uns = pd.read_csv(up).set_index("plaka") if up.exists() else None
+    CT_YEAR = 2025
+    ctp = ROOT / "data" / "processed" / f"climatetrace_province_{CT_YEAR}.csv"
+    ct = pd.read_csv(ctp).set_index("plaka") if ctp.exists() else None
     sector_cols = [c for c in cons.columns if c.endswith("_mwh") and c not in ("tuketim_mwh", "tuketim_mwh_2024")]
     rows = []
     for pl in range(1, 82):
@@ -79,6 +82,18 @@ def main():
             if tot is not None and cmwh:
                 r["consumption_minus_generation_mwh"] = round(cmwh - tot)
                 r["generation_over_consumption"] = round(tot / cmwh, 3)
+        r["ct_fossil_plants"] = r["ct_generation_twh_by_fuel"] = r["ct_capacity_mw_by_fuel"] = None
+        r["ct_emissions_mtco2e20_plants_in_province"] = r["ct_generation_intensity_gco2e20_per_kwh"] = None
+        if ct is not None and pl in ct.index:
+            t = ct.loc[pl]
+            r["ct_year"] = CT_YEAR
+            r["ct_fossil_plants"] = int(t["fossil_plants"])
+            r["ct_generation_twh_by_fuel"] = {g: round(float(t[f"gen_twh_{g}"]), 3) for g in ("komur", "gaz", "petrol", "biyokutle")}
+            r["ct_capacity_mw_by_fuel"] = {g: round(float(t[f"cap_mw_{g}"]), 1) for g in ("komur", "gaz", "petrol", "biyokutle")}
+            em = float(t["emissions_mtco2e20"])
+            r["ct_emissions_mtco2e20_plants_in_province"] = round(em, 3)
+            if r["generation_mwh"]:
+                r["ct_generation_intensity_gco2e20_per_kwh"] = round(em * 1e6 / r["generation_mwh"] * 1000)
         flags = []
         if pl in KONYA_GROUP:
             flags.append("Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). "
@@ -99,15 +114,19 @@ def main():
         "note_tr": [
             "Faturalanan tüketimdir: şebeke kayıpları, üreticilerin kendi tüketimi ve santral iç ihtiyacı hariç.",
             "Elektrik ulusal şebekede dolaşır; il üretimi ile il tüketimi arasındaki fark bir 'açık' ya da 'fazla' göstergesidir, ilin kendi elektriğini kullandığı anlamına gelmez.",
-            "İl bazında karbon emisyonu için resmî veri kullanılmadı; ulusal şebeke yoğunluğu × il tüketimi il emisyonu değildir ve burada hesaplanmadı.",
+            "İl bazında karbon emisyonu için resmî veri yoktur; ulusal şebeke yoğunluğu × il tüketimi il emisyonu değildir ve hesaplanmadı.",
             "Kamu/özel hizmet ve diğer: ticarethane ile resmi daireler ayrı verilmemiştir (EPDK sınıflaması).",
             "Kaynak türüne göre il kurulu gücü/üretimi yalnız lisanssız santraller için yayımlanıyor; lisanslı santraller (Türkiye kurulu gücünün ~%80'i) il başına yalnız toplam olarak var. Bu yüzden il yenilenebilir üretimi, 'yenilenebilir / tüketim' oranı ve yenilenebilir kurulu güç payı hesaplanmadı (null). EPDK lisans veritabanındaki santral listesi doğrulama kodu (reCAPTCHA) arkasında olduğundan alınamadı.",
             "Lisanssız kaynak kırılımı aylık rapordan (toplam 23,3 GW), lisanssız toplam yıllık rapordan (24,0 GW); EPDK düzeltmeler nedeniyle raporlar arası fark olabileceğini belirtiyor.",
             "Üretim − tüketim farkı fiziksel bir 'açık' değildir: üretim brüt (lisanssızda) ve santral iç tüketimi dahil, tüketim faturalanandır (kayıplar hariç). Ülke toplamında üretim (354,6 TWh) tüketimden (288,5 TWh) büyüktür.",
+            "ct_* alanları: Climate TRACE tahmini (uydu ve model tabanlı), resmî envanter değildir. Santral bazlı tahminler santral konumuna göre illere toplandı (2025; 149 santral, 1'i kıyı/deniz noktası olduğu için en yakın ile atandı).",
+            "ct_* emisyonları CO2e'dir, 20 yıllık küresel ısınma potansiyeliyle; bizim model doğrudan CO2 kullanır, sayılar doğrudan kıyaslanamaz.",
+            "ct_emissions: ilde BULUNAN santrallerin emisyonudur, ilin tükettiği elektriğin emisyonu değildir. ct_generation_intensity = bu emisyon / EPDK il üretimi (ilde üretilen elektriğin yoğunluğu; tüketilen değil); yalnız ikisi de varsa hesaplandı.",
             "EPDK: 'Bu raporda yer alan tüm bilgi, tablo ve şekillerin her hakkı saklıdır. Kaynak gösterilmeden kullanılamaz.'",
         ],
         "data_years": {"consumption": 2025, "consumption_prev": 2024, "population": 2025, "capacity": "2025 yıl sonu",
-                       "unlicensed_capacity_by_source": "Aralık 2025 sonu", "generation": 2025, "grid_model": 2023},
+                       "unlicensed_capacity_by_source": "Aralık 2025 sonu", "generation": 2025, "grid_model": 2023,
+                       "climatetrace": 2025},
         "model_year_note_tr": "İl verileri 2025 yılına aittir; önlenen CO2 hesabındaki şebeke modeli 2023 saatlik verisine dayanır.",
         "provinces": rows,
     }

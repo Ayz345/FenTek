@@ -5,11 +5,14 @@
 "note_tr": [
 "Faturalanan tüketimdir: şebeke kayıpları, üreticilerin kendi tüketimi ve santral iç ihtiyacı hariç.",
 "Elektrik ulusal şebekede dolaşır; il üretimi ile il tüketimi arasındaki fark bir 'açık' ya da 'fazla' göstergesidir, ilin kendi elektriğini kullandığı anlamına gelmez.",
-"İl bazında karbon emisyonu için resmî veri kullanılmadı; ulusal şebeke yoğunluğu × il tüketimi il emisyonu değildir ve burada hesaplanmadı.",
+"İl bazında karbon emisyonu için resmî veri yoktur; ulusal şebeke yoğunluğu × il tüketimi il emisyonu değildir ve hesaplanmadı.",
 "Kamu/özel hizmet ve diğer: ticarethane ile resmi daireler ayrı verilmemiştir (EPDK sınıflaması).",
 "Kaynak türüne göre il kurulu gücü/üretimi yalnız lisanssız santraller için yayımlanıyor; lisanslı santraller (Türkiye kurulu gücünün ~%80'i) il başına yalnız toplam olarak var. Bu yüzden il yenilenebilir üretimi, 'yenilenebilir / tüketim' oranı ve yenilenebilir kurulu güç payı hesaplanmadı (null). EPDK lisans veritabanındaki santral listesi doğrulama kodu (reCAPTCHA) arkasında olduğundan alınamadı.",
 "Lisanssız kaynak kırılımı aylık rapordan (toplam 23,3 GW), lisanssız toplam yıllık rapordan (24,0 GW); EPDK düzeltmeler nedeniyle raporlar arası fark olabileceğini belirtiyor.",
 "Üretim − tüketim farkı fiziksel bir 'açık' değildir: üretim brüt (lisanssızda) ve santral iç tüketimi dahil, tüketim faturalanandır (kayıplar hariç). Ülke toplamında üretim (354,6 TWh) tüketimden (288,5 TWh) büyüktür.",
+"ct_* alanları: Climate TRACE tahmini (uydu ve model tabanlı), resmî envanter değildir. Santral bazlı tahminler santral konumuna göre illere toplandı (2025; 149 santral, 1'i kıyı/deniz noktası olduğu için en yakın ile atandı).",
+"ct_* emisyonları CO2e'dir, 20 yıllık küresel ısınma potansiyeliyle; bizim model doğrudan CO2 kullanır, sayılar doğrudan kıyaslanamaz.",
+"ct_emissions: ilde BULUNAN santrallerin emisyonudur, ilin tükettiği elektriğin emisyonu değildir. ct_generation_intensity = bu emisyon / EPDK il üretimi (ilde üretilen elektriğin yoğunluğu; tüketilen değil); yalnız ikisi de varsa hesaplandı.",
 "EPDK: 'Bu raporda yer alan tüm bilgi, tablo ve şekillerin her hakkı saklıdır. Kaynak gösterilmeden kullanılamaz.'"
 ],
 "data_years": {
@@ -19,7 +22,8 @@
 "capacity": "2025 yıl sonu",
 "unlicensed_capacity_by_source": "Aralık 2025 sonu",
 "generation": 2025,
-"grid_model": 2023
+"grid_model": 2023,
+"climatetrace": 2025
 },
 "model_year_note_tr": "İl verileri 2025 yılına aittir; önlenen CO2 hesabındaki şebeke modeli 2023 saatlik verisine dayanır.",
 "provinces": [
@@ -63,6 +67,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -18846708,
 "generation_over_consumption": 3.198,
+"ct_fossil_plants": 4,
+"ct_generation_twh_by_fuel": {
+"komur": 23.741,
+"gaz": 0.347,
+"petrol": 0.0,
+"biyokutle": 0.549
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 2980.0,
+"gaz": 120.0,
+"petrol": 0.0,
+"biyokutle": 74.2
+},
+"ct_emissions_mtco2e20_plants_in_province": 21.914,
+"ct_generation_intensity_gco2e20_per_kwh": 799,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -105,6 +125,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 894688,
 "generation_over_consumption": 0.402,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -147,6 +183,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -311297,
 "generation_over_consumption": 1.138,
+"ct_fossil_plants": 1,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.289
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 39.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -189,6 +241,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 350299,
 "generation_over_consumption": 0.38,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -231,6 +299,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -141425,
 "generation_over_consumption": 1.199,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -273,6 +357,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 6100624,
 "generation_over_consumption": 0.644,
+"ct_fossil_plants": 4,
+"ct_generation_twh_by_fuel": {
+"komur": 2.985,
+"gaz": 5.563,
+"petrol": 0.0,
+"biyokutle": 0.323
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 620.0,
+"gaz": 1165.3,
+"petrol": 0.0,
+"biyokutle": 43.6
+},
+"ct_emissions_mtco2e20_plants_in_province": 5.811,
+"ct_generation_intensity_gco2e20_per_kwh": 527,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -315,6 +415,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 5230740,
 "generation_over_consumption": 0.549,
+"ct_fossil_plants": 2,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 4.337,
+"petrol": 0.0,
+"biyokutle": 0.209
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 900.0,
+"petrol": 0.0,
+"biyokutle": 28.3
+},
+"ct_emissions_mtco2e20_plants_in_province": 2.362,
+"ct_generation_intensity_gco2e20_per_kwh": 371,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -357,6 +473,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -8508974,
 "generation_over_consumption": 23.077,
+"ct_fossil_plants": 1,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.007,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 50.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.006,
+"ct_generation_intensity_gco2e20_per_kwh": 1,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -399,6 +531,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -4524315,
 "generation_over_consumption": 2.272,
+"ct_fossil_plants": 2,
+"ct_generation_twh_by_fuel": {
+"komur": 0.322,
+"gaz": 0.215,
+"petrol": 0.0,
+"biyokutle": 0.19
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 55.0,
+"gaz": 64.0,
+"petrol": 0.0,
+"biyokutle": 25.6
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.5,
+"ct_generation_intensity_gco2e20_per_kwh": 62,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -441,6 +589,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -8923921,
 "generation_over_consumption": 3.014,
+"ct_fossil_plants": 3,
+"ct_generation_twh_by_fuel": {
+"komur": 0.507,
+"gaz": 7.913,
+"petrol": 0.0,
+"biyokutle": 0.208
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 86.7,
+"gaz": 1453.2,
+"petrol": 0.0,
+"biyokutle": 53.3
+},
+"ct_emissions_mtco2e20_plants_in_province": 3.506,
+"ct_generation_intensity_gco2e20_per_kwh": 263,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -483,6 +647,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 1483169,
 "generation_over_consumption": 0.367,
+"ct_fossil_plants": 1,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.556,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 143.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.385,
+"ct_generation_intensity_gco2e20_per_kwh": 448,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -525,6 +705,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -2266456,
 "generation_over_consumption": 7.055,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -567,6 +763,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 60411,
 "generation_over_consumption": 0.893,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -609,6 +821,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -1229845,
 "generation_over_consumption": 1.948,
+"ct_fossil_plants": 1,
+"ct_generation_twh_by_fuel": {
+"komur": 1.663,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.481
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 270.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 65.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 2.0,
+"ct_generation_intensity_gco2e20_per_kwh": 791,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -651,6 +879,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 369022,
 "generation_over_consumption": 0.633,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -693,6 +937,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 5146117,
 "generation_over_consumption": 0.629,
+"ct_fossil_plants": 5,
+"ct_generation_twh_by_fuel": {
+"komur": 0.88,
+"gaz": 7.152,
+"petrol": 0.012,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 210.0,
+"gaz": 1890.0,
+"petrol": 90.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 3.965,
+"ct_generation_intensity_gco2e20_per_kwh": 455,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -735,6 +995,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -28015724,
 "generation_over_consumption": 16.023,
+"ct_fossil_plants": 5,
+"ct_generation_twh_by_fuel": {
+"komur": 25.379,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.253
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 3575.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 34.2
+},
+"ct_emissions_mtco2e20_plants_in_province": 24.348,
+"ct_generation_intensity_gco2e20_per_kwh": 815,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -777,6 +1053,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 275794,
 "generation_over_consumption": 0.582,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -819,6 +1111,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 372683,
 "generation_over_consumption": 0.62,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -861,6 +1169,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -4269821,
 "generation_over_consumption": 2.136,
+"ct_fossil_plants": 3,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 5.02,
+"petrol": 0.0,
+"biyokutle": 0.111
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 1079.7,
+"petrol": 0.0,
+"biyokutle": 15.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 1.976,
+"ct_generation_intensity_gco2e20_per_kwh": 246,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -903,6 +1227,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -1821475,
 "generation_over_consumption": 1.508,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -945,6 +1285,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 731214,
 "generation_over_consumption": 0.491,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -987,6 +1343,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -4635101,
 "generation_over_consumption": 3.877,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1029,6 +1401,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -563416,
 "generation_over_consumption": 2.2,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1071,6 +1459,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -649488,
 "generation_over_consumption": 1.574,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1113,6 +1517,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 1750138,
 "generation_over_consumption": 0.52,
+"ct_fossil_plants": 2,
+"ct_generation_twh_by_fuel": {
+"komur": 0.599,
+"gaz": 0.243,
+"petrol": 0.0,
+"biyokutle": 0.084
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 145.0,
+"gaz": 57.0,
+"petrol": 0.0,
+"biyokutle": 11.3
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.828,
+"ct_generation_intensity_gco2e20_per_kwh": 438,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1155,6 +1575,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 7134000,
 "generation_over_consumption": 0.225,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.104
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 14.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1197,6 +1633,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -1397269,
 "generation_over_consumption": 2.734,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1239,6 +1691,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -1248869,
 "generation_over_consumption": 4.274,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1281,6 +1749,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 250433,
 "generation_over_consumption": 0.324,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1323,6 +1807,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -6394520,
 "generation_over_consumption": 1.715,
+"ct_fossil_plants": 2,
+"ct_generation_twh_by_fuel": {
+"komur": 9.016,
+"gaz": 3.389,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 1200.0,
+"gaz": 900.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 9.528,
+"ct_generation_intensity_gco2e20_per_kwh": 621,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1365,6 +1865,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -522397,
 "generation_over_consumption": 1.509,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1407,6 +1923,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 3384479,
 "generation_over_consumption": 0.516,
+"ct_fossil_plants": 2,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 1.24,
+"petrol": 0.0,
+"biyokutle": 0.302
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 313.0,
+"petrol": 0.0,
+"biyokutle": 40.8
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.782,
+"ct_generation_intensity_gco2e20_per_kwh": 216,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1449,6 +1981,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 35166100,
 "generation_over_consumption": 0.211,
+"ct_fossil_plants": 4,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 5.608,
+"petrol": 0.0,
+"biyokutle": 1.781
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 2414.6,
+"petrol": 0.0,
+"biyokutle": 240.6
+},
+"ct_emissions_mtco2e20_plants_in_province": 2.329,
+"ct_generation_intensity_gco2e20_per_kwh": 247,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1491,6 +2039,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 118659,
 "generation_over_consumption": 0.993,
+"ct_fossil_plants": 8,
+"ct_generation_twh_by_fuel": {
+"komur": 2.802,
+"gaz": 7.663,
+"petrol": 0.024,
+"biyokutle": 0.241
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 370.0,
+"gaz": 3229.7,
+"petrol": 180.0,
+"biyokutle": 32.5
+},
+"ct_emissions_mtco2e20_plants_in_province": 5.822,
+"ct_generation_intensity_gco2e20_per_kwh": 325,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1533,6 +2097,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -298312,
 "generation_over_consumption": 1.804,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1575,6 +2155,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 965538,
 "generation_over_consumption": 0.202,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1617,6 +2213,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 1313300,
 "generation_over_consumption": 0.714,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1659,6 +2271,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -5514626,
 "generation_over_consumption": 3.262,
+"ct_fossil_plants": 5,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 7.376,
+"petrol": 0.0,
+"biyokutle": 0.089
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 1620.4,
+"petrol": 0.0,
+"biyokutle": 12.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 2.706,
+"ct_generation_intensity_gco2e20_per_kwh": 340,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1701,6 +2329,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": null,
 "generation_over_consumption": null,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.148
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 20.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": null,
+"ct_year": 2025,
 "flags_tr": [
 "Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
 ]
@@ -1745,6 +2389,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 7810255,
 "generation_over_consumption": 0.458,
+"ct_fossil_plants": 9,
+"ct_generation_twh_by_fuel": {
+"komur": 0.556,
+"gaz": 6.338,
+"petrol": 0.0,
+"biyokutle": 0.133
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 95.0,
+"gaz": 1967.2,
+"petrol": 0.0,
+"biyokutle": 18.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 3.408,
+"ct_generation_intensity_gco2e20_per_kwh": 517,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1787,6 +2447,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 1967993,
 "generation_over_consumption": 0.809,
+"ct_fossil_plants": 1,
+"ct_generation_twh_by_fuel": {
+"komur": 0.185,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.178
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 36.2,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 24.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.23,
+"ct_generation_intensity_gco2e20_per_kwh": 27,
+"ct_year": 2025,
 "flags_tr": [
 "Lisanssız üretim muhtemelen Kırşehir, Niğde, Aksaray ve Karaman'ınkini de içeriyor (kaynakta belirtilmemiş); fark eksik çıkabilir."
 ]
@@ -1831,6 +2507,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -3786318,
 "generation_over_consumption": 3.074,
+"ct_fossil_plants": 4,
+"ct_generation_twh_by_fuel": {
+"komur": 5.062,
+"gaz": 0.214,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 951.0,
+"gaz": 55.5,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 6.203,
+"ct_generation_intensity_gco2e20_per_kwh": 1105,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1873,6 +2565,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 1138228,
 "generation_over_consumption": 0.412,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1915,6 +2623,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -6636811,
 "generation_over_consumption": 2.131,
+"ct_fossil_plants": 4,
+"ct_generation_twh_by_fuel": {
+"komur": 5.441,
+"gaz": 0.935,
+"petrol": 0.0,
+"biyokutle": 0.563
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 1500.0,
+"gaz": 224.9,
+"petrol": 0.0,
+"biyokutle": 76.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 6.807,
+"ct_generation_intensity_gco2e20_per_kwh": 544,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1957,6 +2681,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -1313707,
 "generation_over_consumption": 1.281,
+"ct_fossil_plants": 2,
+"ct_generation_twh_by_fuel": {
+"komur": 5.114,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.078
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 2463.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 10.5
+},
+"ct_emissions_mtco2e20_plants_in_province": 5.755,
+"ct_generation_intensity_gco2e20_per_kwh": 962,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -1999,6 +2739,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 39459,
 "generation_over_consumption": 0.979,
+"ct_fossil_plants": 1,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.58,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 136.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.244,
+"ct_generation_intensity_gco2e20_per_kwh": 130,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2041,6 +2797,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -7143168,
 "generation_over_consumption": 2.549,
+"ct_fossil_plants": 3,
+"ct_generation_twh_by_fuel": {
+"komur": 10.449,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 1680.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 12.16,
+"ct_generation_intensity_gco2e20_per_kwh": 1034,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2083,6 +2855,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -514638,
 "generation_over_consumption": 2.04,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2125,6 +2913,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 790798,
 "generation_over_consumption": 0.201,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2167,6 +2971,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": null,
 "generation_over_consumption": null,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.074
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 10.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": null,
+"ct_year": 2025,
 "flags_tr": [
 "Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
 ]
@@ -2211,6 +3031,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 419552,
 "generation_over_consumption": 0.739,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2253,6 +3089,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -399062,
 "generation_over_consumption": 1.478,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2295,6 +3147,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -1128032,
 "generation_over_consumption": 1.252,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2337,6 +3205,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -5944563,
 "generation_over_consumption": 2.453,
+"ct_fossil_plants": 3,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 7.326,
+"petrol": 0.0,
+"biyokutle": 0.426
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 1731.0,
+"petrol": 0.0,
+"biyokutle": 57.6
+},
+"ct_emissions_mtco2e20_plants_in_province": 2.9,
+"ct_generation_intensity_gco2e20_per_kwh": 289,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2379,6 +3263,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -680337,
 "generation_over_consumption": 2.256,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2421,6 +3321,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 149825,
 "generation_over_consumption": 0.659,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2463,6 +3379,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -1995999,
 "generation_over_consumption": 2.348,
+"ct_fossil_plants": 1,
+"ct_generation_twh_by_fuel": {
+"komur": 1.379,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 457.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 1.643,
+"ct_generation_intensity_gco2e20_per_kwh": 473,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2505,6 +3437,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 4910730,
 "generation_over_consumption": 0.372,
+"ct_fossil_plants": 5,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 3.478,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 1166.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 1.593,
+"ct_generation_intensity_gco2e20_per_kwh": 548,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2547,6 +3495,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -966016,
 "generation_over_consumption": 1.926,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2589,6 +3553,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 39822,
 "generation_over_consumption": 0.976,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2631,6 +3611,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -140591,
 "generation_over_consumption": 1.933,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2673,6 +3669,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -1988824,
 "generation_over_consumption": 1.359,
+"ct_fossil_plants": 1,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2715,6 +3727,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 622140,
 "generation_over_consumption": 0.639,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2757,6 +3785,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 845672,
 "generation_over_consumption": 0.382,
+"ct_fossil_plants": 1,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2799,6 +3843,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 200765,
 "generation_over_consumption": 0.771,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2841,6 +3901,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -20839871,
 "generation_over_consumption": 10.596,
+"ct_fossil_plants": 3,
+"ct_generation_twh_by_fuel": {
+"komur": 22.037,
+"gaz": 0.573,
+"petrol": 0.0,
+"biyokutle": 0.155
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 3104.0,
+"gaz": 169.0,
+"petrol": 0.0,
+"biyokutle": 21.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 21.089,
+"ct_generation_intensity_gco2e20_per_kwh": 916,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2883,6 +3959,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": null,
 "generation_over_consumption": null,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.118
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 16.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": null,
+"ct_year": 2025,
 "flags_tr": [
 "Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
 ]
@@ -2927,6 +4019,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -103794,
 "generation_over_consumption": 1.889,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -2969,6 +4077,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": null,
 "generation_over_consumption": null,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.296
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 40.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": null,
+"ct_year": 2025,
 "flags_tr": [
 "Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
 ]
@@ -3013,6 +4137,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -8062448,
 "generation_over_consumption": 11.64,
+"ct_fossil_plants": 3,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 8.039,
+"petrol": 0.003,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 1780.0,
+"petrol": 24.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 3.106,
+"ct_generation_intensity_gco2e20_per_kwh": 352,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -3055,6 +4195,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 1004752,
 "generation_over_consumption": 0.177,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -3097,6 +4253,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -950956,
 "generation_over_consumption": 2.057,
+"ct_fossil_plants": 2,
+"ct_generation_twh_by_fuel": {
+"komur": 1.843,
+"gaz": 0.0,
+"petrol": 0.024,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 405.0,
+"gaz": 0.0,
+"petrol": 182.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 2.237,
+"ct_generation_intensity_gco2e20_per_kwh": 1209,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -3139,6 +4311,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 651770,
 "generation_over_consumption": 0.113,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -3181,6 +4369,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -438030,
 "generation_over_consumption": 3.994,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -3223,6 +4427,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 208418,
 "generation_over_consumption": 0.198,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -3265,6 +4485,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": -581205,
 "generation_over_consumption": 1.616,
+"ct_fossil_plants": 1,
+"ct_generation_twh_by_fuel": {
+"komur": 0.585,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 100.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.674,
+"ct_generation_intensity_gco2e20_per_kwh": 442,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -3307,6 +4543,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 226953,
 "generation_over_consumption": 0.802,
+"ct_fossil_plants": 1,
+"ct_generation_twh_by_fuel": {
+"komur": 0.603,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 112.5,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.655,
+"ct_generation_intensity_gco2e20_per_kwh": 711,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -3349,6 +4601,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 465585,
 "generation_over_consumption": 0.247,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": [
 "Lisanslı kurulu güç ve üretim tablolarında Kilis yok; diğer 80 ilin toplamı tablo toplamına eşit olduğundan 0 alındı."
 ]
@@ -3393,6 +4661,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 2156040,
 "generation_over_consumption": 0.481,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 },
 {
@@ -3435,6 +4719,22 @@
 "renewable_share_of_consumption": null,
 "consumption_minus_generation_mwh": 1116208,
 "generation_over_consumption": 0.183,
+"ct_fossil_plants": 0,
+"ct_generation_twh_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_capacity_mw_by_fuel": {
+"komur": 0.0,
+"gaz": 0.0,
+"petrol": 0.0,
+"biyokutle": 0.0
+},
+"ct_emissions_mtco2e20_plants_in_province": 0.0,
+"ct_generation_intensity_gco2e20_per_kwh": 0,
+"ct_year": 2025,
 "flags_tr": []
 }
 ]

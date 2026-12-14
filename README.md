@@ -51,7 +51,8 @@ Zincir baştan sona tek seferde yeniden çalıştırılarak sınanmamıştır; 7
 7. `python scripts/experiment_hydro.py`: denenen ve kabul edilmeyen hidroloji girdisi. `build_model.py`'den önce çalışırsa sonucu `model_metrics.json`'a yazılır; isteğe bağlı.
 8. `python scripts/build_model.py`: modeller, 2023 ve 2024 sınaması, `response.bin`, il profilleri, **rüzgâr kalibrasyonu (k katsayısı bu betikte, profil adımında hesaplanır)**, `provinces.json`, `costs.json`, `model_metrics.json`, `data/processed/sanity.json` ve grafikler. Yaklaşık 2 dakika.
 9. `python scripts/build_sites.py` (`--offline` ile kayıtlı yanıtı kullanır): nükleer sahalar ve kömür santralleri.
-10. `python scripts/build_province_energy.py`: il tüketimi, kurulu güç ve üretim → `docs/data/province_energy.json`.
+10. `python scripts/build_climatetrace.py`: Climate TRACE santral tahminlerini illere toplar (girdi `data/raw/climatetrace/tur_co2e_20yr_source.csv`, elle iletildi).
+11. `python scripts/build_province_energy.py`: il tüketimi, kurulu güç, üretim ve Climate TRACE katmanı → `docs/data/province_energy.json`.
 
 Notlar:
 
