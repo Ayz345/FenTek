@@ -247,7 +247,7 @@
   function liList(arr) { return (arr || []).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join(''); }
   function renderMetrics() {
     var el = $('model-metrics'); if (!el) return;
-    fetch((global.SIM_DATA_BASE || 'data/') + 'model_metrics.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (M) {
+    fetch((global.SIM_DATA_BASE || 'data/') + 'model_metrics.json' + (global.ASSET_V ? '?v=' + global.ASSET_V : ''), { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (M) {
       var tum = function (x) { return x && x.tum && x.tum.shares; };
       var html = '<h3 class="method-title">Model doğrulama: eğitimde görülmeyen yıllar, olduğu gibi</h3>' +
         '<div class="metrics-pair" style="display:flex;flex-wrap:wrap;gap:24px">' +

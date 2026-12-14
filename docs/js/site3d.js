@@ -750,7 +750,7 @@ Sim.data.load().then(data => {
   canvas.addEventListener('webglcontextlost', ev => { ev.preventDefault(); const l = $('loader'); l.hidden = false; l.classList.remove('done');
     l.innerHTML = '<div class="nogl"><b>3B harita bu tarayıcıda durdu.</b><br>Sayfayı yenile ya da <a href="' + (window.KLASIK_URL || '../../klasik/') + '">klasik görünümü aç →</a></div>'; });
   // Maliyet ve il enerji verisi (isteğe bağlı)
-  fetch((window.SIM_DATA_BASE || 'data/') + 'costs.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(c => {
+  fetch((window.SIM_DATA_BASE || 'data/') + 'costs.json' + (window.ASSET_V ? '?v=' + window.ASSET_V : ''), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(c => {
     const T = c && c.technologies;
     if (T && T.wind && T.wind.capex_usd_per_kw > 0 && T.nuclear && T.nuclear.capex_usd_per_kw > 0) {
       costs = c;
@@ -763,8 +763,8 @@ Sim.data.load().then(data => {
     } else { const u = document.querySelector('[data-unit="usd"]'); if (u) u.hidden = true; }
     setBudgetUnit('gw');
   });
-  fetch((window.SIM_DATA_BASE || 'data/') + 'model_metrics.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { metrics = j; if (j && mode === 'story' && chapter === 0) show(0, true); });
-  fetch((window.SIM_DATA_BASE || 'data/') + 'province_energy.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+  fetch((window.SIM_DATA_BASE || 'data/') + 'model_metrics.json' + (window.ASSET_V ? '?v=' + window.ASSET_V : ''), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { metrics = j; if (j && mode === 'story' && chapter === 0) show(0, true); });
+  fetch((window.SIM_DATA_BASE || 'data/') + 'province_energy.json' + (window.ASSET_V ? '?v=' + window.ASSET_V : ''), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
     if (j && Array.isArray(j.provinces)) { penergy = []; penergyMeta = j; j.provinces.forEach(p => { penergy[p.plaka - 1] = p; }); renderLayerButtons(); if (mode === 'story' && chapter === 3) show(3, true); }
   });
   if (/[?&]oto=1/.test(location.search)) setTimeout(startAuto, 800);

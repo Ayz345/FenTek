@@ -56,7 +56,7 @@
   /* ---------- Veri yardımcıları ---------- */
   var cache = {};
   function getJSON(name) {
-    if (!cache[name]) cache[name] = fetch(BASE() + name, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(name); return r.json(); }).catch(function () { return null; });
+    if (!cache[name]) cache[name] = fetch(BASE() + name + (global.ASSET_V ? '?v=' + global.ASSET_V : ''), { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(name); return r.json(); }).catch(function () { return null; });
     return cache[name];
   }
 

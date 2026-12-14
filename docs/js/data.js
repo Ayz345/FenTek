@@ -8,7 +8,7 @@
   var BASE = global.SIM_DATA_BASE || 'data/';   // taslak sayfalar ../../data/ verebilir
 
   function fetchOk(url, kind) {
-    return fetch(url, { cache: 'no-cache' }).then(function (r) {
+    return fetch(url + (url.indexOf('?') < 0 ? (global.ASSET_V ? '?v=' + global.ASSET_V : '') : ''), { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error(url + ' ' + r.status);
       return kind === 'bin' ? r.arrayBuffer() : r.json();
     });
