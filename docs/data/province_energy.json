@@ -15,6 +15,8 @@
 "ct_emissions: ilde BULUNAN santrallerin emisyonudur, ilin tükettiği elektriğin emisyonu değildir. ct_generation_intensity = bu emisyon / EPDK il üretimi (ilde üretilen elektriğin yoğunluğu; tüketilen değil); yalnız ikisi de varsa hesaplandı.",
 "ct_power_co2_mt_2023, ct_all_sectors_co2e20_mt_2025, ct_sectors_co2e20_mt_2025: Climate TRACE verisinden takım üyesinin türettiği tablo (data/raw/takim_veri/FenTek-Il-Verileri.json). Geçtiği denetimler: 2023 elektrik CO2'si Climate TRACE API v6 ile 149 santral ve 81 il bazında birebir aynı (150,79 Mt); 2025 il × sektör aylık toplamları il ve ülke toplamlarıyla aynı (858,5 Mt CO2e20; tablonun kendi iç tutarlılığı, kaynağa karşı bağımsız denetim değil). Denetlenemeyen: idari (il) CSV'lerinin il ataması; power sektörü 2025 değeri (166,6 Mt) santral bazlı toplamdan (157,5 Mt, ct_emissions_mtco2e20_plants_in_province) %6 büyük ve bazı illerde farklı (ör. Ankara +2,0, Ordu +1,5, Kırıkkale −1,4 Mt); nedeni doğrulanamadı. Power harita katmanı için santral bazlı değer kullanılır; sektör kırılımındaki 'power' yalnız tüm sektörlerin içinde gösterilir.",
 "Climate TRACE tahmini, resmî envanter değildir; ilde BULUNAN kaynakların emisyonudur. CO2 (2023 elektrik) ile CO2e20 (2025 tüm sektörler) ayrı ölçülerdir, toplanmaz ve birbiriyle kıyaslanmaz; CH4 ayrı bir ölçüdür (kullanılmadı). Ormancılık ve arazi kullanımı negatif olabilir.",
+"renewable_share_of_generation_2025_est: iki ayrı kaynaktan türetilmiş TAHMİN = 1 − Climate TRACE fosil üretimi (kömür+gaz+petrol; biyokütle yenilenebilir sayıldı) / EPDK il toplam üretimi (lisanslı + lisanssız), 2025. EPDK resmî il üretimidir, Climate TRACE santral tahminidir. Climate TRACE 149 santrali kapsar; küçük fosil santraller eksikse pay olduğundan yüksek çıkar. Climate TRACE gaz üretimi Ember'e göre %7-8 yüksektir (pay düşük çıkabilir).",
+"Yenilenebilir payı ilde ÜRETİLEN elektriğin payıdır, ilin TÜKETTİĞİ elektriğin değil; elektrik ulusal şebekede dolaşır.",
 "EPDK: 'Bu raporda yer alan tüm bilgi, tablo ve şekillerin her hakkı saklıdır. Kaynak gösterilmeden kullanılamaz.'"
 ],
 "data_years": {
@@ -114,6 +116,9 @@
 "transportation": 3.164,
 "waste": 3.849
 },
+"fossil_generation_twh_ct_2025": 24.088,
+"total_generation_twh_epdk_2025": 27.42,
+"renewable_share_of_generation_2025_est": 0.122,
 "flags_tr": []
 },
 {
@@ -187,6 +192,9 @@
 "transportation": 0.748,
 "waste": 1.174
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.601,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -260,6 +268,9 @@
 "transportation": 1.4,
 "waste": 1.46
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 2.574,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -333,6 +344,9 @@
 "transportation": 0.599,
 "waste": 1.102
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.215,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -406,6 +420,9 @@
 "transportation": 0.572,
 "waste": 0.638
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.851,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -479,6 +496,9 @@
 "transportation": 6.615,
 "waste": 12.007
 },
+"fossil_generation_twh_ct_2025": 8.548,
+"total_generation_twh_epdk_2025": 11.036,
+"renewable_share_of_generation_2025_est": 0.225,
 "flags_tr": []
 },
 {
@@ -552,6 +572,9 @@
 "transportation": 6.078,
 "waste": 4.209
 },
+"fossil_generation_twh_ct_2025": 4.337,
+"total_generation_twh_epdk_2025": 6.359,
+"renewable_share_of_generation_2025_est": 0.318,
 "flags_tr": []
 },
 {
@@ -625,6 +648,9 @@
 "transportation": 0.288,
 "waste": 0.29
 },
+"fossil_generation_twh_ct_2025": 0.007,
+"total_generation_twh_epdk_2025": 8.894,
+"renewable_share_of_generation_2025_est": 0.999,
 "flags_tr": []
 },
 {
@@ -698,6 +724,9 @@
 "transportation": 1.734,
 "waste": 2.129
 },
+"fossil_generation_twh_ct_2025": 0.537,
+"total_generation_twh_epdk_2025": 8.082,
+"renewable_share_of_generation_2025_est": 0.934,
 "flags_tr": []
 },
 {
@@ -771,6 +800,9 @@
 "transportation": 2.287,
 "waste": 2.527
 },
+"fossil_generation_twh_ct_2025": 8.42,
+"total_generation_twh_epdk_2025": 13.354,
+"renewable_share_of_generation_2025_est": 0.369,
 "flags_tr": []
 },
 {
@@ -844,6 +876,9 @@
 "transportation": 0.343,
 "waste": 0.851
 },
+"fossil_generation_twh_ct_2025": 0.556,
+"total_generation_twh_epdk_2025": 0.86,
+"renewable_share_of_generation_2025_est": 0.354,
 "flags_tr": []
 },
 {
@@ -917,6 +952,9 @@
 "transportation": 0.332,
 "waste": 0.581
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 2.641,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -990,6 +1028,9 @@
 "transportation": 0.361,
 "waste": 0.6
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.502,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -1063,6 +1104,9 @@
 "transportation": 0.751,
 "waste": 0.595
 },
+"fossil_generation_twh_ct_2025": 1.663,
+"total_generation_twh_epdk_2025": 2.527,
+"renewable_share_of_generation_2025_est": 0.342,
 "flags_tr": []
 },
 {
@@ -1136,6 +1180,9 @@
 "transportation": 0.586,
 "waste": 0.945
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.637,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -1209,6 +1256,9 @@
 "transportation": 3.646,
 "waste": 7.717
 },
+"fossil_generation_twh_ct_2025": 8.044,
+"total_generation_twh_epdk_2025": 8.711,
+"renewable_share_of_generation_2025_est": 0.077,
 "flags_tr": []
 },
 {
@@ -1282,6 +1332,9 @@
 "transportation": 1.722,
 "waste": 1.159
 },
+"fossil_generation_twh_ct_2025": 25.379,
+"total_generation_twh_epdk_2025": 29.881,
+"renewable_share_of_generation_2025_est": 0.151,
 "flags_tr": []
 },
 {
@@ -1355,6 +1408,9 @@
 "transportation": 0.405,
 "waste": 0.418
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.384,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -1428,6 +1484,9 @@
 "transportation": 0.902,
 "waste": 1.361
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.607,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -1501,6 +1560,9 @@
 "transportation": 1.754,
 "waste": 2.364
 },
+"fossil_generation_twh_ct_2025": 5.02,
+"total_generation_twh_epdk_2025": 8.027,
+"renewable_share_of_generation_2025_est": 0.375,
 "flags_tr": []
 },
 {
@@ -1574,6 +1636,9 @@
 "transportation": 1.53,
 "waste": 3.355
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 5.41,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -1647,6 +1712,9 @@
 "transportation": 0.792,
 "waste": 0.781
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.706,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -1720,6 +1788,9 @@
 "transportation": 0.838,
 "waste": 1.229
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 6.246,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -1793,6 +1864,9 @@
 "transportation": 0.551,
 "waste": 0.447
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 1.033,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -1866,6 +1940,9 @@
 "transportation": 0.966,
 "waste": 1.245
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 1.78,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -1939,6 +2016,9 @@
 "transportation": 1.398,
 "waste": 2.512
 },
+"fossil_generation_twh_ct_2025": 0.842,
+"total_generation_twh_epdk_2025": 1.893,
+"renewable_share_of_generation_2025_est": 0.555,
 "flags_tr": []
 },
 {
@@ -2012,6 +2092,9 @@
 "transportation": 2.42,
 "waste": 4.492
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 2.067,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -2085,6 +2168,9 @@
 "transportation": 0.812,
 "waste": 0.742
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 2.203,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -2158,6 +2244,9 @@
 "transportation": 0.308,
 "waste": 0.193
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 1.63,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -2231,6 +2320,9 @@
 "transportation": 0.205,
 "waste": 0.583
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.12,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -2304,6 +2396,9 @@
 "transportation": 3.603,
 "waste": 3.629
 },
+"fossil_generation_twh_ct_2025": 12.405,
+"total_generation_twh_epdk_2025": 15.333,
+"renewable_share_of_generation_2025_est": 0.191,
 "flags_tr": []
 },
 {
@@ -2377,6 +2472,9 @@
 "transportation": 0.711,
 "waste": 1.017
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 1.549,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -2450,6 +2548,9 @@
 "transportation": 3.511,
 "waste": 3.097
 },
+"fossil_generation_twh_ct_2025": 1.24,
+"total_generation_twh_epdk_2025": 3.614,
+"renewable_share_of_generation_2025_est": 0.657,
 "flags_tr": []
 },
 {
@@ -2523,6 +2624,9 @@
 "transportation": 27.806,
 "waste": 46.166
 },
+"fossil_generation_twh_ct_2025": 5.608,
+"total_generation_twh_epdk_2025": 9.42,
+"renewable_share_of_generation_2025_est": 0.405,
 "flags_tr": []
 },
 {
@@ -2596,6 +2700,9 @@
 "transportation": 7.914,
 "waste": 10.854
 },
+"fossil_generation_twh_ct_2025": 10.489,
+"total_generation_twh_epdk_2025": 17.939,
+"renewable_share_of_generation_2025_est": 0.415,
 "flags_tr": []
 },
 {
@@ -2669,6 +2776,9 @@
 "transportation": 0.371,
 "waste": 0.576
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.669,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -2742,6 +2852,9 @@
 "transportation": 0.857,
 "waste": 0.763
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.245,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -2815,6 +2928,9 @@
 "transportation": 2.166,
 "waste": 3.762
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 3.272,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -2888,6 +3004,9 @@
 "transportation": 0.616,
 "waste": 0.685
 },
+"fossil_generation_twh_ct_2025": 7.376,
+"total_generation_twh_epdk_2025": 7.953,
+"renewable_share_of_generation_2025_est": 0.072,
 "flags_tr": []
 },
 {
@@ -2961,6 +3080,9 @@
 "transportation": 0.509,
 "waste": 0.414
 },
+"fossil_generation_twh_ct_2025": null,
+"total_generation_twh_epdk_2025": null,
+"renewable_share_of_generation_2025_est": null,
 "flags_tr": [
 "Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
 ]
@@ -3036,7 +3158,12 @@
 "transportation": 6.974,
 "waste": 3.996
 },
-"flags_tr": []
+"fossil_generation_twh_ct_2025": 6.894,
+"total_generation_twh_epdk_2025": 6.59,
+"renewable_share_of_generation_2025_est": null,
+"flags_tr": [
+"Kaynaklar uyuşmuyor: Climate TRACE fosil üretimi EPDK il toplam üretiminden büyük; yenilenebilir payı hesaplanmadı."
+]
 },
 {
 "plaka": 42,
@@ -3109,6 +3236,9 @@
 "transportation": 4.223,
 "waste": 4.549
 },
+"fossil_generation_twh_ct_2025": 0.185,
+"total_generation_twh_epdk_2025": 8.36,
+"renewable_share_of_generation_2025_est": 0.978,
 "flags_tr": [
 "Lisanssız üretim muhtemelen Kırşehir, Niğde, Aksaray ve Karaman'ınkini de içeriyor (kaynakta belirtilmemiş); fark eksik çıkabilir."
 ]
@@ -3184,6 +3314,9 @@
 "transportation": 0.907,
 "waste": 1.294
 },
+"fossil_generation_twh_ct_2025": 5.276,
+"total_generation_twh_epdk_2025": 5.612,
+"renewable_share_of_generation_2025_est": 0.06,
 "flags_tr": []
 },
 {
@@ -3257,6 +3390,9 @@
 "transportation": 1.339,
 "waste": 1.368
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.796,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -3330,6 +3466,9 @@
 "transportation": 1.815,
 "waste": 3.035
 },
+"fossil_generation_twh_ct_2025": 6.376,
+"total_generation_twh_epdk_2025": 12.504,
+"renewable_share_of_generation_2025_est": 0.49,
 "flags_tr": []
 },
 {
@@ -3403,6 +3542,9 @@
 "transportation": 1.675,
 "waste": 2.267
 },
+"fossil_generation_twh_ct_2025": 5.114,
+"total_generation_twh_epdk_2025": 5.984,
+"renewable_share_of_generation_2025_est": 0.145,
 "flags_tr": []
 },
 {
@@ -3476,6 +3618,9 @@
 "transportation": 0.776,
 "waste": 1.614
 },
+"fossil_generation_twh_ct_2025": 0.58,
+"total_generation_twh_epdk_2025": 1.876,
+"renewable_share_of_generation_2025_est": 0.691,
 "flags_tr": []
 },
 {
@@ -3549,6 +3694,9 @@
 "transportation": 3.421,
 "waste": 1.937
 },
+"fossil_generation_twh_ct_2025": 10.449,
+"total_generation_twh_epdk_2025": 11.755,
+"renewable_share_of_generation_2025_est": 0.111,
 "flags_tr": []
 },
 {
@@ -3622,6 +3770,9 @@
 "transportation": 0.344,
 "waste": 0.721
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 1.009,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -3695,6 +3846,9 @@
 "transportation": 0.645,
 "waste": 0.631
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.199,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -3768,6 +3922,9 @@
 "transportation": 0.819,
 "waste": 0.69
 },
+"fossil_generation_twh_ct_2025": null,
+"total_generation_twh_epdk_2025": null,
+"renewable_share_of_generation_2025_est": null,
 "flags_tr": [
 "Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
 ]
@@ -3843,6 +4000,9 @@
 "transportation": 1.186,
 "waste": 1.237
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 1.186,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -3916,6 +4076,9 @@
 "transportation": 0.655,
 "waste": 0.571
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 1.234,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -3989,6 +4152,9 @@
 "transportation": 1.609,
 "waste": 1.729
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 5.598,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -4062,6 +4228,9 @@
 "transportation": 2.323,
 "waste": 2.654
 },
+"fossil_generation_twh_ct_2025": 7.326,
+"total_generation_twh_epdk_2025": 10.036,
+"renewable_share_of_generation_2025_est": 0.27,
 "flags_tr": []
 },
 {
@@ -4135,6 +4304,9 @@
 "transportation": 0.26,
 "waste": 0.703
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 1.222,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -4208,6 +4380,9 @@
 "transportation": 0.579,
 "waste": 0.377
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.29,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -4281,6 +4456,9 @@
 "transportation": 1.248,
 "waste": 1.471
 },
+"fossil_generation_twh_ct_2025": 1.379,
+"total_generation_twh_epdk_2025": 3.477,
+"renewable_share_of_generation_2025_est": 0.603,
 "flags_tr": []
 },
 {
@@ -4354,7 +4532,12 @@
 "transportation": 2.454,
 "waste": 2.25
 },
-"flags_tr": []
+"fossil_generation_twh_ct_2025": 3.478,
+"total_generation_twh_epdk_2025": 2.907,
+"renewable_share_of_generation_2025_est": null,
+"flags_tr": [
+"Kaynaklar uyuşmuyor: Climate TRACE fosil üretimi EPDK il toplam üretiminden büyük; yenilenebilir payı hesaplanmadı."
+]
 },
 {
 "plaka": 60,
@@ -4427,6 +4610,9 @@
 "transportation": 0.798,
 "waste": 1.002
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 2.009,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -4500,6 +4686,9 @@
 "transportation": 1.868,
 "waste": 1.301
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 1.627,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -4573,6 +4762,9 @@
 "transportation": 0.169,
 "waste": 0.148
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.291,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -4646,6 +4838,9 @@
 "transportation": 2.086,
 "waste": 4.074
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 7.523,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -4719,6 +4914,9 @@
 "transportation": 0.638,
 "waste": 0.752
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 1.1,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -4792,6 +4990,9 @@
 "transportation": 1.012,
 "waste": 2.46
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.524,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -4865,6 +5066,9 @@
 "transportation": 0.667,
 "waste": 0.722
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.675,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -4938,6 +5142,9 @@
 "transportation": 0.889,
 "waste": 1.246
 },
+"fossil_generation_twh_ct_2025": 22.61,
+"total_generation_twh_epdk_2025": 23.012,
+"renewable_share_of_generation_2025_est": 0.017,
 "flags_tr": []
 },
 {
@@ -5011,6 +5218,9 @@
 "transportation": 0.851,
 "waste": 0.745
 },
+"fossil_generation_twh_ct_2025": null,
+"total_generation_twh_epdk_2025": null,
+"renewable_share_of_generation_2025_est": null,
 "flags_tr": [
 "Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
 ]
@@ -5086,6 +5296,9 @@
 "transportation": 0.12,
 "waste": 0.271
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.221,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -5159,6 +5372,9 @@
 "transportation": 0.487,
 "waste": 0.475
 },
+"fossil_generation_twh_ct_2025": null,
+"total_generation_twh_epdk_2025": null,
+"renewable_share_of_generation_2025_est": null,
 "flags_tr": [
 "Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
 ]
@@ -5234,6 +5450,9 @@
 "transportation": 0.333,
 "waste": 0.449
 },
+"fossil_generation_twh_ct_2025": 8.042,
+"total_generation_twh_epdk_2025": 8.82,
+"renewable_share_of_generation_2025_est": 0.088,
 "flags_tr": []
 },
 {
@@ -5307,6 +5526,9 @@
 "transportation": 0.54,
 "waste": 1.157
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.216,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -5380,7 +5602,12 @@
 "transportation": 0.42,
 "waste": 1.14
 },
-"flags_tr": []
+"fossil_generation_twh_ct_2025": 1.867,
+"total_generation_twh_epdk_2025": 1.851,
+"renewable_share_of_generation_2025_est": null,
+"flags_tr": [
+"Kaynaklar uyuşmuyor: Climate TRACE fosil üretimi EPDK il toplam üretiminden büyük; yenilenebilir payı hesaplanmadı."
+]
 },
 {
 "plaka": 74,
@@ -5453,6 +5680,9 @@
 "transportation": 0.341,
 "waste": 0.446
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.083,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -5526,6 +5756,9 @@
 "transportation": 0.144,
 "waste": 0.167
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.584,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -5599,6 +5832,9 @@
 "transportation": 0.29,
 "waste": 0.429
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.052,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -5672,6 +5908,9 @@
 "transportation": 0.454,
 "waste": 0.469
 },
+"fossil_generation_twh_ct_2025": 0.585,
+"total_generation_twh_epdk_2025": 1.525,
+"renewable_share_of_generation_2025_est": 0.616,
 "flags_tr": []
 },
 {
@@ -5745,6 +5984,9 @@
 "transportation": 0.311,
 "waste": 0.492
 },
+"fossil_generation_twh_ct_2025": 0.603,
+"total_generation_twh_epdk_2025": 0.921,
+"renewable_share_of_generation_2025_est": 0.345,
 "flags_tr": []
 },
 {
@@ -5818,6 +6060,9 @@
 "transportation": 0.242,
 "waste": 0.36
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.153,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": [
 "Lisanslı kurulu güç ve üretim tablolarında Kilis yok; diğer 80 ilin toplamı tablo toplamına eşit olduğundan 0 alındı."
 ]
@@ -5893,6 +6138,9 @@
 "transportation": 0.711,
 "waste": 0.99
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 1.998,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 },
 {
@@ -5966,7 +6214,17 @@
 "transportation": 0.631,
 "waste": 0.771
 },
+"fossil_generation_twh_ct_2025": 0.0,
+"total_generation_twh_epdk_2025": 0.249,
+"renewable_share_of_generation_2025_est": 1.0,
 "flags_tr": []
 }
-]
+],
+"renewable_share_national_check": {
+"derived_2025": 0.421,
+"ct_fossil_twh": 205.3,
+"epdk_generation_twh": 354.58,
+"ember_2025_renewables_share": 0.433,
+"note_tr": "Ember 2025: hidro 57,27 + rüzgâr 39,42 + güneş 37,25 + biyoenerji 8,48 + diğer yenilenebilir 10,65 = 153,07 / 353,86 TWh."
+}
 }

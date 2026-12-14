@@ -198,6 +198,7 @@ Teknoloji başına yatırım maliyeti, "eşit yatırım" kıyası için.
   "data_years": { "consumption": 2025, "consumption_prev": 2024, "population": 2025, "capacity": "2025 yıl sonu",
                   "unlicensed_capacity_by_source": "Aralık 2025 sonu", "generation": 2025, "grid_model": 2023 },
   "model_year_note_tr": "metin",
+  "renewable_share_national_check": { "derived_2025", "ct_fossil_twh", "epdk_generation_twh", "ember_2025_renewables_share", "note_tr" },
   "ct_sector_labels_tr": { "agriculture": "Tarım", ... },   // sektör anahtarlarının Türkçe adları   // sitede gösterilmeli: il verisi 2025, model 2023
   "provinces": [  // plaka 1..81 sırası
     { "plaka": 1, "il": "Adana",
@@ -218,6 +219,8 @@ Teknoloji başına yatırım maliyeti, "eşit yatırım" kıyası için.
       "ct_all_sectors_co2e20_mt_2025": Mt,                      // tüm sektörler net, CO2e20
       "ct_sectors_co2e20_mt_2025": { "agriculture", "buildings", "fluorinated-gases", "forestry-and-land-use" (negatif olabilir),
                                      "fossil-fuel-operations", "manufacturing", "mineral-extraction", "power", "transportation", "waste" },
+      "fossil_generation_twh_ct_2025": TWh | null, "total_generation_twh_epdk_2025": TWh | null,
+      "renewable_share_of_generation_2025_est": 0..1 | null,   // TAHMİN: 1 − CT fosil / EPDK üretim; ilde ÜRETİLEN elektrik. CT fosil > EPDK ise null + bayrak
       "flags_tr": ["metin", ...] }   // boş değilse il katmanında uyarı olarak gösterilmeli
   ]
 }

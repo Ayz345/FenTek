@@ -2,7 +2,7 @@
 
 Proje: Türkiye Karbonsuz Şebeke Simülatörü (TA-1 Temiz Enerji Dönüşümü)
 
-Takım: ..............................
+Takım: FenTek
 
 Bu belge, yapay zekâ araçlarına verilen önemli komutları, alınan çıktıları ve bu çıktıların nasıl doğrulandığını ya da neden değiştirildiğini kaydeder. Uzun prompt metinleri kısaltılmış ve "(kısaltıldı)" diye işaretlenmiştir; kısaltılmamış görev metinleri oturum geçmişindedir. Hiçbir prompta kişisel veri (ad, okul, kimlik, fotoğraf) girilmemiştir.
 

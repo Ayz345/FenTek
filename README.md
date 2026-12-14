@@ -2,7 +2,7 @@
 
 Türkiye'nin gerçek saatlik elektrik verisinden şebekenin davranışını öğrenip, bir sonraki temiz santralin nereye ve hangi türde kurulması gerektiğini harita üzerinde gösteren araç.
 
-- **Takım:** ..............................
+- **Takım:** FenTek
 - **Tematik alan:** TA-1 Temiz Enerji Dönüşümü
 - **Canlı site:** https://ayz345.github.io/FenTek/
 - **Kod deposu:** https://github.com/Ayz345/FenTek
