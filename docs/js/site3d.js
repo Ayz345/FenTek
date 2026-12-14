@@ -91,6 +91,28 @@ function buildPillar(site) {
   scene.add(pillar);
 }
 
+/* Diğer nükleer sahalar (Sinop, İğneada): taban halkası her zaman görünür, ünite eklenince sütun yükselir */
+const EXTRA = [];   // { id, site, mesh, base, h: {cur, tgt}, max, assumed }
+function buildExtraSites() {
+  (D.nuclearSites || []).filter(s => s.kind === 'nuclear' && s.id !== 'akkuyu').forEach(site => {
+    const [x, y] = proj(site.lon, site.lat);
+    const g = new THREE.CylinderGeometry(0.08, 0.08, 1, 32); g.translate(0, 0.5, 0);
+    const mesh = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: '#f3ece2', roughness: 0.2, clearcoat: 1, transparent: true, opacity: 0.7, emissive: '#e9cf9c', emissiveIntensity: 0.25 }));
+    mesh.position.set(x, 0, -y); mesh.scale.y = 0.001; mesh.userData.site = site.id; scene.add(mesh);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.04, 40), new THREE.MeshBasicMaterial({ color: '#e9cf9c', transparent: true, opacity: 0.55 }));
+    base.position.set(x, 0.09, -y); base.userData.site = site.id; scene.add(base);
+    const unit = site.unit_mw || UNIT_MW, assumed = !site.unit_mw;
+    const max = site.units || (site.mw ? Math.round(site.mw / unit) : 4);
+    EXTRA.push({ id: site.id, site, mesh, base, x, z: -y, h: { cur: 0, tgt: 0 }, max, unit, assumed });
+  });
+}
+const siteName = e => String(e.site.name || e.id).replace(/ Nükleer Güç Santrali$/, '');
+const extraMW = () => EXTRA.reduce((t, e) => t + (play.extra[e.id] || 0) * e.unit, 0);
+const playNucMW = () => play.units * UNIT_MW + extraMW();
+function extraLabels() {
+  return EXTRA.filter(e => play.extra[e.id]).map(e => ({ x: e.x, z: e.z, yw: () => e.h.cur + 0.1, html: esc(siteName(e)) + '<b>' + play.extra[e.id] + ' ünite' + (e.assumed ? ' (varsayım)' : '') + '</b>' }));
+}
+
 /* ---------- Animasyon ---------- */
 function setTargets(fn, wave = true) {
   const now = performance.now();
@@ -165,6 +187,7 @@ function frame(now) {
     pillarH.cur += (pillarH.tgt - pillarH.cur) * 0.06; pillar.scale.y = Math.max(0.001, pillarH.cur);
     pillar.userData.ring.position.set(pillar.position.x, pillarH.cur + 0.02, pillar.position.z); pillar.userData.ring.visible = pillarH.cur > 0.05;
   }
+  EXTRA.forEach(e => { e.h.cur += (e.h.tgt - e.h.cur) * 0.06; e.mesh.scale.y = Math.max(0.001, e.h.cur); e.base.visible = mode === 'play' || e.h.cur > 0.05; });
   controls.update(); renderer.render(scene, camera); updateLabels();
 }
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
@@ -387,6 +410,7 @@ function renderRoute() {
 }
 function setHint(t, hit) { $('hint-text').textContent = t; $('hint').classList.toggle('hit', !!hit); }
 function show(i, fromHash) {
+  EXTRA.forEach(e => { e.h.tgt = 0; });
   mode = 'story'; $('story').hidden = false; $('tools').hidden = true; layerOverride = null; renderLayerButtons();
   chapter = Math.max(0, Math.min(chapters.length - 1, i));
   $('recs').hidden = true;
@@ -405,10 +429,10 @@ function show(i, fromHash) {
 }
 
 /* ---------- Sen dene (hikâyeyle ortak durum) ---------- */
-const play = { add: {}, units: 0, kind: 'wind' };
+const play = { add: {}, units: 0, extra: {}, kind: 'wind' };
 function enterPlay(fromChapter) {
   stopAuto();
-  if (fromChapter != null) { const s = chapters[fromChapter].scenario(); play.add = s.add; play.units = s.units; setKind(s.kind); }
+  if (fromChapter != null) { const s = chapters[fromChapter].scenario(); play.add = s.add; play.units = s.units; play.extra = {}; setKind(s.kind); }
   mode = 'play'; $('story').hidden = true; $('tools').hidden = false; layerOverride = null; renderLayerButtons();
   moveCamera(...CAM.home()); renderRoute(); renderPlay();
   history.replaceState(null, '', '#sen-dene');
@@ -423,13 +447,14 @@ function renderPlay() {
     if (a && a.solar + a.wind > 0) return placementTargets(play.add)(pk);
     return { h: 0.05 + 0.22 * Math.sqrt(n(marg[pk - 1])), color: ramp(0.12 + 0.88 * n(marg[pk - 1])), pulse: pulseSet.has(pk) };
   }, false); else applyLayer(layerOverride);
-  pillarH.tgt = play.units * 0.28;
-  const ls = placementLabels(play.add); if (play.units) ls.push(akkuyuLabel(play.units + ' ünite'));
+  pillarH.tgt = play.units * 0.28; EXTRA.forEach(e => { e.h.tgt = (play.extra[e.id] || 0) * 0.28; });
+  const ls = placementLabels(play.add).concat(extraLabels()); if (play.units) ls.push(akkuyuLabel(play.units + ' ünite'));
   setLabels(ls);
-  const R = lastR = E.evaluate({ add: play.add, nuclearMW: play.units * UNIT_MW });
-  const tot = Object.values(play.add).reduce((s, a) => s + a.solar + a.wind, 0) + play.units * UNIT_MW;
+  const R = lastR = E.evaluate({ add: play.add, nuclearMW: playNucMW() });
+  const tot = Object.values(play.add).reduce((s, a) => s + a.solar + a.wind, 0) + playNucMW();
   const pct = recs && recs.max.R.avoided_t > 0 ? R.avoided_t / recs.max.R.avoided_t * 100 : 0;
   const rows = Object.keys(play.add).map(k => ({ plaka: +k, v: play.add[k].solar + play.add[k].wind, txt: fmtMW(play.add[k].solar + play.add[k].wind) })).sort((x, y) => y.v - x.v);
+  EXTRA.forEach(e => { if (play.extra[e.id]) rows.unshift({ name: siteName(e) + ' nükleer' + (e.assumed ? ' (varsayım)' : ''), v: play.extra[e.id] * e.unit, txt: play.extra[e.id] + ' ünite' }); });
   if (play.units) rows.unshift({ name: 'Akkuyu nükleer', v: play.units * UNIT_MW, txt: play.units + ' ünite' });
   if (!layerOverride) sideCard('Senin senaryon', `<div class="kpis">
       <div class="kpi"><span>Önlenen CO₂ <span class="tag">model tahmini</span></span><strong class="hit">${nf2.format(R.avoided_mt)} Mt</strong></div>
@@ -459,9 +484,9 @@ function runOptimize() {
     if (!costs) { setHint('Maliyet verisi yok; dolar bütçesi kullanılamıyor'); btn.disabled = false; return; }
     const T = costs.technologies;
     p = E.optimizeUSD({ budgetUSD: +b.slice(3) * 1e9, usdPerKW: { solar: T.solar.capex_usd_per_kw, wind: T.wind.capex_usd_per_kw, nuclear: T.nuclear.capex_usd_per_kw },
-      capMW: cap, maxUnits: 0, noWind: noWind(), baseNuclearMW: play.units * UNIT_MW, kinds: ['solar', 'wind'], onProgress: f => setOptProgress(f, 'Dolar başına en iyi yerleşim') })
+      capMW: cap, maxUnits: 0, noWind: noWind(), baseNuclearMW: playNucMW(), kinds: ['solar', 'wind'], onProgress: f => setOptProgress(f, 'Dolar başına en iyi yerleşim') })
       .then(o => o.add);
-  } else p = E.optimize({ budgetMW: +b, capMW: cap, nuclearMW: play.units * UNIT_MW, noWind: noWind(), onProgress: f => setOptProgress(f, 'En iyi yerleşim aranıyor') });
+  } else p = E.optimize({ budgetMW: +b, capMW: cap, nuclearMW: playNucMW(), noWind: noWind(), onProgress: f => setOptProgress(f, 'En iyi yerleşim aranıyor') });
   p.then(add => { play.add = add; setOptProgress(null); btn.disabled = false; renderPlay(); });
 }
 
@@ -469,7 +494,7 @@ function runOptimize() {
 let drawerOpen = null;
 const DRAWER_TITLE = { details: 'Ayrıntı: bu senaryonun şebekeye etkisi', rank: 'Hangi illere yatırım?', method: 'Veri ve yöntem' };
 function currentScenario() {
-  if (mode === 'play') return { add: play.add, nuclearMW: play.units * UNIT_MW };
+  if (mode === 'play') return { add: play.add, nuclearMW: playNucMW() };
   const s = chapters[chapter].scenario(); return { add: s.add, nuclearMW: s.units * UNIT_MW };
 }
 function openDrawer(kind) {
@@ -544,12 +569,18 @@ function pick(e) {
   const r = canvas.getBoundingClientRect();
   ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
-  const hit = ray.intersectObjects(pillar ? meshes.concat([pillar]) : meshes, false)[0];
+  const hit = ray.intersectObjects(meshes.concat(pillar ? [pillar] : [], EXTRA.map(e => e.mesh), EXTRA.map(e => e.base)), false)[0];
   return hit ? hit.object : null;
 }
 function showTip(o, e) {
   const tip = $('tip');
   if (!o) { tip.hidden = true; return; }
+  const ex = o.userData.site && EXTRA.find(e => e.id === o.userData.site);
+  if (ex) { tip.innerHTML = `<b>${esc(siteName(ex))}</b><div class="tr"><span>Durum</span>${esc(ex.site.status || '')}</div>` +
+    (ex.site.mw ? `<div class="tr"><span>Açıklanan güç</span>${fmtMW(ex.site.mw)} (Wikidata)</div>` : `<div class="tr"><span>Güç</span>aday saha, güç açıklanmadı</div>`) +
+    `<div class="tr"><span>Ünite</span>${fmtMW(ex.unit)}${ex.assumed ? ' · varsayım' : ''}</div>` + (play.extra[ex.id] ? `<div class="tr"><span>Senaryoda</span><em>${play.extra[ex.id]} ünite</em></div>` : '') +
+    `<em>${mode === 'play' ? 'tıkla: +1 ünite · sağ tık: −1' : 'Sen dene’de ünite eklenebilir'}</em>`;
+    tip.hidden = false; tip.style.left = Math.min(innerWidth - 240, e.clientX + 14) + 'px'; tip.style.top = Math.min(innerHeight - tip.offsetHeight - 10, e.clientY + 14) + 'px'; return; }
   tip.innerHTML = o.userData.pillar ? `<b>Akkuyu</b><div class="tr"><span>Kurulu güç</span>${fmtMW(nucMW())}</div><em>${mode === 'play' ? 'tıkla: +1 ünite (1,2 GW)' : 'nükleer, sabit üretim'}</em>` : provinceCard(o.userData.plaka);
   tip.hidden = false;
   tip.style.left = Math.min(innerWidth - 240, e.clientX + 14) + 'px'; tip.style.top = Math.min(innerHeight - tip.offsetHeight - 10, e.clientY + 14) + 'px';
@@ -566,7 +597,8 @@ canvas.addEventListener('pointerup', e => {
   const o = pick(e);
   if (e.pointerType === 'touch') showTip(o, e);
   if (!o) return;
-  if (mode !== 'play') { if (o.userData.plaka) focusProv(o.userData.plaka); return; }
+  if (mode !== 'play') { if (o.userData.plaka) focusProv(o.userData.plaka); else if (o.userData.site) { enterPlay(chapter); } return; }
+  if (o.userData.site) { const ex = EXTRA.find(x => x.id === o.userData.site); const u = play.extra[ex.id] || 0; play.extra[ex.id] = e.button === 2 ? Math.max(0, u - 1) : (u + 1) % (ex.max + 1); renderPlay(); return; }
   if (o.userData.pillar) { play.units = e.button === 2 ? Math.max(0, play.units - 1) : (play.units + 1) % (BEST.akkuyuUnits + 1); renderPlay(); return; }
   changeProv(o.userData.plaka, e.button === 2 ? -BLOCK : BLOCK);
 });
@@ -599,8 +631,8 @@ addEventListener('keydown', e => {
 });
 addEventListener('hashchange', () => { const m = location.hash.match(/bolum-(\d)/); if (m) show(+m[1] - 1, true); else if (location.hash === '#sen-dene') enterPlay(chapter); });
 document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { setKind(b.dataset.kind); renderPlay(); }));
-$('t-reset').addEventListener('click', () => { play.add = {}; play.units = 0; renderPlay(); });
-$('t-best').addEventListener('click', () => { if (!recs) return; play.add = JSON.parse(JSON.stringify(recs.max.add)); play.units = BEST.akkuyuUnits; renderPlay(); });
+$('t-reset').addEventListener('click', () => { play.add = {}; play.units = 0; play.extra = {}; renderPlay(); });
+$('t-best').addEventListener('click', () => { if (!recs) return; play.add = JSON.parse(JSON.stringify(recs.max.add)); play.units = BEST.akkuyuUnits; play.extra = {}; renderPlay(); });
 $('t-story').addEventListener('click', () => show(chapter));
 $('opt-run').addEventListener('click', runOptimize);
 const dense = $('opt-dense');
@@ -618,7 +650,7 @@ Sim.data.load().then(data => {
   gasShare = R1.byFuel.natural_gas / R1.added_mwh;
   totalCO2 = 0; for (let h = 0; h < 8760; h++) totalCO2 += D.grid.carbon_intensity_g_per_kwh[h] * D.grid.total_generation[h] / 1000; totalCO2 /= 1e6;
   computeDensity(); computePerMWh();
-  buildMap(D.geojson, D.provinces); buildPillar(akkuyu());
+  buildMap(D.geojson, D.provinces); buildPillar(akkuyu()); buildExtraSites();
   resize(); camera.position.set(...CAM.home()[0].map(v => v * 1.5)); controls.target.set(...CAM.home()[1]);
   requestAnimationFrame(frame);
   renderLayerButtons();
