@@ -74,11 +74,13 @@
       <li><b>2</b> İle tıkla: +100 MW <span class="mute">(sağ tık −100) · nükleer işaretine tıkla: +1 ünite</span></li>
       <li><b>3</b> Ya da otomatik yerleştir:
         <div class="opt-row">
-          <label>Bütçe <select id="opt-budget"><option value="5000">5 GW</option><option value="10000" selected>10 GW</option><option value="15000">15 GW</option><option value="20000">20 GW</option><option value="usd5">5 milyar $</option><option value="usd10">10 milyar $</option><option value="usd20">20 milyar $</option></select></label>
+          <span class="unit-toggle" role="group" aria-label="Bütçe birimi"><button type="button" data-unit="gw" class="on">GW</button><button type="button" data-unit="usd">milyar $</button></span>
+          <label>Bütçe <select id="opt-budget"><option value="10000" selected>10 GW</option></select></label>
           <label>İl başına üst sınır <span class="tag tag-assume">varsayım</span> <select id="opt-cap"><option value="1000">1 GW</option><option value="2000" selected>2 GW</option><option value="5000">5 GW</option><option value="0">Sınırsız</option></select></label>
           <label title="Varsayım: nüfus yoğunluğu 1.000 kişi/km² üstündeki illere rüzgâr önerilmez"><input type="checkbox" id="opt-dense"> Yoğun kentleri dahil et <span class="tag tag-assume">varsayım</span></label>
           <button type="button" id="opt-run" class="pill pill-solid">En iyi yerleşimi bul</button>
         </div>
+        <p id="opt-result" class="opt-result" hidden></p>
         <div id="opt-progress" class="opt-progress" hidden><div class="track"><div class="fill"></div></div><span></span></div>
       </li>
     </ol>

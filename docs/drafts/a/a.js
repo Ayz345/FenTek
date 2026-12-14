@@ -377,7 +377,7 @@ const chapters = [
     sideCard(recPick === 'max' ? 'En çok CO₂: yerleşim' : 'Daha az boşa giden: yerleşim', `<div class="row"><i class="sw" style="background:#e9cf9c;outline:1px solid #5fe9f2"></i><span>Seçilen il</span><i class="sw" style="background:#f3ece2"></i><span>Akkuyu ${BEST.akkuyuUnits} ünite</span></div>`,
       list, `Varsayım: il başına en çok ${fmtMW(BEST.capMW)}; İstanbul’a rüzgâr önerilmez.`, true);
     return { kicker: 'Önerimiz', title: 'Amaca göre iki öneri', value: nf1.format(r.R.avoided_mt), unit: 'Mt CO₂ / yıl', hit: true,
-      text: `Akkuyu + ${fmtMW(BEST.budgetMW)} güneş/rüzgâr. 2023 elektrik kaynaklı CO₂ içindeki payı: %${nf0.format(r.R.avoided_mt / totalCO2 * 100)}.`,
+      text: `İki önerinin ikisinde de Akkuyu 4 ünite ve ${fmtMW(BEST.budgetMW)} yeni güneş/rüzgâr var; fark, bütçenin hangi teknolojiye ve hangi illere gittiğinde. Seçili öneri 2023 elektrik kaynaklı CO₂’nin %${nf0.format(r.R.avoided_mt / totalCO2 * 100)} kadarını önler.`,
       foot: `Şebeke yoğunluğu ${nf0.format(r.R.intensity_before)} → ${nf0.format(r.R.intensity_after)} g CO₂/kWh.`, hint: '' };
   } },
   { scenario: () => ({ add: recs ? JSON.parse(JSON.stringify(recs.balanced.add)) : {}, units: BEST.akkuyuUnits, kind: 'solar' }), enter() {
@@ -407,9 +407,10 @@ function mwhCard() {
 }
 function renderRecCards() {
   if (!recs) return;
-  const card = (id, title, r, sub) => `<button type="button" class="rec ${recPick === id ? 'on' : ''}" data-rec="${id}"><span class="rec-t">${title}</span><strong>${nf1.format(r.R.avoided_mt)} Mt</strong><span class="rec-s">${sub} · fazla ${nf0.format(r.R.surplus_mwh / 1000)} GWh</span></button>`;
+  const card = (id, title, r, sub, why) => `<button type="button" class="rec ${recPick === id ? 'on' : ''}" data-rec="${id}"><span class="rec-t">${title}</span><strong>${nf1.format(r.R.avoided_mt)} Mt</strong><span class="rec-s">${sub}</span><span class="rec-w">${why}</span><span class="rec-s">Boşa giden: ${nf0.format(r.R.surplus_mwh / 1000)} GWh/yıl</span></button>`;
   const techMix = r => { const w = r.R.wind_mw, s = r.R.solar_mw; return (w ? fmtMW(w) + ' rüzgâr' : '') + (w && s ? ' + ' : '') + (s ? fmtMW(s) + ' güneş' : ''); };
-  $('recs').innerHTML = card('max', 'En çok CO₂', recs.max, techMix(recs.max)) + card('balanced', 'Daha az boşa giden', recs.balanced, techMix(recs.balanced));
+  $('recs').innerHTML = card('max', 'Amaç: en çok CO₂ düşüşü', recs.max, techMix(recs.max), 'Bütçenin tamamı CO₂’yi en çok düşüren illere gider; rüzgâr öğle ve gece aynı anda çok üretince daha fazla elektrik boşa gider.') +
+    card('balanced', 'Amaç: daha az boşa giden elektrik', recs.balanced, techMix(recs.balanced), 'Bütçenin %' + nf0.format((1 - BEST.windShareBalanced) * 100) + ' kadarı güneşe ayrılır; üretim saatlere yayılır, biraz daha az CO₂ düşer ama boşa giden elektrik azalır.');
   $('recs').hidden = false;
 }
 
@@ -486,8 +487,15 @@ function setOptProgress(f, txt) {
   const el = $('opt-progress'); if (f == null) { el.hidden = true; return; }
   el.hidden = false; el.querySelector('.fill').style.width = Math.round(f * 100) + '%'; el.querySelector('span').textContent = txt + ' %' + Math.round(f * 100);
 }
+const BUDGET_OPTS = { gw: [['5000', '5 GW'], ['10000', '10 GW'], ['15000', '15 GW'], ['20000', '20 GW']], usd: [['usd5', '5 milyar $'], ['usd10', '10 milyar $'], ['usd20', '20 milyar $']] };
+function setBudgetUnit(u) {
+  if (u === 'usd' && !costs) u = 'gw';
+  document.querySelectorAll('[data-unit]').forEach(b => b.classList.toggle('on', b.dataset.unit === u));
+  $('opt-budget').innerHTML = BUDGET_OPTS[u].map(([v, t]) => `<option value="${v}"${v === '10000' || v === 'usd10' ? ' selected' : ''}>${t}</option>`).join('');
+}
 function runOptimize() {
   const b = $('opt-budget').value, cap = +$('opt-cap').value;
+  const before = E.evaluate({ add: play.add, nuclearMW: playNucMW() });
   const btn = $('opt-run'); btn.disabled = true;
   let p;
   if (b.startsWith('usd')) {
@@ -497,7 +505,16 @@ function runOptimize() {
       capMW: cap, maxUnits: 0, noWind: noWind(), baseNuclearMW: playNucMW(), kinds: ['solar', 'wind'], onProgress: f => setOptProgress(f, 'Dolar başına en iyi yerleşim') })
       .then(o => o.add);
   } else p = E.optimize({ budgetMW: +b, capMW: cap, nuclearMW: playNucMW(), noWind: noWind(), onProgress: f => setOptProgress(f, 'En iyi yerleşim aranıyor') });
-  p.then(add => { play.add = add; setOptProgress(null); btn.disabled = false; renderPlay(); });
+  p.then(add => {
+    const oldKeys = new Set(Object.keys(play.add));
+    play.add = add; setOptProgress(null); btn.disabled = false;
+    Object.keys(add).forEach(k => { if (P[k]) { P[k].cur.h = 0.02; P[k].cur.lift = 0; } });
+    renderPlay(); moveCamera(...CAM.home(), 900);
+    const R = E.evaluate({ add, nuclearMW: playNucMW() }), n = Object.keys(add).length, changed = Object.keys(add).filter(k => !oldKeys.has(k)).length;
+    const d = R.avoided_mt - before.avoided_mt;
+    $('opt-result').textContent = `Bulunan yerleşim: ${n} il, ${nf2.format(R.avoided_mt)} Mt CO₂/yıl` + (Math.abs(d) < 0.005 ? ' · öncekiyle aynı' : ` · öncekine göre ${d > 0 ? '+' : '−'}${nf2.format(Math.abs(d))} Mt`) + (changed ? ` · ${changed} yeni il` : '');
+    $('opt-result').hidden = false;
+  });
 }
 
 /* ---------- Çekmeceler ---------- */
@@ -646,6 +663,7 @@ $('t-reset').addEventListener('click', () => { play.add = {}; play.units = 0; pl
 $('t-best').addEventListener('click', () => { if (!recs) return; play.add = JSON.parse(JSON.stringify(recs.max.add)); play.units = BEST.akkuyuUnits; play.extra = {}; renderPlay(); });
 $('t-story').addEventListener('click', () => show(chapter));
 $('opt-run').addEventListener('click', runOptimize);
+document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => setBudgetUnit(b.dataset.unit)));
 const dense = $('opt-dense');
 if (dense) dense.addEventListener('change', () => { includeDense = dense.checked; renderPlay(); });
 
@@ -653,7 +671,7 @@ if (dense) dense.addEventListener('change', () => { includeDense = dense.checked
 Sim.data.load().then(data => {
   D = data; E.init(D);
   const b = $('badge');
-  if (D.isMock) { b.textContent = 'ÖRNEK VERİ: gerçek sonuç değildir'; b.classList.add('is-mock'); } else b.textContent = '2023 şebeke verisi · model tahmini';
+  if (D.isMock) { b.textContent = 'ÖRNEK VERİ: gerçek sonuç değildir'; b.classList.add('is-mock'); } else { b.textContent = ''; b.hidden = true; }
   margS = Array.from(E.marginal('solar')); margW = Array.from(E.marginal('wind'));
   R0 = E.evaluate({ add: {}, nuclearMW: 0 });
   Rn = E.evaluate({ add: {}, nuclearMW: nucMW() });
@@ -670,6 +688,9 @@ Sim.data.load().then(data => {
   const m = location.hash.match(/bolum-(\d)/);
   if (location.hash === '#sen-dene') enterPlay(0); else show(m ? +m[1] - 1 : 0, true);
   setTimeout(() => $('loader').classList.add('done'), 300);
+  setTimeout(() => { $('loader').hidden = true; }, 1200);
+  canvas.addEventListener('webglcontextlost', ev => { ev.preventDefault(); const l = $('loader'); l.hidden = false; l.classList.remove('done');
+    l.innerHTML = '<div class="nogl"><b>3B harita bu tarayıcıda durdu.</b><br>Sayfayı yenile ya da <a href="' + (window.KLASIK_URL || '../../klasik/') + '">klasik görünümü aç →</a></div>'; });
   // Maliyet ve il enerji verisi (isteğe bağlı)
   fetch((window.SIM_DATA_BASE || 'data/') + 'costs.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(c => {
     const T = c && c.technologies;
@@ -681,7 +702,8 @@ Sim.data.load().then(data => {
       const RW = { avoided_mt: windY }, RN = E.evaluate({ add: {}, nuclearMW: mwN });
       lens = { windY: RW.avoided_mt, nucY: RN.avoided_mt, windL: RW.avoided_mt * (T.wind.lifetime_years || 0), nucL: RN.avoided_mt * (T.nuclear.lifetime_years || 0) };
       if (mode === 'story' && chapter === 3) show(3, true);
-    } else document.querySelectorAll('#opt-budget option[value^="usd"]').forEach(o => o.remove());
+    } else { const u = document.querySelector('[data-unit="usd"]'); if (u) u.hidden = true; }
+    setBudgetUnit('gw');
   });
   fetch((window.SIM_DATA_BASE || 'data/') + 'model_metrics.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { metrics = j; if (j && mode === 'story' && chapter === 0) show(0, true); });
   fetch((window.SIM_DATA_BASE || 'data/') + 'province_energy.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
