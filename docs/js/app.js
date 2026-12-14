@@ -8,6 +8,7 @@
   var BEST = { budgetMW: 10000, nuclearUnits: 0 };
   var UNIT_MW = 1200;   // Akkuyu ünitesi (4 × 1200 = 4800 MW, Wikidata)
   var BLOCK_MW = 100;
+  var CAP_MW = 2000;    // optimizasyonda il + teknoloji başına üst sınır (varsayım: iletim kısıtı modellenmediği için yığılmayı önler)
 
   var D = null;
   var state = { add: {}, nuclearUnits: 0, layer: 'solar', showSites: true, selected: null };
@@ -159,8 +160,8 @@
   /* ---------- Kontroller ---------- */
   function setProgress(frac, text) {
     var el = $('progress'); if (!el) return;
-    if (frac == null) { el.hidden = true; return; }
-    el.hidden = false;
+    if (frac == null) { el.hidden = true; el.style.display = 'none'; return; }
+    el.hidden = false; el.style.display = '';
     var fill = el.querySelector('.opt-progress-fill'); if (fill) fill.style.width = Math.round(frac * 100) + '%';
     var t = el.querySelector('.opt-progress-text'); if (t) t.textContent = text || ('Hesaplanıyor… %' + Math.round(frac * 100));
   }
@@ -180,7 +181,7 @@
     if (busy) return Promise.resolve(null);
     setBusy(true);
     setProgress(0, label + ' %0');
-    return Sim.engine.optimize({ budgetMW: budget, blockMW: BLOCK_MW, nuclearMW: nuclearUnits * UNIT_MW,
+    return Sim.engine.optimize({ budgetMW: budget, blockMW: BLOCK_MW, capMW: CAP_MW, nuclearMW: nuclearUnits * UNIT_MW,
       onProgress: function (f) { setProgress(f, label + ' %' + Math.round(f * 100)); } })
       .then(function (add) { setBusy(false); setProgress(null); return add; });
   }
@@ -246,6 +247,22 @@
     renderProvincePanel();
   }
 
+  /* ---------- Doğrulama görselleri (docs/img, veri oturumunun çıktısı) ---------- */
+  var IMAGES = [
+    { src: 'img/gunluk_uretim_2023.png', cap: '2023 ortalama gün: kaynak bazında saatlik üretim (EPİAŞ verisinin Kaggle derlemesi; güneş yalnızca lisanslı)' },
+    { src: 'img/karbon_yogunlugu_2023.png', cap: '2023 saatlik karbon yoğunluğu ve kalan yük; aylık ortalama yoğunluk (baca CO₂, IPCC 2006 katsayıları)' }
+  ];
+  function renderImages() {
+    var el = $('validation-images'); if (!el) return;
+    var html = '';
+    IMAGES.forEach(function (im) {
+      html += '<figure class="val-fig" style="margin:0;min-width:0;max-width:100%"><img style="display:block;max-width:100%;height:auto" src="' + im.src + '" alt="' + esc(im.cap) + '" loading="lazy" onerror="this.closest(\'figure\').remove()">' +
+        '<figcaption>' + esc(im.cap) + '</figcaption></figure>';
+    });
+    el.innerHTML = html;
+    el.hidden = false;
+  }
+
   /* ---------- Başlat ---------- */
   function start() {
     Sim.data.load().then(function (data) {
@@ -254,6 +271,7 @@
       renderBadge();
       if (Sim.map) Sim.map.init($('map'), { geojson: D.geojson, provinces: D.provinces, onSelect: selectProvince });
       bind();
+      renderImages();
       var br = $('budget-range'); if (br) br.value = BEST.budgetMW;
       syncBudgetUI(); syncNuclearUI();
       renderResults();
@@ -273,7 +291,7 @@
     });
   }
 
-  Sim.app = { start: start, BEST: BEST, state: state, best: best };
+  Sim.app = { start: start, BEST: BEST, CAP_MW: CAP_MW, state: state, best: best };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })(window);

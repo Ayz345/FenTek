@@ -1,4 +1,6 @@
-# docs/data şeması (v1)
+# docs/data şeması (v1.1)
+
+v1.1: `model_metrics.json` eklendi (bölüm 6). Diğer dosyalar v1 ile aynıdır.
 
 Üreten: `scripts/build_model.py` (veri/model oturumu). Site bu dosyaları yalnızca okur.
 Şema değişirse sürüm numarası artar ve site oturumuna haber verilir.
@@ -136,6 +138,29 @@ Her özelliğin `properties` alanı:
 Koordinatlar boyut için 3 ondalığa yuvarlanmıştır.
 
 ---
+
+## 6. `model_metrics.json` (v1.1'de eklendi)
+
+"Model doğrulama" bölümü için. Kaynak anahtarları: `natural_gas`, `coal_imported`, `lignite`, `hard` (taş kömürü + asfaltit), `hydro_dam`, `international`, `fuel_oil`.
+```json
+{
+  "level_test_2023": { "<kaynak>": { "MAE_MWh", "R2", "mean_2023_MWh", "std_2023_MWh", "mean_train_MWh", "MAE_pct_of_mean" } },
+  "marginal_shares_2023": {
+    "tum" | "gece_0_6" | "gunduz_7_17" | "aksam_18_23": {
+      "shares": { "<kaynak>": { "empirical", "model", "model_normalized", "diff_pts" } },
+      "sum_empirical", "sum_model", "n_hours"
+    }
+  },
+  "marginal_shares_2023_alt_empirical": {
+    "daily_mean_diffs": { "<kaynak>": pay },
+    "anomaly_from_month_hour_mean": { "<kaynak>": pay }
+  },
+  "large_deviations_gt15pts": ["metin", ...],
+  "notes_tr": ["metin", ...]
+}
+```
+- Paylar 0..1 arasındadır, `diff_pts` puan cinsindendir.
+- Önerilen tablo: satırlar kaynak; sütunlar `empirical` (saatlik fark), `daily_mean_diffs`, `anomaly_from_month_hour_mean` ve `model_normalized`.
 
 ## Atıf (sitede gösterilmeli)
 Open-Meteo (CC BY 4.0, ERA5 yeniden analiz; Copernicus), EPİAŞ verisinin Kaggle derlemesi, geoBoundaries/OpenStreetMap (CC BY-SA), Ember (CC BY 4.0), IPCC AR5 WGIII Ek III. Ayrıntı: `VERI_KAYNAKLARI.md`.

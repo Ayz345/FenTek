@@ -36,11 +36,25 @@ def call(lat, lon, **extra):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     provs = list(csv.DictReader(open(ROOT / "data" / "raw" / "provinces.csv", encoding="utf-8")))
-    raw, rows = {}, []
-    for p in provs:
-        h = call(p["lat"], p["lon"], angle=0, aspect=0)
-        o = call(p["lat"], p["lon"], optimalangles=1)
+    rawp = OUT / "pvgis_raw.json"
+    raw = json.loads(rawp.read_text(encoding="utf-8")) if rawp.exists() else {}
+    for p in provs:  # kaldığı yerden devam; her ilden sonra kaydet
+        if p["plaka"] in raw:
+            continue
+        try:
+            h = call(p["lat"], p["lon"], angle=0, aspect=0)
+            o = call(p["lat"], p["lon"], optimalangles=1)
+        except RuntimeError as e:
+            print(p["plaka"], "atlandi:", e, flush=True)
+            continue
         raw[p["plaka"]] = {"horizontal": h, "optimal": o}
+        rawp.write_text(json.dumps(raw), encoding="utf-8")
+        time.sleep(0.25)
+    rows = []
+    for p in provs:
+        if p["plaka"] not in raw:
+            continue
+        h, o = raw[p["plaka"]]["horizontal"], raw[p["plaka"]]["optimal"]
         eh = h["outputs"]["totals"]["fixed"]["E_y"]
         eo = o["outputs"]["totals"]["fixed"]["E_y"]
         mo = o["inputs"]["mounting_system"]["fixed"]
@@ -55,8 +69,6 @@ def main():
             "radiation_db": o["inputs"]["meteo_data"]["radiation_db"],
             "years": f'{o["inputs"]["meteo_data"]["year_min"]}-{o["inputs"]["meteo_data"]["year_max"]}',
         })
-        time.sleep(0.25)
-    (OUT / "pvgis_raw.json").write_text(json.dumps(raw), encoding="utf-8")
     with open(OUT / "pvgis_yearly.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()

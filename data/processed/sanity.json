@@ -1,11 +1,11 @@
 {
- "ci_2023_mean_g_per_kwh_hourly_avg": 459.6,
- "ci_2023_annual_g_per_kwh": 458.4,
+ "ci_2023_mean_g_per_kwh_hourly_avg": 461.1,
+ "ci_2023_annual_g_per_kwh": 460.0,
  "ember_2023_g_per_kwh": 494.9,
- "fossil_co2_2023_Mt": 140.14,
- "marginal_mean_t_per_mwh": 0.442,
+ "fossil_co2_2023_Mt": 140.61,
+ "marginal_mean_t_per_mwh": 0.445,
  "const_4800MW": {
-  "avoided_MtCO2": 19.88,
+  "avoided_MtCO2": 20.0,
   "TWh_added": 42.05,
   "natural_gas_mwh": 25.48,
   "coal_imported_mwh": 7.95,
@@ -16,86 +16,86 @@
   "surplus_mwh": 0.17
  },
  "surplus_onset_const_MW": 3000,
- "nuclear_1MW_tco2": 3485.9,
+ "nuclear_1MW_tco2": 3509.5,
  "best_solar": [
   {
    "il": "Van",
    "cf_solar": 0.1761,
-   "tco2_per_mw_solar": 663.8
+   "tco2_per_mw_solar": 668.2
   },
   {
    "il": "Hakkari",
    "cf_solar": 0.1758,
-   "tco2_per_mw_solar": 663.1
+   "tco2_per_mw_solar": 667.5
   },
   {
    "il": "Karaman",
    "cf_solar": 0.1743,
-   "tco2_per_mw_solar": 645.4
+   "tco2_per_mw_solar": 649.8
   },
   {
    "il": "Niğde",
    "cf_solar": 0.1732,
-   "tco2_per_mw_solar": 643.1
+   "tco2_per_mw_solar": 647.4
   },
   {
    "il": "Mardin",
    "cf_solar": 0.1706,
-   "tco2_per_mw_solar": 641.5
+   "tco2_per_mw_solar": 645.8
   }
  ],
  "worst_solar": [
   {
    "il": "Rize",
    "cf_solar": 0.1272,
-   "tco2_per_mw_solar": 478.7
+   "tco2_per_mw_solar": 481.9
   },
   {
    "il": "Kocaeli",
    "cf_solar": 0.1329,
-   "tco2_per_mw_solar": 487.6
+   "tco2_per_mw_solar": 490.9
   },
   {
    "il": "Sakarya",
    "cf_solar": 0.1338,
-   "tco2_per_mw_solar": 491.1
+   "tco2_per_mw_solar": 494.4
   },
   {
    "il": "Trabzon",
    "cf_solar": 0.1309,
-   "tco2_per_mw_solar": 491.6
+   "tco2_per_mw_solar": 494.9
   },
   {
    "il": "Yalova",
    "cf_solar": 0.1338,
-   "tco2_per_mw_solar": 491.7
+   "tco2_per_mw_solar": 494.9
   }
  ],
  "best_wind": [
   {
    "il": "Çanakkale",
    "cf_wind": 0.2631,
-   "tco2_per_mw_wind": 1067.6
+   "tco2_per_mw_wind": 1074.6
   },
   {
    "il": "İstanbul",
    "cf_wind": 0.2338,
-   "tco2_per_mw_wind": 941.0
+   "tco2_per_mw_wind": 947.2
   },
   {
    "il": "Tekirdağ",
    "cf_wind": 0.1975,
-   "tco2_per_mw_wind": 797.5
+   "tco2_per_mw_wind": 802.8
   },
   {
    "il": "Kırklareli",
    "cf_wind": 0.1818,
-   "tco2_per_mw_wind": 734.0
+   "tco2_per_mw_wind": 738.8
   },
   {
    "il": "Sinop",
    "cf_wind": 0.1581,
-   "tco2_per_mw_wind": 620.6
+   "tco2_per_mw_wind": 624.7
   }
  ],
  "worst_wind": [
@@ -107,22 +107,22 @@
   {
    "il": "Iğdır",
    "cf_wind": 0.0042,
-   "tco2_per_mw_wind": 15.8
+   "tco2_per_mw_wind": 15.9
   },
   {
    "il": "Hakkari",
    "cf_wind": 0.0042,
-   "tco2_per_mw_wind": 15.9
+   "tco2_per_mw_wind": 16.0
   },
   {
    "il": "Tunceli",
    "cf_wind": 0.0048,
-   "tco2_per_mw_wind": 18.8
+   "tco2_per_mw_wind": 18.9
   },
   {
    "il": "Karabük",
    "cf_wind": 0.0049,
-   "tco2_per_mw_wind": 19.8
+   "tco2_per_mw_wind": 19.9
   }
  ],
  "quant_err_co2_t_max": 0.108,

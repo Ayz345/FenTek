@@ -12,9 +12,9 @@
   {
    "key": "avoided_co2_t",
    "unit": "tCO2/h",
-   "scale": 0.21547551458070224,
+   "scale": 0.21665676444326545,
    "label_tr": "Önlenen CO2",
-   "max": 14005.91
+   "max": 14082.69
   },
   {
    "key": "natural_gas_mwh",
@@ -67,11 +67,11 @@
   }
  ],
  "emission_factors_t_per_mwh": {
-  "natural_gas": 0.4,
-  "coal_imported": 0.87,
-  "lignite": 1.1,
-  "hard": 1.006,
-  "fuel_oil": 0.8,
+  "natural_gas": 0.4039,
+  "coal_imported": 0.8732,
+  "lignite": 1.1018,
+  "hard": 0.9893,
+  "fuel_oil": 0.7961,
   "international": 0.0,
   "hydro_dam": 0.0
  },

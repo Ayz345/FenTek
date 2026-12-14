@@ -107,21 +107,73 @@ def main():
           "hard": ef_hard, "fuel_oil": ef["fuel_oil"], "international": 0.0, "hydro_dam": 0.0}
 
     # --- 1) sınama: 2018-2022 eğit, 2023 test
-    tr, te = d[d.year <= 2022], d[d.year == 2023]
-    metrics = {}
+    tr, te = d[d.year <= 2022], d[d.year == 2023].reset_index(drop=True)
+    level, train_models = {}, {}
     for s in DISP:
         m = fit(tr, s)
+        train_models[s] = m
         p = m.predict(te[FEATS].to_numpy(float))
         y = te[s].to_numpy(float)
-        metrics[s] = {"MAE_MWh": round(float(mean_absolute_error(y, p)), 1),
-                      "R2": round(float(r2_score(y, p)), 3),
-                      "mean_2023_MWh": round(float(y.mean()), 1),
-                      "MAE_pct_of_mean": round(float(mean_absolute_error(y, p) / max(abs(y.mean()), 1) * 100), 1)}
-    sum_pred_err = None
-    metrics["_not"] = ("Eğitim 2018-2022, test 2023. Karşı-olgu için modeller 2018-2023'ün tamamıyla "
-                       "yeniden eğitildi. Fiyat girdi değil. L üzerinde monoton artan kısıt.")
+        level[s] = {"MAE_MWh": round(float(mean_absolute_error(y, p)), 1),
+                    "R2": round(float(r2_score(y, p)), 3),
+                    "mean_2023_MWh": round(float(y.mean()), 1),
+                    "std_2023_MWh": round(float(y.std()), 1),
+                    "mean_train_MWh": round(float(tr[s].mean()), 1),
+                    "MAE_pct_of_mean": round(float(mean_absolute_error(y, p) / max(abs(y.mean()), 1) * 100), 1)}
+
+    # --- 1b) değişim bazlı doğrulama: marjinal paylar
+    slices = {"tum": (0, 23), "gece_0_6": (0, 6), "gunduz_7_17": (7, 17), "aksam_18_23": (18, 23)}
+    dL = te["L"].diff().to_numpy()
+    hr = te["hour"].to_numpy()
+    X = te[FEATS].to_numpy(float)
+    Xm = X.copy(); Xm[:, 0] -= STEP
+    mdiff = {s: (train_models[s].predict(X) - train_models[s].predict(Xm)) / STEP for s in DISP}
+    change = {}
+    for name, (a, z) in slices.items():
+        msk_e = (hr >= a) & (hr <= z) & ~np.isnan(dL)
+        msk_m = (hr >= a) & (hr <= z)
+        rows = {}
+        x = dL[msk_e]
+        for s in DISP:
+            y = te[s].diff().to_numpy()[msk_e]
+            slope = float(np.cov(y, x)[0, 1] / np.var(x, ddof=1))
+            rows[s] = {"empirical": round(slope, 3), "model": round(float(mdiff[s][msk_m].mean()), 3)}
+        se = sum(r["empirical"] for r in rows.values()); sm = sum(r["model"] for r in rows.values())
+        for s in DISP:  # model payını toplamı 1'e normalize (karşı-olguda da öyle)
+            rows[s]["model_normalized"] = round(rows[s]["model"] / sm, 3) if sm > 0 else None
+            rows[s]["diff_pts"] = round((rows[s]["model_normalized"] - rows[s]["empirical"]) * 100, 1) if sm > 0 else None
+        change[name] = {"shares": rows, "sum_empirical": round(se, 3), "sum_model": round(sm, 3),
+                        "n_hours": int(msk_e.sum())}
+    # alternatif ampirik ölçüler: gün içi rampayı ayıklayan iki yol
+    def slopes(df):
+        return {s: round(float(np.cov(df[s], df["L"])[0, 1] / np.var(df["L"], ddof=1)), 3) for s in DISP}
+    day = te.set_index("t")[DISP + ["L"]].resample("D").mean().diff().dropna()
+    k = te["month"] * 100 + te["hour"]
+    anom = te[DISP + ["L"]] - te.groupby(k)[DISP + ["L"]].transform("mean")
+    alt_emp = {"daily_mean_diffs": slopes(day), "anomaly_from_month_hour_mean": slopes(anom)}
+    flags = [f"{sl}: {s} {r['diff_pts']:+.1f} puan" for sl, v in change.items()
+             for s, r in v["shares"].items() if r["diff_pts"] is not None and abs(r["diff_pts"]) > 15]
+    metrics = {
+        "level_test_2023": level,
+        "marginal_shares_2023": change,
+        "marginal_shares_2023_alt_empirical": alt_emp,
+        "large_deviations_gt15pts": flags,
+        "notes_tr": [
+            "Eğitim 2018-2022, test 2023. Karşı-olgu için modeller 2018-2023'ün tamamıyla yeniden eğitildi. Fiyat girdi değil; L üzerinde monoton artan kısıt.",
+            "Düzey R2 kömür ve ithalatta düşük: bu kaynaklar dar bantta neredeyse sabit çalışıyor (küçük std) ve 2023 ortalaması eğitim yıllarından kaydı (mean_train vs mean_2023); küçük varyansta küçük bir düzey kayması R2'yi negatife iter.",
+            "Ampirik pay: 2023 saatlik farklarında Δkaynak'ın ΔL üzerine eğimi (toplam = 1, çünkü ayarlanabilirlerin toplamı L'ye eşit). Saatten saate değişim günlük rampayı da içerir; model payı ise saat/ay sabitken L'nin 1 GW azalmasına tepkidir. İkisi aynı şeyi ölçmez, yön ve büyüklük kıyası içindir.",
+            "Alternatif ampirik paylar gün içi rampayı ayıklar: (a) günlük ortalamaların günden güne farkı, (b) aynı ay-saat ortalamasından sapma. Saatlik farkta barajlı hidronun payı yüksek çıkar, çünkü gün içi puantı hidro takip eder; günlük ve sapma ölçülerinde gaz payı artar, hidro payı düşer.",
+            "Model payı: 2018-2022 modelinde [f(L) − f(L − 1000 MW)] / 1000, 2023 saatleri ortalaması; model_normalized toplamı 1'e ölçeklenmiş halidir.",
+        ],
+    }
     (PROC / "model_metrics.json").write_text(json.dumps(metrics, indent=1, ensure_ascii=False), encoding="utf-8")
-    print("metrikler:", json.dumps({k: v for k, v in metrics.items() if k != "_not"}, ensure_ascii=False))
+    (DD / "model_metrics.json").write_text(json.dumps(metrics, indent=1, ensure_ascii=False), encoding="utf-8")
+    print("duzey:", json.dumps(level, ensure_ascii=False))
+    for sl, v in change.items():
+        print(sl, "toplam emp/model:", v["sum_empirical"], v["sum_model"])
+        for s, r in v["shares"].items():
+            print(f"   {s:14s} emp {r['empirical']:+.3f}  model {r['model']:+.3f}  norm {r['model_normalized']}  fark {r['diff_pts']}")
+    print("15 puandan buyuk sapma:", flags or "yok")
 
     # --- 2) karşı-olgu (tam veriyle eğitilmiş modeller, 2023 temel)
     models = {s: fit(d, s) for s in DISP}

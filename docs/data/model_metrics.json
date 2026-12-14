@@ -1,0 +1,293 @@
+{
+ "level_test_2023": {
+  "natural_gas": {
+   "MAE_MWh": 1423.0,
+   "R2": 0.797,
+   "mean_2023_MWh": 7600.1,
+   "std_2023_MWh": 3988.2,
+   "mean_train_MWh": 8950.5,
+   "MAE_pct_of_mean": 18.7
+  },
+  "coal_imported": {
+   "MAE_MWh": 1340.2,
+   "R2": 0.12,
+   "mean_2023_MWh": 8192.2,
+   "std_2023_MWh": 1714.6,
+   "mean_train_MWh": 6916.2,
+   "MAE_pct_of_mean": 16.4
+  },
+  "lignite": {
+   "MAE_MWh": 550.9,
+   "R2": -0.52,
+   "mean_2023_MWh": 4643.2,
+   "std_2023_MWh": 557.2,
+   "mean_train_MWh": 4953.3,
+   "MAE_pct_of_mean": 11.9
+  },
+  "hard": {
+   "MAE_MWh": 118.4,
+   "R2": -0.822,
+   "mean_2023_MWh": 655.2,
+   "std_2023_MWh": 103.4,
+   "mean_train_MWh": 650.2,
+   "MAE_pct_of_mean": 18.1
+  },
+  "hydro_dam": {
+   "MAE_MWh": 1531.1,
+   "R2": 0.238,
+   "mean_2023_MWh": 5044.8,
+   "std_2023_MWh": 2357.6,
+   "mean_train_MWh": 5728.2,
+   "MAE_pct_of_mean": 30.3
+  },
+  "international": {
+   "MAE_MWh": 320.5,
+   "R2": -1.116,
+   "mean_2023_MWh": 447.5,
+   "std_2023_MWh": 291.4,
+   "mean_train_MWh": -25.9,
+   "MAE_pct_of_mean": 71.6
+  },
+  "fuel_oil": {
+   "MAE_MWh": 15.7,
+   "R2": -0.35,
+   "mean_2023_MWh": 80.0,
+   "std_2023_MWh": 18.3,
+   "mean_train_MWh": 84.5,
+   "MAE_pct_of_mean": 19.6
+  }
+ },
+ "marginal_shares_2023": {
+  "tum": {
+   "shares": {
+    "natural_gas": {
+     "empirical": 0.464,
+     "model": 0.658,
+     "model_normalized": 0.616,
+     "diff_pts": 15.2
+    },
+    "coal_imported": {
+     "empirical": 0.104,
+     "model": 0.175,
+     "model_normalized": 0.164,
+     "diff_pts": 6.0
+    },
+    "lignite": {
+     "empirical": 0.019,
+     "model": 0.039,
+     "model_normalized": 0.037,
+     "diff_pts": 1.8
+    },
+    "hard": {
+     "empirical": 0.001,
+     "model": 0.005,
+     "model_normalized": 0.005,
+     "diff_pts": 0.4
+    },
+    "hydro_dam": {
+     "empirical": 0.412,
+     "model": 0.183,
+     "model_normalized": 0.171,
+     "diff_pts": -24.1
+    },
+    "international": {
+     "empirical": -0.0,
+     "model": 0.007,
+     "model_normalized": 0.007,
+     "diff_pts": 0.7
+    },
+    "fuel_oil": {
+     "empirical": 0.0,
+     "model": 0.001,
+     "model_normalized": 0.001,
+     "diff_pts": 0.1
+    }
+   },
+   "sum_empirical": 1.0,
+   "sum_model": 1.068,
+   "n_hours": 8759
+  },
+  "gece_0_6": {
+   "shares": {
+    "natural_gas": {
+     "empirical": 0.446,
+     "model": 0.696,
+     "model_normalized": 0.638,
+     "diff_pts": 19.2
+    },
+    "coal_imported": {
+     "empirical": 0.162,
+     "model": 0.237,
+     "model_normalized": 0.217,
+     "diff_pts": 5.5
+    },
+    "lignite": {
+     "empirical": 0.052,
+     "model": 0.046,
+     "model_normalized": 0.042,
+     "diff_pts": -1.0
+    },
+    "hard": {
+     "empirical": 0.002,
+     "model": 0.006,
+     "model_normalized": 0.005,
+     "diff_pts": 0.3
+    },
+    "hydro_dam": {
+     "empirical": 0.372,
+     "model": 0.096,
+     "model_normalized": 0.088,
+     "diff_pts": -28.4
+    },
+    "international": {
+     "empirical": -0.034,
+     "model": 0.009,
+     "model_normalized": 0.008,
+     "diff_pts": 4.2
+    },
+    "fuel_oil": {
+     "empirical": 0.001,
+     "model": 0.001,
+     "model_normalized": 0.001,
+     "diff_pts": 0.0
+    }
+   },
+   "sum_empirical": 1.001,
+   "sum_model": 1.091,
+   "n_hours": 2554
+  },
+  "gunduz_7_17": {
+   "shares": {
+    "natural_gas": {
+     "empirical": 0.51,
+     "model": 0.638,
+     "model_normalized": 0.609,
+     "diff_pts": 9.9
+    },
+    "coal_imported": {
+     "empirical": 0.129,
+     "model": 0.161,
+     "model_normalized": 0.154,
+     "diff_pts": 2.5
+    },
+    "lignite": {
+     "empirical": 0.017,
+     "model": 0.037,
+     "model_normalized": 0.035,
+     "diff_pts": 1.8
+    },
+    "hard": {
+     "empirical": 0.001,
+     "model": 0.005,
+     "model_normalized": 0.005,
+     "diff_pts": 0.4
+    },
+    "hydro_dam": {
+     "empirical": 0.34,
+     "model": 0.201,
+     "model_normalized": 0.192,
+     "diff_pts": -14.8
+    },
+    "international": {
+     "empirical": 0.003,
+     "model": 0.005,
+     "model_normalized": 0.005,
+     "diff_pts": 0.2
+    },
+    "fuel_oil": {
+     "empirical": 0.0,
+     "model": 0.0,
+     "model_normalized": 0.0,
+     "diff_pts": 0.0
+    }
+   },
+   "sum_empirical": 1.0,
+   "sum_model": 1.047,
+   "n_hours": 4015
+  },
+  "aksam_18_23": {
+   "shares": {
+    "natural_gas": {
+     "empirical": 0.416,
+     "model": 0.652,
+     "model_normalized": 0.608,
+     "diff_pts": 19.2
+    },
+    "coal_imported": {
+     "empirical": 0.094,
+     "model": 0.127,
+     "model_normalized": 0.118,
+     "diff_pts": 2.4
+    },
+    "lignite": {
+     "empirical": 0.03,
+     "model": 0.032,
+     "model_normalized": 0.03,
+     "diff_pts": 0.0
+    },
+    "hard": {
+     "empirical": 0.001,
+     "model": 0.006,
+     "model_normalized": 0.006,
+     "diff_pts": 0.5
+    },
+    "hydro_dam": {
+     "empirical": 0.435,
+     "model": 0.25,
+     "model_normalized": 0.233,
+     "diff_pts": -20.2
+    },
+    "international": {
+     "empirical": 0.023,
+     "model": 0.006,
+     "model_normalized": 0.006,
+     "diff_pts": -1.7
+    },
+    "fuel_oil": {
+     "empirical": 0.0,
+     "model": 0.0,
+     "model_normalized": 0.0,
+     "diff_pts": 0.0
+    }
+   },
+   "sum_empirical": 0.999,
+   "sum_model": 1.073,
+   "n_hours": 2190
+  }
+ },
+ "marginal_shares_2023_alt_empirical": {
+  "daily_mean_diffs": {
+   "natural_gas": 0.732,
+   "coal_imported": 0.161,
+   "lignite": 0.014,
+   "hard": 0.005,
+   "hydro_dam": 0.084,
+   "international": 0.004,
+   "fuel_oil": 0.0
+  },
+  "anomaly_from_month_hour_mean": {
+   "natural_gas": 0.707,
+   "coal_imported": 0.162,
+   "lignite": 0.032,
+   "hard": 0.007,
+   "hydro_dam": 0.086,
+   "international": 0.006,
+   "fuel_oil": 0.0
+  }
+ },
+ "large_deviations_gt15pts": [
+  "tum: natural_gas +15.2 puan",
+  "tum: hydro_dam -24.1 puan",
+  "gece_0_6: natural_gas +19.2 puan",
+  "gece_0_6: hydro_dam -28.4 puan",
+  "aksam_18_23: natural_gas +19.2 puan",
+  "aksam_18_23: hydro_dam -20.2 puan"
+ ],
+ "notes_tr": [
+  "Eğitim 2018-2022, test 2023. Karşı-olgu için modeller 2018-2023'ün tamamıyla yeniden eğitildi. Fiyat girdi değil; L üzerinde monoton artan kısıt.",
+  "Düzey R2 kömür ve ithalatta düşük: bu kaynaklar dar bantta neredeyse sabit çalışıyor (küçük std) ve 2023 ortalaması eğitim yıllarından kaydı (mean_train vs mean_2023); küçük varyansta küçük bir düzey kayması R2'yi negatife iter.",
+  "Ampirik pay: 2023 saatlik farklarında Δkaynak'ın ΔL üzerine eğimi (toplam = 1, çünkü ayarlanabilirlerin toplamı L'ye eşit). Saatten saate değişim günlük rampayı da içerir; model payı ise saat/ay sabitken L'nin 1 GW azalmasına tepkidir. İkisi aynı şeyi ölçmez, yön ve büyüklük kıyası içindir.",
+  "Alternatif ampirik paylar gün içi rampayı ayıklar: (a) günlük ortalamaların günden güne farkı, (b) aynı ay-saat ortalamasından sapma. Saatlik farkta barajlı hidronun payı yüksek çıkar, çünkü gün içi puantı hidro takip eder; günlük ve sapma ölçülerinde gaz payı artar, hidro payı düşer.",
+  "Model payı: 2018-2022 modelinde [f(L) − f(L − 1000 MW)] / 1000, 2023 saatleri ortalaması; model_normalized toplamı 1'e ölçeklenmiş halidir."
+ ]
+}
