@@ -237,6 +237,7 @@ const LAYERS = [
   { id: 'percap', label: 'Kişi başı tüketim', unit: 'kWh / kişi', values: () => penergy.map(p => p && p.per_capita_kwh), ok: () => penergy && penergy.some(p => p && p.per_capita_kwh != null) },
   { id: 'gap', label: 'Tüketim − üretim', unit: 'GWh / yıl (+ açık, − fazla)', diverging: true, values: () => penergy.map(p => p && p.consumption_minus_generation_mwh != null ? p.consumption_minus_generation_mwh / 1000 : null), ok: () => penergy && penergy.some(p => p && p.consumption_minus_generation_mwh != null) },
   { id: 'unlic', label: 'Lisanssız yenilenebilir kurulu güç', unit: 'MW (yalnız lisanssız santraller)', values: () => penergy.map(p => p && p.unlicensed_renewable_capacity_mw != null ? p.unlicensed_renewable_capacity_mw : null), ok: () => penergy && penergy.some(p => p && p.unlicensed_renewable_capacity_mw != null) },
+  { id: 'ct', label: 'İldeki fosil santrallerin emisyonu (Climate TRACE)', unit: 'Mt CO₂e (20 yıl) · 2025', values: () => penergy.map(p => p && p.ct_emissions_mtco2e20_plants_in_province != null ? p.ct_emissions_mtco2e20_plants_in_province : null), ok: () => penergy && penergy.some(p => p && p.ct_emissions_mtco2e20_plants_in_province != null) },
   { id: 'share', label: 'Yerel yenilenebilir / tüketim', unit: '%', note: true, values: () => penergy.map(p => p && p.renewable_generation_mwh != null && p.consumption_mwh ? p.renewable_generation_mwh / p.consumption_mwh * 100 : null), ok: () => penergy && penergy.some(p => p && p.renewable_generation_mwh != null && p.consumption_mwh) }
 ];
 const GRID_NOTE = 'Elektrik ulusal şebekede dolaşır; bir ilin tükettiği elektrik o ilde üretilenle sınırlı değildir. Bu oran yerel üretimin tüketime oranıdır, ilin “temizliği” değildir.';
@@ -265,7 +266,7 @@ function applyLayer(id) {
   sideCard(L.label + ' haritası', rampLegend(fmtVal(Math.min(...vs), L), fmtVal(Math.max(...vs), L), L.unit) + (L.color ? '<div class="row"><i class="sw" style="background:#8fb8b4"></i><span>rüzgâr</span><i class="sw" style="background:#cfa86a"></i><span>güneş</span></div>' : '') +
     (L.diverging ? '<div class="row"><i class="sw" style="background:#cfa86a"></i><span>tüketim üretimden fazla</span><i class="sw" style="background:#8fb8b4"></i><span>üretim tüketimden fazla</span></div>' : ''),
     t5.map(t => ({ plaka: t.plaka, v: Math.abs(t.v), txt: (L.diverging && t.v < 0 ? '−' : '') + fmtVal(Math.abs(t.v), L) })),
-    ['cons', 'percap', 'share', 'gap', 'unlic'].includes(L.id) && penergyMeta ? [penergyMeta.model_year_note_tr].concat(penergyMeta.note_tr || []).filter(Boolean).join(' ') + (penergyMeta.source_tr ? ' Kaynak: ' + penergyMeta.source_tr : '') : (L.note ? GRID_NOTE : (L.id === 'wind' ? windNote() : '')));
+    ['cons', 'percap', 'share', 'gap', 'unlic', 'ct'].includes(L.id) && penergyMeta ? (L.id === 'ct' ? [].concat(penergyMeta.note_tr || []).filter(n => /Climate TRACE|CO2e|BULUNAN|bulunan/.test(n)).map(n => n.replace(/^ct_\* alanları:\s*/, '').replace(/^ct_\* emisyonları/, 'Emisyonlar').replace(/^ct_emissions:\s*/, 'Emisyon: ')).concat(['Atıf: Climate TRACE (CC BY 4.0).']) : [penergyMeta.model_year_note_tr].concat(penergyMeta.note_tr || [])).filter(Boolean).join(' ') + (penergyMeta.source_tr ? ' Kaynak: ' + penergyMeta.source_tr : '') : (L.note ? GRID_NOTE : (L.id === 'wind' ? windNote() : '')));
   setHint('Harita: ' + L.label + ' · bölüme dönmek için yol çubuğundan bir adım seç');
 }
 const fmtVal = (v, L) => L.unit === '%' ? '%' + nf0.format(v) : nf0.format(v);
@@ -528,6 +529,7 @@ function provinceCard(pk) {
     (pe && pe.generation_mwh != null ? `<div class="tr"><span>Brüt üretim</span>${nf0.format(pe.generation_mwh / 1000)} GWh</div>` : '') +
     (pe && pe.consumption_minus_generation_mwh != null ? `<div class="tr"><span>Tüketim − üretim</span>${pe.consumption_minus_generation_mwh < 0 ? '−' : ''}${nf0.format(Math.abs(pe.consumption_minus_generation_mwh) / 1000)} GWh</div>` : '') +
     (pe && pe.unlicensed_renewable_capacity_mw != null ? `<div class="tr"><span>Lisanssız yenilenebilir</span>${fmtMW(pe.unlicensed_renewable_capacity_mw)}</div>` : '') +
+    (pe && pe.ct_fossil_plants ? `<div class="tr"><span>Fosil santral (Climate TRACE ${pe.ct_year || ''})</span>${pe.ct_fossil_plants} · ${nf1.format(pe.ct_emissions_mtco2e20_plants_in_province || 0)} Mt CO₂e₂₀</div>` : '') +
     (pe && Array.isArray(pe.flags_tr) && pe.flags_tr.length ? `<div class="flag">${pe.flags_tr.map(esc).join(' ')}</div>` : '') +
     (ra ? `<div class="tr"><span>Önerimizde</span>${fmtMW(ra.solar + ra.wind)}</div>` : '') +
     (a ? `<div class="tr"><span>Senin senaryonda</span><em>${fmtMW(a.solar + a.wind)}</em></div>` : '');

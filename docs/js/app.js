@@ -304,10 +304,26 @@
   function budgetMW() { var r = $('budget-range'); return r ? +r.value : BEST.budgetMW; }
   function syncBudgetUI() { setText('budget-label', nf0.format(budgetMW()) + ' MW'); }
 
+  /* Yeni sayfayla aynı kural: nüfus yoğunluğu 1.000 kişi/km² üstündeki illere rüzgâr önerilmez (arazi kısıtı varsayımı). */
+  var DENSE_LIMIT = 1000, denseCache = null;
+  function ringArea(r) { var a = 0, R = Math.PI / 180; for (var i = 0; i < r.length; i++) { var p1 = r[i], p2 = r[(i + 1) % r.length]; a += (p2[0] - p1[0]) * R * (2 + Math.sin(p1[1] * R) + Math.sin(p2[1] * R)); } return Math.abs(a * 6371.0088 * 6371.0088 / 2); }
+  function denseProvinces() {
+    if (denseCache) return denseCache;
+    denseCache = [];
+    ((D.geojson && D.geojson.features) || []).forEach(function (f) {
+      var pk = f.properties.plaka || parseInt(String(f.properties.shapeISO).slice(3), 10);
+      var polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      var km2 = polys.reduce(function (t, p) { return t + ringArea(p[0]) - p.slice(1).reduce(function (u, h) { return u + ringArea(h); }, 0); }, 0);
+      var pop = (D.provinces[pk - 1] || {}).nufus;
+      if (pop && km2 && pop / km2 > DENSE_LIMIT) denseCache.push(pk);
+    });
+    return denseCache;
+  }
+
   function runOptimize(budget, nuclearMW, capMW, label) {
     setBusy(true);
     setProgress(0, label + ' %0');
-    return Sim.engine.optimize({ budgetMW: budget, blockMW: BLOCK_MW, capMW: capMW, nuclearMW: nuclearMW,
+    return Sim.engine.optimize({ budgetMW: budget, blockMW: BLOCK_MW, capMW: capMW, nuclearMW: nuclearMW, noWind: denseProvinces(),
       onProgress: function (f) { setProgress(f, label + ' %' + Math.round(f * 100)); } })
       .then(function (add) { setBusy(false); setProgress(null); return add; });
   }
