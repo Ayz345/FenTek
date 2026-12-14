@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "hours": 8760,
+ "steps": 31,
+ "step_mw": 1000.0,
+ "layout": "index = (c*hours + h)*steps + s",
+ "dtype": "uint16",
+ "endianness": "little",
+ "time_start": "2023-01-01T00:00",
+ "timezone": "Europe/Istanbul (UTC+3)",
+ "channels": [
+  {
+   "key": "avoided_co2_t",
+   "unit": "tCO2/h",
+   "scale": 0.21547551458070224,
+   "label_tr": "Önlenen CO2",
+   "max": 14005.91
+  },
+  {
+   "key": "natural_gas_mwh",
+   "unit": "MWh",
+   "scale": 0.2559348830769231,
+   "label_tr": "Doğal gaz",
+   "max": 16635.77
+  },
+  {
+   "key": "coal_imported_mwh",
+   "unit": "MWh",
+   "scale": 0.11134498153846153,
+   "label_tr": "İthal kömür",
+   "max": 7237.42
+  },
+  {
+   "key": "lignite_mwh",
+   "unit": "MWh",
+   "scale": 0.050909476923076916,
+   "label_tr": "Linyit",
+   "max": 3309.12
+  },
+  {
+   "key": "hard_coal_mwh",
+   "unit": "MWh",
+   "scale": 0.007276409230769229,
+   "label_tr": "Taş kömürü + asfaltit",
+   "max": 472.97
+  },
+  {
+   "key": "other_mwh",
+   "unit": "MWh",
+   "scale": 0.023773876923076923,
+   "label_tr": "Fuel-oil + net ithalat",
+   "max": 1545.3
+  },
+  {
+   "key": "hydro_deferred_mwh",
+   "unit": "MWh",
+   "scale": 0.18544042153846152,
+   "label_tr": "Ertelenen barajlı hidro",
+   "max": 12053.63
+  },
+  {
+   "key": "surplus_mwh",
+   "unit": "MWh",
+   "scale": 0.4601601753846154,
+   "label_tr": "Üretim fazlası",
+   "max": 29910.41
+  }
+ ],
+ "emission_factors_t_per_mwh": {
+  "natural_gas": 0.4,
+  "coal_imported": 0.87,
+  "lignite": 1.1,
+  "hard": 1.006,
+  "fuel_oil": 0.8,
+  "international": 0.0,
+  "hydro_dam": 0.0
+ },
+ "floor_quantile": 0.02,
+ "floors_mwh": {
+  "natural_gas": 1114.1,
+  "coal_imported": 4114.7,
+  "lignite": 3371.3,
+  "hard": 392.0,
+  "hydro_dam": 1103.3,
+  "international": -190.2,
+  "fuel_oil": 30.3
+ },
+ "notes_tr": [
+  "Ek üretim sıfır emisyonlu ve zorunlu alınan (öncelikli) kabul edilir.",
+  "Düşüş payları 2018-2023 verisiyle eğitilmiş, kalan yükte monoton gradient boosting modellerinden gelir; toplam x'e normalize edilir.",
+  "Her kaynak 2023'teki %2'lik diliminin altına inemez; sığmayan kısım üretim fazlasıdır.",
+  "Barajlı hidrodan düşen enerji CO2 tasarrufu sayılmaz (su sonra kullanılır).",
+  "Net ithalattaki düşüşe Türkiye emisyonu atanmaz (0).",
+  "Katsayılar doğrudan (baca) CO2'dir, yaşam döngüsü değildir."
+ ]
+}

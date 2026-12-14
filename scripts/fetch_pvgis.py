@@ -20,12 +20,17 @@ URL = "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc"
 
 def call(lat, lon, **extra):
     p = {"lat": lat, "lon": lon, "peakpower": 1, "loss": 14, "outputformat": "json", **extra}
-    for attempt in range(5):
-        r = requests.get(URL, params=p, timeout=60, headers={"User-Agent": "hackathon-data-fetch/0.1"})
-        if r.status_code == 200:
-            return r.json()
-        time.sleep(2 * (attempt + 1))
-    raise RuntimeError(f"PVGIS {r.status_code}: {r.text[:200]}")
+    err = None
+    for attempt in range(6):
+        try:
+            r = requests.get(URL, params=p, timeout=60, headers={"User-Agent": "hackathon-data-fetch/0.1"})
+            if r.status_code == 200:
+                return r.json()
+            err = f"HTTP {r.status_code}: {r.text[:200]}"
+        except requests.RequestException as e:
+            err = repr(e)
+        time.sleep(3 * (attempt + 1))
+    raise RuntimeError(f"PVGIS basarisiz: {err}")
 
 
 def main():

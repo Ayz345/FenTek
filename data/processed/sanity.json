@@ -1,0 +1,131 @@
+{
+ "ci_2023_mean_g_per_kwh_hourly_avg": 459.6,
+ "ci_2023_annual_g_per_kwh": 458.4,
+ "ember_2023_g_per_kwh": 494.9,
+ "fossil_co2_2023_Mt": 140.14,
+ "marginal_mean_t_per_mwh": 0.442,
+ "const_4800MW": {
+  "avoided_MtCO2": 19.88,
+  "TWh_added": 42.05,
+  "natural_gas_mwh": 25.48,
+  "coal_imported_mwh": 7.95,
+  "lignite_mwh": 2.08,
+  "hard_coal_mwh": 0.45,
+  "other_mwh": 0.81,
+  "hydro_deferred_mwh": 5.1,
+  "surplus_mwh": 0.17
+ },
+ "surplus_onset_const_MW": 3000,
+ "nuclear_1MW_tco2": 3485.9,
+ "best_solar": [
+  {
+   "il": "Van",
+   "cf_solar": 0.1761,
+   "tco2_per_mw_solar": 663.8
+  },
+  {
+   "il": "Hakkari",
+   "cf_solar": 0.1758,
+   "tco2_per_mw_solar": 663.1
+  },
+  {
+   "il": "Karaman",
+   "cf_solar": 0.1743,
+   "tco2_per_mw_solar": 645.4
+  },
+  {
+   "il": "Niğde",
+   "cf_solar": 0.1732,
+   "tco2_per_mw_solar": 643.1
+  },
+  {
+   "il": "Mardin",
+   "cf_solar": 0.1706,
+   "tco2_per_mw_solar": 641.5
+  }
+ ],
+ "worst_solar": [
+  {
+   "il": "Rize",
+   "cf_solar": 0.1272,
+   "tco2_per_mw_solar": 478.7
+  },
+  {
+   "il": "Kocaeli",
+   "cf_solar": 0.1329,
+   "tco2_per_mw_solar": 487.6
+  },
+  {
+   "il": "Sakarya",
+   "cf_solar": 0.1338,
+   "tco2_per_mw_solar": 491.1
+  },
+  {
+   "il": "Trabzon",
+   "cf_solar": 0.1309,
+   "tco2_per_mw_solar": 491.6
+  },
+  {
+   "il": "Yalova",
+   "cf_solar": 0.1338,
+   "tco2_per_mw_solar": 491.7
+  }
+ ],
+ "best_wind": [
+  {
+   "il": "Çanakkale",
+   "cf_wind": 0.2631,
+   "tco2_per_mw_wind": 1067.6
+  },
+  {
+   "il": "İstanbul",
+   "cf_wind": 0.2338,
+   "tco2_per_mw_wind": 941.0
+  },
+  {
+   "il": "Tekirdağ",
+   "cf_wind": 0.1975,
+   "tco2_per_mw_wind": 797.5
+  },
+  {
+   "il": "Kırklareli",
+   "cf_wind": 0.1818,
+   "tco2_per_mw_wind": 734.0
+  },
+  {
+   "il": "Sinop",
+   "cf_wind": 0.1581,
+   "tco2_per_mw_wind": 620.6
+  }
+ ],
+ "worst_wind": [
+  {
+   "il": "Erzincan",
+   "cf_wind": 0.0036,
+   "tco2_per_mw_wind": 14.6
+  },
+  {
+   "il": "Iğdır",
+   "cf_wind": 0.0042,
+   "tco2_per_mw_wind": 15.8
+  },
+  {
+   "il": "Hakkari",
+   "cf_wind": 0.0042,
+   "tco2_per_mw_wind": 15.9
+  },
+  {
+   "il": "Tunceli",
+   "cf_wind": 0.0048,
+   "tco2_per_mw_wind": 18.8
+  },
+  {
+   "il": "Karabük",
+   "cf_wind": 0.0049,
+   "tco2_per_mw_wind": 19.8
+  }
+ ],
+ "quant_err_co2_t_max": 0.108,
+ "csv_solar_peak_hour": 12,
+ "profile_solar_peak_hour_ankara": 12
+}

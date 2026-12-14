@@ -1,0 +1,360 @@
+"""Aşama 2: şebeke karbon davranışı modeli ve tarayıcı verileri.
+
+Girdi:
+  data/raw/kaggle/full_data.csv           saatlik üretim (EPİAŞ derlemesi, Kaggle)
+  data/raw/emission_factors_direct.csv    yakıt bazında doğrudan CO2 (t/MWh_e)
+  data/processed/openmeteo_2023_hourly.csv.gz
+  data/raw/provinces.csv, data/raw/province_population.csv
+  data/raw/tr_provinces_adm1_simplified.geojson
+Çıktı: docs/data/* (şema: docs/data/SCHEMA.md), docs/img/*.png,
+       data/processed/model_metrics.json, data/processed/sanity.json
+
+Yöntem (özet):
+  L = toplam üretim − (rüzgâr + güneş + akarsu hidro + jeotermal + biyokütle + atık ısı)
+  Her ayarlanabilir kaynak s için f_s(L, saat, ay, haftanın günü, yıl), L'de monoton artan.
+  Saat h'de x MW sıfır emisyonlu ek üretim: ham düşüş d_s = f_s(L) − f_s(L − x) ≥ 0.
+  Düşüşler, s'nin gerçek 2023 üretimi ile 2023 %2'lik dilimi arasındaki pay ile sınırlanır,
+  toplamı x'e normalize edilir (su doldurma). Sığmayan kısım "üretim fazlası" sayılır.
+"""
+import csv
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.metrics import mean_absolute_error, r2_score
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW, PROC = ROOT / "data" / "raw", ROOT / "data" / "processed"
+DOCS = ROOT / "docs"
+DD, IMG = DOCS / "data", DOCS / "img"
+H, S, STEP = 8760, 31, 1000.0
+
+NONDISP = ["wind", "solar", "hydro_river", "geothermal", "biomass", "waste_heat"]
+DISP = ["natural_gas", "coal_imported", "lignite", "hard", "hydro_dam", "international", "fuel_oil"]
+FOSSIL = ["natural_gas", "coal_imported", "lignite", "hard", "fuel_oil"]
+LABEL_TR = {
+    "natural_gas": "Doğal gaz", "coal_imported": "İthal kömür", "lignite": "Linyit",
+    "hard": "Taş kömürü + asfaltit", "hard_coal": "Taş kömürü + asfaltit", "hydro_dam": "Barajlı hidro",
+    "hydro_river": "Akarsu hidro", "wind": "Rüzgâr", "solar": "Güneş (lisanslı)",
+    "geothermal": "Jeotermal", "biomass": "Biyokütle", "fuel_oil": "Fuel-oil",
+    "international": "Net ithalat", "waste_heat": "Atık ısı",
+}
+
+
+# ---------------------------------------------------------------- veri
+def load_grid():
+    d = pd.read_csv(RAW / "kaggle" / "full_data.csv")
+    d["t"] = pd.to_datetime(d["time"], format="%d:%m:%Y:%H:%M")
+    d = d.sort_values("t").reset_index(drop=True)
+    d["hard"] = d["hard_coal"] + d["asphaltite_coal"]
+    d["fuel_oil"] = d["fuel_oil"] + d["naphtha"] + d["LNG"]  # nafta ve LNG 2018-2023'te 0
+    d["L"] = d["total_generation_MWh"] - d[NONDISP].sum(axis=1)
+    d["hour"], d["month"], d["dow"], d["year"] = d.t.dt.hour, d.t.dt.month, d.t.dt.dayofweek, d.t.dt.year
+    return d
+
+
+def load_ef():
+    import os
+    p = Path(os.environ.get("EF_PATH", RAW / "emission_factors_direct.csv"))
+    if not p.exists():
+        sys.exit("emission_factors_direct.csv yok")
+    ef = {r["fuel_key"]: float(r["tco2_per_mwh"]) for r in csv.DictReader(open(p, encoding="utf-8"))}
+    return ef
+
+
+FEATS = ["L", "hour", "month", "dow", "year"]
+
+
+def fit(df, s):
+    m = HistGradientBoostingRegressor(max_iter=400, learning_rate=0.06, max_leaf_nodes=31,
+                                      min_samples_leaf=40, l2_regularization=1.0,
+                                      monotonic_cst=[1, 0, 0, 0, 0], random_state=0)
+    m.fit(df[FEATS].to_numpy(float), df[s].to_numpy(float))
+    return m
+
+
+# ---------------------------------------------------------------- dağıtım
+def allocate(raw, cap, x):
+    """raw, cap: (n_src, n) ; x: (n,) -> alloc (n_src, n), surplus (n,)."""
+    alloc = np.zeros_like(raw)
+    for weights in (raw, cap):  # önce model payları, sığmazsa kalan boş kapasite
+        for _ in range(12):
+            rem = x - alloc.sum(0)
+            spare = cap - alloc
+            w = np.where(spare > 1e-6, weights, 0.0)
+            ws = w.sum(0)
+            act = (rem > 1e-3) & (ws > 0)
+            if not act.any():
+                break
+            add = np.where(act, rem / np.where(ws > 0, ws, 1), 0) * w
+            alloc = np.minimum(alloc + add, cap)
+    surplus = np.maximum(x - alloc.sum(0), 0)
+    return alloc, surplus
+
+
+def main():
+    DD.mkdir(parents=True, exist_ok=True)
+    IMG.mkdir(parents=True, exist_ok=True)
+    PROC.mkdir(parents=True, exist_ok=True)
+    d = load_grid()
+    ef = load_ef()
+    ef_hard = (ef["hard_coal"] * d.loc[d.year == 2023, "hard_coal"].sum()
+               + ef["asphaltite"] * d.loc[d.year == 2023, "asphaltite_coal"].sum()) / d.loc[d.year == 2023, "hard"].sum()
+    EF = {"natural_gas": ef["natural_gas"], "coal_imported": ef["coal_imported"], "lignite": ef["lignite"],
+          "hard": ef_hard, "fuel_oil": ef["fuel_oil"], "international": 0.0, "hydro_dam": 0.0}
+
+    # --- 1) sınama: 2018-2022 eğit, 2023 test
+    tr, te = d[d.year <= 2022], d[d.year == 2023]
+    metrics = {}
+    for s in DISP:
+        m = fit(tr, s)
+        p = m.predict(te[FEATS].to_numpy(float))
+        y = te[s].to_numpy(float)
+        metrics[s] = {"MAE_MWh": round(float(mean_absolute_error(y, p)), 1),
+                      "R2": round(float(r2_score(y, p)), 3),
+                      "mean_2023_MWh": round(float(y.mean()), 1),
+                      "MAE_pct_of_mean": round(float(mean_absolute_error(y, p) / max(abs(y.mean()), 1) * 100), 1)}
+    sum_pred_err = None
+    metrics["_not"] = ("Eğitim 2018-2022, test 2023. Karşı-olgu için modeller 2018-2023'ün tamamıyla "
+                       "yeniden eğitildi. Fiyat girdi değil. L üzerinde monoton artan kısıt.")
+    (PROC / "model_metrics.json").write_text(json.dumps(metrics, indent=1, ensure_ascii=False), encoding="utf-8")
+    print("metrikler:", json.dumps({k: v for k, v in metrics.items() if k != "_not"}, ensure_ascii=False))
+
+    # --- 2) karşı-olgu (tam veriyle eğitilmiş modeller, 2023 temel)
+    models = {s: fit(d, s) for s in DISP}
+    b = d[d.year == 2023].reset_index(drop=True)
+    assert len(b) == H
+    X0 = b[FEATS].to_numpy(float)
+    xs = np.arange(S) * STEP
+    # her basamak için L - x
+    Xk = np.repeat(X0[None, :, :], S, axis=0).copy()   # (S, H, F)
+    Xk[:, :, 0] -= xs[:, None]
+    flat = Xk.reshape(-1, len(FEATS))
+    pred = {s: models[s].predict(flat).reshape(S, H) for s in DISP}
+    actual = np.stack([b[s].to_numpy(float) for s in DISP])            # (n_src, H)
+    floor = np.array([np.quantile(b[s], 0.02) for s in DISP])[:, None]
+    cap = np.maximum(actual - floor, 0)                                 # (n_src, H)
+    ns = len(DISP)
+    red = np.zeros((ns, H, S))
+    surplus = np.zeros((H, S))
+    for k in range(1, S):
+        raw = np.stack([np.maximum(pred[s][0] - pred[s][k], 0) for s in DISP])
+        a, sp = allocate(raw, cap, np.full(H, xs[k]))
+        red[:, :, k] = a
+        surplus[:, k] = sp
+    idx = {s: i for i, s in enumerate(DISP)}
+    co2 = sum(red[idx[s]] * EF[s] for s in FOSSIL)                     # t/saat (H,S)
+
+    # --- 3) response.bin
+    chans = [
+        ("avoided_co2_t", "tCO2/h", co2, "Önlenen CO2"),
+        ("natural_gas_mwh", "MWh", red[idx["natural_gas"]], LABEL_TR["natural_gas"]),
+        ("coal_imported_mwh", "MWh", red[idx["coal_imported"]], LABEL_TR["coal_imported"]),
+        ("lignite_mwh", "MWh", red[idx["lignite"]], LABEL_TR["lignite"]),
+        ("hard_coal_mwh", "MWh", red[idx["hard"]], LABEL_TR["hard"]),
+        ("other_mwh", "MWh", red[idx["fuel_oil"]] + red[idx["international"]], "Fuel-oil + net ithalat"),
+        ("hydro_deferred_mwh", "MWh", red[idx["hydro_dam"]], "Ertelenen barajlı hidro"),
+        ("surplus_mwh", "MWh", surplus, "Üretim fazlası"),
+    ]
+    buf = np.zeros((len(chans), H, S), dtype="<u2")
+    meta_ch = []
+    for c, (key, unit, arr, lab) in enumerate(chans):
+        mx = float(arr.max())
+        scale = max(mx / 65000.0, 1e-6)
+        buf[c] = np.clip(np.round(arr / scale), 0, 65535).astype("<u2")
+        meta_ch.append({"key": key, "unit": unit, "scale": scale, "label_tr": lab, "max": round(mx, 2)})
+    buf.tofile(DD / "response.bin")
+    # ölçek kaybını sına
+    deq = buf.astype(float) * np.array([m["scale"] for m in meta_ch])[:, None, None]
+    q_err = float(np.abs(deq[0] - co2).max())
+    meta = {
+        "version": 1, "hours": H, "steps": S, "step_mw": STEP,
+        "layout": "index = (c*hours + h)*steps + s", "dtype": "uint16", "endianness": "little",
+        "time_start": "2023-01-01T00:00", "timezone": "Europe/Istanbul (UTC+3)",
+        "channels": meta_ch,
+        "emission_factors_t_per_mwh": {k: round(v, 4) for k, v in EF.items()},
+        "floor_quantile": 0.02,
+        "floors_mwh": {s: round(float(floor[i, 0]), 1) for i, s in enumerate(DISP)},
+        "notes_tr": [
+            "Ek üretim sıfır emisyonlu ve zorunlu alınan (öncelikli) kabul edilir.",
+            "Düşüş payları 2018-2023 verisiyle eğitilmiş, kalan yükte monoton gradient boosting modellerinden gelir; toplam x'e normalize edilir.",
+            "Her kaynak 2023'teki %2'lik diliminin altına inemez; sığmayan kısım üretim fazlasıdır.",
+            "Barajlı hidrodan düşen enerji CO2 tasarrufu sayılmaz (su sonra kullanılır).",
+            "Net ithalattaki düşüşe Türkiye emisyonu atanmaz (0).",
+            "Katsayılar doğrudan (baca) CO2'dir, yaşam döngüsü değildir.",
+        ],
+    }
+    (DD / "response_meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
+
+    # --- 4) grid_2023.json
+    gen_dom = b["total_generation_MWh"] - b["international"]
+    emis = sum(b[s] * EF[s] for s in FOSSIL)
+    ci = (emis / gen_dom * 1000).to_numpy()   # g/kWh
+    srcs = ["natural_gas", "coal_imported", "lignite", "hard", "hydro_dam", "hydro_river", "wind", "solar",
+            "geothermal", "biomass", "fuel_oil", "international", "waste_heat"]
+    grid = {
+        "version": 1, "hours": H, "time_start": "2023-01-01T00:00", "timezone": "Europe/Istanbul (UTC+3)",
+        "unit": "MWh",
+        "consumption": b["consumption_MWh"].round().astype(int).tolist(),
+        "total_generation": b["total_generation_MWh"].round().astype(int).tolist(),
+        "residual_load": b["L"].round().astype(int).tolist(),
+        "carbon_intensity_g_per_kwh": np.round(ci).astype(int).tolist(),
+        "sources": {("hard_coal" if s == "hard" else s): b[s].round().astype(int).tolist() for s in srcs},
+        "source_labels_tr": {("hard_coal" if s == "hard" else s): LABEL_TR[s] for s in srcs},
+        "annual_totals_twh": {("hard_coal" if s == "hard" else s): round(float(b[s].sum()) / 1e6, 2) for s in srcs},
+        "emission_factors_t_per_mwh": {("hard_coal" if k == "hard" else k): round(v, 4) for k, v in EF.items()},
+        "notes_tr": [
+            "Güneş yalnızca lisanslı santralleri içerir; lisanssız (çatı vb.) güneş veride yok. Ember 2023: 18,4 TWh, bu veri: 3,8 TWh.",
+            "Karbon yoğunluğu = fosil doğrudan CO2 / yurt içi üretim (net ithalat hariç).",
+            "hard_coal = taş kömürü + asfaltit. international = net ithalat (negatif = ihracat).",
+            "Kaynak: EPİAŞ Şeffaflık Platformu verisinin Kaggle derlemesi (Hourly energy data, Türkiye 2018-2023).",
+        ],
+    }
+    (DD / "grid_2023.json").write_text(json.dumps(grid, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    # --- 5) profiles.bin
+    provs = list(csv.DictReader(open(RAW / "provinces.csv", encoding="utf-8")))
+    pop = {int(r["plaka"]): r for r in csv.DictReader(open(RAW / "province_population.csv", encoding="utf-8"))}
+    om = pd.read_csv(PROC / "openmeteo_2023_hourly.csv.gz", parse_dates=["time"])
+    prof = np.zeros((81, H, 2), dtype=np.float64)
+    for p in range(81):
+        g = om[om.plaka == p + 1].sort_values("time")
+        G = g.ghi.to_numpy(float); T = g.t2m.to_numpy(float); V = g.ws100.to_numpy(float)
+        # Open-Meteo GHI "önceki saatin ortalaması": etiket h+1 -> CSV aralığı [h, h+1)
+        Gs = np.append(G[1:], 0.0)
+        Ts = np.append((T[:-1] + T[1:]) / 2, T[-1])
+        Tc = Ts + 0.03 * Gs
+        cf_s = np.clip(Gs / 1000 * (1 - 0.004 * (Tc - 25)) * 0.85, 0, 1)
+
+        def pc(v):
+            return np.where((v < 3) | (v >= 25), 0.0, np.where(v >= 12, 1.0, (v**3 - 27) / (12**3 - 27)))
+        V1 = np.append(V[1:], V[-1])
+        cf_w = (pc(V) + pc(V1)) / 2   # anlık hız, aralığın iki ucunun ortalaması
+        prof[p, :, 0], prof[p, :, 1] = cf_s, cf_w
+    q = np.clip(np.round(prof * 255), 0, 255).astype(np.uint8)
+    q.tofile(DD / "profiles.bin")
+    prof_q = q.astype(float) / 255
+    (DD / "profiles_meta.json").write_text(json.dumps({
+        "version": 1, "provinces": 81, "hours": H, "kinds": ["solar", "wind"],
+        "layout": "index=(p*hours+h)*2+k", "dtype": "uint8", "scale": 1 / 255, "order": "plaka 1..81",
+        "source": "Open-Meteo Historical Weather API, ERA5 yeniden analiz (0,25°), 2023; il merkezi koordinatı",
+        "method_tr": {
+            "solar": "CF = G/1000 × (1 − 0,004 × (T_hücre − 25)) × 0,85; T_hücre = T + 0,03 × G. G yatay toplam ışınım (GHI); eğim/izleme yok, yaklaşık.",
+            "wind": "100 m rüzgâr hızı; devreye girme 3, anma 12, kesme 25 m/s, arası kübik. Kayıp, yoğunluk ve yükseklik düzeltmesi yok; il merkezi noktası en iyi rüzgâr sahalarını temsil etmez.",
+            "alignment": "Saat h = [h, h+1) yerel saat (EPİAŞ ile aynı). GHI etiketi h+1 olan değer kullanıldı.",
+        },
+        "note_tr": "Yeniden analiz (model) verisidir, ölçüm değildir.",
+    }, indent=1, ensure_ascii=False), encoding="utf-8")
+
+    # --- 6) provinces.json
+    marg = deq[0][:, 1] / STEP          # t/MWh, ilk basamak (kuantize edilmiş değerle tutarlı)
+    nuc = 0.90 * marg.sum()
+    plist = []
+    for p, r in enumerate(provs):
+        pl = int(r["plaka"])
+        cs, cw = prof_q[p, :, 0], prof_q[p, :, 1]
+        plist.append({
+            "plaka": pl, "il": r["il"], "lat": float(r["lat"]), "lon": float(r["lon"]),
+            "nufus": int(pop[pl]["nufus"]), "nufus_yil": int(pop[pl]["yil"]),
+            "cf_solar": round(float(cs.mean()), 4), "cf_wind": round(float(cw.mean()), 4),
+            "mwh_per_mw_solar": round(float(cs.sum())), "mwh_per_mw_wind": round(float(cw.sum())),
+            "tco2_per_mw_solar": round(float((cs * marg).sum()), 1),
+            "tco2_per_mw_wind": round(float((cw * marg).sum()), 1),
+        })
+    pj = {"version": 1,
+          "nuclear": {"cf": 0.90, "tco2_per_mw_year": round(float(nuc), 1), "mwh_per_mw_year": round(0.9 * H)},
+          "units": {"tco2_per_mw_year": "t CO2 / (MW kurulu güç · yıl), 2023 şebekesi, ilk basamak (marjinal)"},
+          "provinces": plist}
+    (DD / "provinces.json").write_text(json.dumps(pj, ensure_ascii=False, indent=0), encoding="utf-8")
+
+    # --- 7) GeoJSON (3 ondalık, plaka alanı)
+    gj = json.load(open(RAW / "tr_provinces_adm1_simplified.geojson", encoding="utf-8"))
+
+    def rnd(c):
+        if isinstance(c[0], (int, float)):
+            return [round(c[0], 3), round(c[1], 3)]
+        out = [rnd(x) for x in c]
+        if out and isinstance(out[0][0], float):  # halka: ardışık tekrarları at
+            ded = [out[0]] + [pt for i, pt in enumerate(out[1:], 1) if pt != out[i - 1]]
+            return ded if len(ded) >= 4 else out
+        return out
+    for f in gj["features"]:
+        f["geometry"]["coordinates"] = rnd(f["geometry"]["coordinates"])
+        pr = f["properties"]
+        f["properties"] = {"shapeName": pr["shapeName"], "shapeISO": pr["shapeISO"], "plaka": int(pr["shapeISO"][3:])}
+    (DD / "provinces.geojson").write_text(json.dumps(gj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    # --- 8) makullük
+    def const_add(xmw):
+        f = xmw / STEP; s0 = int(np.floor(f)); s1 = min(s0 + 1, S - 1); w = f - s0
+        lin = lambda a: (1 - w) * a[:, s0] + w * a[:, s1]
+        return {c[0]: float(lin(deq[i]).sum()) for i, c in enumerate(chans)}
+    add48 = const_add(4800)
+    onset = None
+    for k in range(1, S):
+        if deq[7][:, k].sum() > 0.001 * xs[k] * H:
+            onset = int(xs[k]); break
+    pdf = pd.DataFrame(plist)
+    sanity = {
+        "ci_2023_mean_g_per_kwh_hourly_avg": round(float(ci.mean()), 1),
+        "ci_2023_annual_g_per_kwh": round(float(emis.sum() / gen_dom.sum() * 1000), 1),
+        "ember_2023_g_per_kwh": 494.9,
+        "fossil_co2_2023_Mt": round(float(emis.sum()) / 1e6, 2),
+        "marginal_mean_t_per_mwh": round(float(marg.mean()), 3),
+        "const_4800MW": {"avoided_MtCO2": round(add48["avoided_co2_t"] / 1e6, 2),
+                         "TWh_added": round(4800 * H / 1e6, 2),
+                         **{k: round(v / 1e6, 2) for k, v in add48.items() if k != "avoided_co2_t"}},
+        "surplus_onset_const_MW": onset,
+        "nuclear_1MW_tco2": round(float(nuc), 1),
+        "best_solar": pdf.nlargest(5, "tco2_per_mw_solar")[["il", "cf_solar", "tco2_per_mw_solar"]].to_dict("records"),
+        "worst_solar": pdf.nsmallest(5, "tco2_per_mw_solar")[["il", "cf_solar", "tco2_per_mw_solar"]].to_dict("records"),
+        "best_wind": pdf.nlargest(5, "tco2_per_mw_wind")[["il", "cf_wind", "tco2_per_mw_wind"]].to_dict("records"),
+        "worst_wind": pdf.nsmallest(5, "tco2_per_mw_wind")[["il", "cf_wind", "tco2_per_mw_wind"]].to_dict("records"),
+        "quant_err_co2_t_max": round(q_err, 3),
+        "csv_solar_peak_hour": int(b.groupby("hour").solar.mean().idxmax()),
+        "profile_solar_peak_hour_ankara": int(pd.Series(prof[5, :, 0]).groupby(np.arange(H) % 24).mean().idxmax()),
+    }
+    (PROC / "sanity.json").write_text(json.dumps(sanity, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps(sanity, indent=1, ensure_ascii=False))
+
+    # --- 9) grafikler
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    order = ["lignite", "coal_imported", "hard", "natural_gas", "fuel_oil", "geothermal", "biomass", "waste_heat",
+             "hydro_river", "hydro_dam", "wind", "solar", "international"]
+    colors = ["#6b4f3a", "#3b3b3b", "#7a7a7a", "#e07b39", "#a0522d", "#c9a227", "#7da84a", "#bbbbbb",
+              "#6fb7d6", "#2a6f97", "#5cb85c", "#f2c12e", "#b39ddb"]
+    prof_day = b.groupby("hour")[order].mean() / 1000
+    fig, ax = plt.subplots(figsize=(10, 5.5), dpi=130)
+    pos = prof_day.clip(lower=0)
+    ax.stackplot(prof_day.index, [pos[c] for c in order], labels=[LABEL_TR[c] for c in order], colors=colors)
+    ax.plot(prof_day.index, b.groupby("hour").consumption_MWh.mean() / 1000, "k--", lw=1.3, label="Tüketim")
+    ax.set_xlim(0, 23); ax.set_xticks(range(0, 24, 2))
+    ax.set_xlabel("Saat (yerel, UTC+3)"); ax.set_ylabel("Ortalama güç (GW)")
+    ax.set_title("Türkiye 2023 — ortalama gün: kaynak bazında saatlik üretim")
+    ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1), fontsize=8, frameon=False)
+    ax.text(0, -0.16, "Kaynak: EPİAŞ verisi (Kaggle derlemesi). Güneş yalnızca lisanslı santraller.",
+            transform=ax.transAxes, fontsize=7.5, color="#555")
+    fig.tight_layout(); fig.savefig(IMG / "gunluk_uretim_2023.png"); plt.close(fig)
+
+    fig, axs = plt.subplots(1, 2, figsize=(11, 4.6), dpi=130, gridspec_kw={"width_ratios": [1.3, 1]})
+    hb = axs[0].hexbin(b.L / 1000, ci, gridsize=45, cmap="viridis", mincnt=1)
+    axs[0].set_xlabel("Kalan yük (GW)"); axs[0].set_ylabel("Karbon yoğunluğu (gCO₂/kWh)")
+    axs[0].set_title("Saatlik karbon yoğunluğu ve kalan yük, 2023")
+    fig.colorbar(hb, ax=axs[0], label="Saat sayısı")
+    mon = pd.Series(ci).groupby(b.month).mean()
+    axs[1].bar(mon.index, mon.values, color="#2a6f97")
+    axs[1].set_xticks(range(1, 13), ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"], fontsize=8)
+    axs[1].set_ylabel("gCO₂/kWh"); axs[1].set_title("Aylık ortalama karbon yoğunluğu, 2023")
+    fig.text(0.01, 0.01, "Doğrudan (baca) CO₂, yakıt bazında IPCC 2006 katsayıları. Kaynak: EPİAŞ (Kaggle), hesap: bu proje.",
+             fontsize=7.5, color="#555")
+    fig.tight_layout(rect=(0, 0.04, 1, 1)); fig.savefig(IMG / "karbon_yogunlugu_2023.png"); plt.close(fig)
+    print("bitti")
+
+
+if __name__ == "__main__":
+    main()

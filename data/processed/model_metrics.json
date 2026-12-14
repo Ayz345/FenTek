@@ -1,0 +1,45 @@
+{
+ "natural_gas": {
+  "MAE_MWh": 1423.0,
+  "R2": 0.797,
+  "mean_2023_MWh": 7600.1,
+  "MAE_pct_of_mean": 18.7
+ },
+ "coal_imported": {
+  "MAE_MWh": 1340.2,
+  "R2": 0.12,
+  "mean_2023_MWh": 8192.2,
+  "MAE_pct_of_mean": 16.4
+ },
+ "lignite": {
+  "MAE_MWh": 550.9,
+  "R2": -0.52,
+  "mean_2023_MWh": 4643.2,
+  "MAE_pct_of_mean": 11.9
+ },
+ "hard": {
+  "MAE_MWh": 118.4,
+  "R2": -0.822,
+  "mean_2023_MWh": 655.2,
+  "MAE_pct_of_mean": 18.1
+ },
+ "hydro_dam": {
+  "MAE_MWh": 1531.1,
+  "R2": 0.238,
+  "mean_2023_MWh": 5044.8,
+  "MAE_pct_of_mean": 30.3
+ },
+ "international": {
+  "MAE_MWh": 320.5,
+  "R2": -1.116,
+  "mean_2023_MWh": 447.5,
+  "MAE_pct_of_mean": 71.6
+ },
+ "fuel_oil": {
+  "MAE_MWh": 15.7,
+  "R2": -0.35,
+  "mean_2023_MWh": 80.0,
+  "MAE_pct_of_mean": 19.6
+ },
+ "_not": "Eğitim 2018-2022, test 2023. Karşı-olgu için modeller 2018-2023'ün tamamıyla yeniden eğitildi. Fiyat girdi değil. L üzerinde monoton artan kısıt."
+}

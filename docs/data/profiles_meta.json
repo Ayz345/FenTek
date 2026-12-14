@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "provinces": 81,
+ "hours": 8760,
+ "kinds": [
+  "solar",
+  "wind"
+ ],
+ "layout": "index=(p*hours+h)*2+k",
+ "dtype": "uint8",
+ "scale": 0.00392156862745098,
+ "order": "plaka 1..81",
+ "source": "Open-Meteo Historical Weather API, ERA5 yeniden analiz (0,25°), 2023; il merkezi koordinatı",
+ "method_tr": {
+  "solar": "CF = G/1000 × (1 − 0,004 × (T_hücre − 25)) × 0,85; T_hücre = T + 0,03 × G. G yatay toplam ışınım (GHI); eğim/izleme yok, yaklaşık.",
+  "wind": "100 m rüzgâr hızı; devreye girme 3, anma 12, kesme 25 m/s, arası kübik. Kayıp, yoğunluk ve yükseklik düzeltmesi yok; il merkezi noktası en iyi rüzgâr sahalarını temsil etmez.",
+  "alignment": "Saat h = [h, h+1) yerel saat (EPİAŞ ile aynı). GHI etiketi h+1 olan değer kullanıldı."
+ },
+ "note_tr": "Yeniden analiz (model) verisidir, ölçüm değildir."
+}
