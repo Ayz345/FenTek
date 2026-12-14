@@ -259,3 +259,27 @@ button { font: inherit; color: inherit; }
 .rec .rec-w { font-size: 11.5px; color: var(--ink); opacity: .85; line-height: 1.4; margin: 2px 0; }
 .badge[hidden] { display: none !important; }
 @media (max-width: 720px) { .opt-result { margin-left: 0; } }
+
+.lbl.cand { opacity: .7; border-style: dashed; }
+.lbl.cand b { color: var(--mute); }
+
+/* ---- v9: cam harita menüsü ---- */
+.layers { padding: 0; }
+.lm-btn { display: flex; align-items: center; gap: 8px; background: none; border: 0; color: var(--ink); padding: 8px 14px 8px 4px; cursor: pointer; font: inherit; font-size: 12.5px; max-width: 340px; }
+.lm-cur { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lm-chev { color: var(--mute); }
+.lm-pop { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(360px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow-y: auto; padding: 8px;
+  border-radius: 18px; border: 1px solid var(--rim); background: linear-gradient(160deg, rgba(30,28,26,.92), rgba(14,14,15,.96));
+  backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 18px 50px rgba(0,0,0,.55);
+  scrollbar-color: rgba(233,207,156,.35) transparent; scrollbar-width: thin; }
+.lm-gh { font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: var(--a5); padding: 8px 10px 4px; }
+.lm-opt { display: grid; gap: 1px; padding: 7px 10px; border-radius: 10px; cursor: pointer; outline: none; }
+.lm-opt span { font-size: 13px; color: var(--ink); }
+.lm-opt small { font-size: 11px; color: var(--mute); }
+.lm-opt:hover, .lm-opt:focus { background: rgba(255,255,255,.07); }
+.lm-opt.on { background: rgba(95,233,242,.10); box-shadow: inset 2px 0 0 var(--hit); }
+.lm-opt.on span::after { content: ' ✓'; color: var(--hit); }
+@media (max-width: 720px) {
+  .lm-btn { max-width: none; width: 100%; justify-content: space-between; }
+  .lm-pop { position: fixed; left: 8px; right: 8px; bottom: 60px; width: auto; max-height: 70vh; }
+}

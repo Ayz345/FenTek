@@ -84,15 +84,20 @@ let pillar = null; const pillarH = { cur: 0, tgt: 0 };
 function buildPillar(site) {
   const [x, y] = proj(site.lon, site.lat);
   const g = new THREE.CylinderGeometry(0.09, 0.09, 1, 40); g.translate(0, 0.5, 0);
-  pillar = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: '#f3ece2', roughness: 0.15, clearcoat: 1, transparent: true, opacity: 0.82, emissive: '#e9cf9c', emissiveIntensity: 0.35, envMapIntensity: 1.2 }));
+  pillar = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: HIT, roughness: 0.2, clearcoat: 1, transparent: true, opacity: 0.92, emissive: HIT, emissiveIntensity: 0.9, envMapIntensity: 0.6 }));
   pillar.position.set(x, 0, -y); pillar.scale.y = 0.001; pillar.userData.pillar = true;
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.012, 8, 56), new THREE.MeshBasicMaterial({ color: HIT }));
   ring.rotation.x = Math.PI / 2; scene.add(ring); pillar.userData.ring = ring;
+  const foot = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.3, 48), new THREE.MeshBasicMaterial({ color: HIT, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
+  foot.rotation.x = -Math.PI / 2; foot.position.set(x, 0.09, -y); scene.add(foot);
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.36, 48), new THREE.MeshBasicMaterial({ color: HIT, transparent: true, opacity: 0.18, depthWrite: false }));
+  glow.rotation.x = -Math.PI / 2; glow.position.set(x, 0.085, -y); scene.add(glow);
+  pillar.userData.foot = foot; pillar.userData.glow = glow;
   scene.add(pillar);
 }
 
 /* Diğer nükleer sahalar (Sinop, İğneada): taban halkası her zaman görünür, ünite eklenince sütun yükselir */
-const EXTRA = [];   // { id, site, mesh, base, h: {cur, tgt}, max, assumed }
+const EXTRA = []; let showCandidates = false;   // { id, site, mesh, base, h: {cur, tgt}, max, assumed }
 function buildExtraSites() {
   (D.nuclearSites || []).filter(s => s.kind === 'nuclear' && s.id !== 'akkuyu').forEach(site => {
     const [x, y] = proj(site.lon, site.lat);
@@ -186,8 +191,10 @@ function frame(now) {
   if (pillar) {
     pillarH.cur += (pillarH.tgt - pillarH.cur) * 0.06; pillar.scale.y = Math.max(0.001, pillarH.cur);
     pillar.userData.ring.position.set(pillar.position.x, pillarH.cur + 0.02, pillar.position.z); pillar.userData.ring.visible = pillarH.cur > 0.05;
+    const on = pillarH.cur > 0.05, pulse2 = 0.55 + 0.45 * Math.sin(now / 700);
+    pillar.userData.foot.visible = on; pillar.userData.glow.visible = on; pillar.userData.glow.material.opacity = 0.08 + 0.08 * pulse2;
   }
-  EXTRA.forEach(e => { e.h.cur += (e.h.tgt - e.h.cur) * 0.06; e.mesh.scale.y = Math.max(0.001, e.h.cur); e.base.visible = mode === 'play' || e.h.cur > 0.05; });
+  EXTRA.forEach(e => { e.h.cur += (e.h.tgt - e.h.cur) * 0.06; e.mesh.scale.y = Math.max(0.001, e.h.cur); e.base.visible = mode === 'play' || showCandidates || e.h.cur > 0.05; e.base.material.opacity = mode === 'play' ? 0.55 : 0.3; });
   controls.update(); renderer.render(scene, camera); updateLabels();
 }
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
@@ -197,7 +204,7 @@ const CAM = {
   home: () => narrow() ? [[0.4, 25, 21], [0.4, 0, 5.5]] : [[0.2, 14, 16], [0.2, 0, 1.4]],
   west: () => narrow() ? [[-4, 17, 17], [-4.5, 0, 4.5]] : [[-4.8, 8.5, 10.5], [-4.8, 0, 0.6]],
   east: () => narrow() ? [[3, 17, 17], [3, 0, 4.5]] : [[3.2, 9, 11], [2.6, 0, 1.2]],
-  south: () => narrow() ? [[-1.1, 15, 19], [-1.1, 0, 7]] : [[-1.6, 7.5, 12.5], [-1.2, 0.4, 2.6]],
+  south: () => narrow() ? [[-1.1, 16, 15], [-1.1, 0, 4.2]] : [[-1.5, 11.5, 12.5], [-1.3, 0, 1.4]],
   focus: pk => { const p = P[pk]; return [[p.x, 5.5, -p.y + 6.5], [p.x, 0, -p.y]]; }
 };
 
@@ -244,7 +251,7 @@ function gasText() {
 function windNote() { const c = D.profiles && D.profiles.meta && D.profiles.meta.wind_calibration; return c && c.label_tr ? c.label_tr : 'Rüzgâr: ERA5 yeniden analiz verisi; iller arası sıralama içindir, saha ölçümü değildir.'; }
 function windR() { const c = D.profiles && D.profiles.meta && D.profiles.meta.wind_calibration; return c && c.validation ? c.validation.daily_r_calibrated : null; }
 const akkuyu = () => (D.nuclearSites || []).find(s => s.id === 'akkuyu') || { lon: 33.54, lat: 36.14 };
-function akkuyuLabel(txt) { const s = akkuyu(); const [x, y] = proj(s.lon, s.lat); return { x, z: -y, yw: () => pillarH.cur, html: 'Akkuyu<b>' + txt + '</b>' }; }
+function akkuyuLabel(txt) { const s = akkuyu(); const [x, y] = proj(s.lon, s.lat); return { x, z: -y, yw: () => 0.09, html: 'Akkuyu (Mersin)<b>' + txt + '</b>' }; }
 function placementLabels(a) {
   return Object.keys(a).map(k => ({ k: +k, v: a[k].solar + a[k].wind })).sort((x, y) => y.v - x.v).map(r => {
     const x = a[r.k], parts = [];
@@ -270,26 +277,40 @@ const LAYERS = [
   { id: 'percap', label: 'Kişi başı tüketim', unit: 'kWh / kişi', values: () => penergy.map(p => p && p.per_capita_kwh), ok: () => penergy && penergy.some(p => p && p.per_capita_kwh != null) },
   { id: 'gap', label: 'Tüketim − üretim', unit: 'GWh / yıl (+ açık, − fazla)', diverging: true, values: () => penergy.map(p => p && p.consumption_minus_generation_mwh != null ? p.consumption_minus_generation_mwh / 1000 : null), ok: () => penergy && penergy.some(p => p && p.consumption_minus_generation_mwh != null) },
   { id: 'unlic', label: 'Lisanssız yenilenebilir kurulu güç', unit: 'MW (yalnız lisanssız santraller)', values: () => penergy.map(p => p && p.unlicensed_renewable_capacity_mw != null ? p.unlicensed_renewable_capacity_mw : null), ok: () => penergy && penergy.some(p => p && p.unlicensed_renewable_capacity_mw != null) },
-  { id: 'ct23', dec: 1, label: 'İlde elektrik üretiminin CO₂’si, 2023 (Climate TRACE)', unit: 'Mt CO₂ · 2023 · doğrudan', values: () => penergy.map(p => p && p.ct_power_co2_mt_2023 != null ? p.ct_power_co2_mt_2023 : null), ok: () => penergy && penergy.some(p => p && p.ct_power_co2_mt_2023 != null) },
-  { id: 'ct', dec: 1, label: 'İldeki fosil santrallerin emisyonu (Climate TRACE)', unit: 'Mt CO₂e (20 yıl) · 2025', values: () => penergy.map(p => p && p.ct_emissions_mtco2e20_plants_in_province != null ? p.ct_emissions_mtco2e20_plants_in_province : null), ok: () => penergy && penergy.some(p => p && p.ct_emissions_mtco2e20_plants_in_province != null) },
+  { id: 'ct23', noteText: 'Climate TRACE tahmini, resmî envanter değil. İlde bulunan santrallerin 2023 doğrudan CO₂’si; ilin tükettiği elektriğin emisyonu değil. Atıf: Climate TRACE (CC BY 4.0).', dec: 1, label: 'İlde elektrik üretiminin CO₂’si, 2023 (Climate TRACE)', unit: 'Mt CO₂ · 2023 · doğrudan', values: () => penergy.map(p => p && p.ct_power_co2_mt_2023 != null ? p.ct_power_co2_mt_2023 : null), ok: () => penergy && penergy.some(p => p && p.ct_power_co2_mt_2023 != null) },
+  { id: 'renew', noteText: 'İki kaynaktan türetilmiş tahmin (EPDK il üretimi ve Climate TRACE fosil üretimi). İlde üretilen elektriğin payı, tüketilenin değil; elektrik ulusal şebekede dolaşır.', label: 'İlde üretilen elektriğin yenilenebilir payı (tahmin, 2025)', unit: '% · 2025 · tahmin', fixed: [0, 100], values: () => penergy.map(p => p && p.renewable_share_of_generation_2025_est != null ? p.renewable_share_of_generation_2025_est * 100 : null), ok: () => penergy && penergy.some(p => p && p.renewable_share_of_generation_2025_est != null), notes: /^renewable_share_of_generation|^Yenilenebilir payı/ },
+  { id: 'ctall', noteText: 'Climate TRACE tahmini, resmî envanter değil. 2025, tüm sektörler, CO₂e (20 yıl): bizim modelin CO₂ sayılarıyla toplanmaz, kıyaslanmaz. Ormancılık negatif olabilir. Atıf: Climate TRACE (CC BY 4.0).', dec: 1, label: 'İlin toplam emisyonu, tüm sektörler (Climate TRACE)', unit: 'Mt CO₂e (20 yıl) · 2025', values: () => penergy.map(p => p && p.ct_all_sectors_co2e20_mt_2025 != null ? p.ct_all_sectors_co2e20_mt_2025 : null), ok: () => penergy && penergy.some(p => p && p.ct_all_sectors_co2e20_mt_2025 != null) },
+  { id: 'ct', noteText: 'Climate TRACE tahmini, resmî envanter değil. İlde bulunan fosil santrallerin 2025 emisyonu, CO₂e (20 yıl); ilin tükettiği elektriğin emisyonu değil. Atıf: Climate TRACE (CC BY 4.0).', dec: 1, label: 'İldeki fosil santrallerin emisyonu (Climate TRACE)', unit: 'Mt CO₂e (20 yıl) · 2025', values: () => penergy.map(p => p && p.ct_emissions_mtco2e20_plants_in_province != null ? p.ct_emissions_mtco2e20_plants_in_province : null), ok: () => penergy && penergy.some(p => p && p.ct_emissions_mtco2e20_plants_in_province != null) },
   { id: 'share', label: 'Yerel yenilenebilir / tüketim', unit: '%', note: true, values: () => penergy.map(p => p && p.renewable_generation_mwh != null && p.consumption_mwh ? p.renewable_generation_mwh / p.consumption_mwh * 100 : null), ok: () => penergy && penergy.some(p => p && p.renewable_generation_mwh != null && p.consumption_mwh) }
 ];
 const GRID_NOTE = 'Elektrik ulusal şebekede dolaşır; bir ilin tükettiği elektrik o ilde üretilenle sınırlı değildir. Bu oran yerel üretimin tüketime oranıdır, ilin “temizliği” değildir.';
 let layerOverride = null;
+const LAYER_GROUPS = [['Potansiyel', ['solar', 'wind', 'best']], ['Tüketim ve üretim', ['cons', 'percap', 'gap', 'renew', 'unlic']], ['Emisyon', ['ct23', 'ctall', 'ct']], ['Diğer', ['pop', '']]];
+let menuOpen = false;
+function layerLabel(id) { const L = LAYERS.find(x => x.id === id); return id ? (L ? L.label : id) : 'Bölümün haritası'; }
 function renderLayerButtons() {
-  $('layers').innerHTML = '<label class="layers-k" for="layer-select">Harita</label><select id="layer-select"><option value="">Bölümün haritası</option>' +
-    LAYERS.filter(L => L.ok()).map(L => `<option value="${L.id}"${layerOverride === L.id ? ' selected' : ''}>${L.label}</option>`).join('') + '</select>';
+  const cur = layerOverride || '';
+  const groups = LAYER_GROUPS.map(([g, ids]) => {
+    const items = ids.filter(id => id === '' || (LAYERS.find(x => x.id === id) || { ok: () => false }).ok());
+    if (!items.length) return '';
+    return `<div class="lm-group" role="presentation"><div class="lm-gh" role="presentation">${g}</div>` + items.map(id => {
+      const L = LAYERS.find(x => x.id === id);
+      return `<div class="lm-opt${id === cur ? ' on' : ''}" role="option" tabindex="-1" aria-selected="${id === cur}" data-layer="${id}"><span>${esc(layerLabel(id))}</span><small>${esc(L ? L.unit : 'bölüme göre değişir')}</small></div>`;
+    }).join('') + '</div>';
+  }).join('');
+  $('layers').innerHTML = `<button type="button" id="layer-btn" class="lm-btn" aria-haspopup="listbox" aria-expanded="${menuOpen}" aria-controls="layer-pop"><span class="layers-k">Harita</span><span class="lm-cur">${esc(layerLabel(cur))}</span><span class="lm-chev" aria-hidden="true">▾</span></button>` +
+    `<div id="layer-pop" class="lm-pop" role="listbox" aria-label="Harita renklendirme ölçütü"${menuOpen ? '' : ' hidden'}>${groups}</div>`;
 }
 function applyLayer(id) {
   const L = LAYERS.find(x => x.id === id); if (!L) return;
   layerOverride = id; renderLayerButtons();
-  const vals = L.values(), n = norm(vals);
+  const vals = L.values(), n = L.fixed ? (v => (v - L.fixed[0]) / (L.fixed[1] - L.fixed[0])) : norm(vals);
   const addNow = mode === 'play' ? play.add : {};
   setTargets(pk => {
     const a = addNow[pk];
     if (a && a.solar + a.wind > 0) return placementTargets(addNow)(pk);
     const v = vals[pk - 1];
-    if (v == null) return { h: 0.04, color: new THREE.Color('#1a1714') };
+    if (v == null) return { h: 0.03, color: new THREE.Color('#2a2622'), op: 0.55 };
     if (L.diverging) { const m = Math.max(...vals.filter(x => x != null).map(Math.abs)) || 1, q = Math.min(1, Math.abs(v) / m);
       return { h: 0.06 + 0.5 * Math.sqrt(q), color: (v >= 0 ? ramp(0.35 + 0.65 * q) : new THREE.Color('#2a3b3a').lerp(new THREE.Color('#8fb8b4'), q)) }; }
     const t = n(v);
@@ -297,10 +318,10 @@ function applyLayer(id) {
   });
   const t5 = L.diverging ? top(vals.map(v => v == null ? -Infinity : Math.abs(v)), 6).map(t => ({ plaka: t.plaka, v: vals[t.plaka - 1] })) : top(vals.map(v => v == null ? -Infinity : v), 5);
   const vs = vals.filter(v => v != null);
-  sideCard(L.label + ' haritası', rampLegend(fmtVal(Math.min(...vs), L), fmtVal(Math.max(...vs), L), L.unit) + (L.color ? '<div class="row"><i class="sw" style="background:#8fb8b4"></i><span>rüzgâr</span><i class="sw" style="background:#cfa86a"></i><span>güneş</span></div>' : '') +
+  sideCard(L.label, rampLegend(fmtVal(L.fixed ? L.fixed[0] : Math.min(...vs), L), fmtVal(L.fixed ? L.fixed[1] : Math.max(...vs), L), L.unit) + (vals.some(v => v == null) ? '<div class="row"><i class="sw" style="background:#2a2622"></i><span>veri yok</span></div>' : '') + (L.color ? '<div class="row"><i class="sw" style="background:#8fb8b4"></i><span>rüzgâr</span><i class="sw" style="background:#cfa86a"></i><span>güneş</span></div>' : '') +
     (L.diverging ? '<div class="row"><i class="sw" style="background:#cfa86a"></i><span>tüketim üretimden fazla</span><i class="sw" style="background:#8fb8b4"></i><span>üretim tüketimden fazla</span></div>' : ''),
     t5.map(t => ({ plaka: t.plaka, v: Math.abs(t.v), txt: (L.diverging && t.v < 0 ? '−' : '') + fmtVal(Math.abs(t.v), L) })),
-    ['cons', 'percap', 'share', 'gap', 'unlic', 'ct', 'ct23'].includes(L.id) && penergyMeta ? (L.id === 'ct' || L.id === 'ct23' ? [].concat(penergyMeta.note_tr || []).filter(n => /Climate TRACE|CO2e|BULUNAN|bulunan/.test(n)).map(n => n.replace(/^ct_\* alanları:\s*/, '').replace(/^ct_\* emisyonları/, 'Emisyonlar').replace(/^ct_emissions:\s*/, 'Emisyon: ').replace(/ct_generation_intensity/g, 'Üretim yoğunluğu')).concat(['Atıf: Climate TRACE (CC BY 4.0).']) : [penergyMeta.model_year_note_tr].concat(penergyMeta.note_tr || [])).filter(Boolean).join(' ') + (penergyMeta.source_tr && L.id !== 'ct' && L.id !== 'ct23' ? ' Kaynak: ' + penergyMeta.source_tr : '') : (L.note ? GRID_NOTE : (L.id === 'wind' ? windNote() : '')));
+    L.noteText ? L.noteText + (penergyMeta && penergyMeta.model_year_note_tr && L.id === 'renew' ? ' ' + penergyMeta.model_year_note_tr : '') : ['cons', 'percap', 'share', 'gap', 'unlic', 'ct', 'ct23', 'ctall', 'renew'].includes(L.id) && penergyMeta ? (L.notes ? [].concat(penergyMeta.note_tr || []).filter(n => L.notes.test(n)).map(n => n.replace(/^renewable_share_of_generation_2025_est:\s*/, 'Bu pay ')) : L.id === 'ct' || L.id === 'ct23' || L.id === 'ctall' ? [].concat(penergyMeta.note_tr || []).filter(n => /Climate TRACE|CO2e|BULUNAN|bulunan/.test(n) && !/^ct_power_co2|^renewable_share|^Yenilenebilir/.test(n)).map(n => n.replace(/^ct_\* alanları:\s*/, '').replace(/^ct_\* emisyonları/, 'Emisyonlar').replace(/^ct_emissions:\s*/, 'Emisyon: ').replace(/ct_generation_intensity/g, 'Üretim yoğunluğu')).concat(['Atıf: Climate TRACE (CC BY 4.0).']) : [penergyMeta.model_year_note_tr].concat(penergyMeta.note_tr || [])).filter(Boolean).join(' ') + (penergyMeta.source_tr && !['ct', 'ct23', 'ctall', 'renew'].includes(L.id) ? ' Kaynak: ' + penergyMeta.source_tr : '') : (L.note ? GRID_NOTE : (L.id === 'wind' ? windNote() : '')));
   setHint('');
 }
 const fmtVal = (v, L) => L.unit === '%' ? '%' + nf0.format(v) : (L.dec ? nf1.format(v) : nf0.format(v));
@@ -354,14 +375,17 @@ const chapters = [
       foot: r != null ? `Rüzgâr profili gerçek ulusal üretimle günlük r = ${nf2.format(r)} (kalibre).` : '', hint: '' };
   } },
   { scenario: () => ({ add: {}, units: BEST.akkuyuUnits, kind: 'wind' }), enter() {
-    setTargets(() => ({ h: 0.05, color: DIM.clone() }));
-    pillarH.tgt = 1.1; setLabels([akkuyuLabel(fmtMW(Rn.nuclear_mw) + ' nükleer')]); moveCamera(...CAM.south());
+    const co2 = penergy ? penergy.map(p => p && p.ct_power_co2_mt_2023 != null ? p.ct_power_co2_mt_2023 : null) : null;
+    const cmax = co2 ? Math.max(...co2.filter(v => v != null)) : 0;
+    setTargets(pk => { const v = co2 && co2[pk - 1]; return v ? { h: 0.05 + 0.12 * Math.sqrt(v / cmax), color: new THREE.Color('#4e3622').lerp(new THREE.Color('#9a6b45'), Math.sqrt(v / cmax)) } : { h: 0.05, color: DIM.clone() }; });
+    showCandidates = true;
+    pillarH.tgt = 1.1; setLabels([akkuyuLabel(fmtMW(Rn.nuclear_mw) + ' nükleer')].concat(EXTRA.map(e => ({ x: e.x, z: e.z, yw: () => 0.09, cls: 'cand', html: esc(siteName(e)) + '<b>aday saha</b>' })))); moveCamera(...CAM.south());
     sideCard('Akkuyu', `<div class="row"><i class="sw" style="background:#f3ece2"></i><span>Sütun yüksekliği = kurulu güç</span></div>`,
       [{ name: 'Kurulu güç', txt: fmtMW(Rn.nuclear_mw) }, { name: 'Kapasite faktörü', txt: '%' + nf0.format(E.nuclearCF() * 100) },
        { name: '1 MW, ilk megavat', txt: nf0.format(nucPerMW()) + ' t/yıl' }, { name: '1 MW, 4 ünitenin ortalaması', txt: nf0.format(Rn.avoided_t / Rn.nuclear_mw) + ' t/yıl' },
        { name: 'Yıllık üretim', txt: nf1.format(Rn.added_mwh / 1e6) + ' TWh' }, { name: 'Üretim fazlası', txt: nf0.format(Rn.surplus_mwh / 1000) + ' GWh' }].map(r => Object.assign(r, { bar: false })),
       '');
-    $('sd-legend').innerHTML += mwhCard();
+    $('sd-legend').innerHTML += mwhCard() + (penergy ? '<p class="side-note">Renk: illerdeki fosil santrallerin 2023 CO₂’si (Climate TRACE tahmini). Akkuyu ulusal şebekeye bağlanır; hangi santralin kısılacağını model saat saat tahmin eder.</p>' : '');
     return { kicker: 'Nükleer', title: 'Akkuyu: 4 ünite, her saat aynı güç', value: nf1.format(Rn.avoided_mt), unit: 'Mt CO₂ / yıl', hit: true,
       text: `1 MW nükleer yılda ${nf0.format(nucPerMW())} t CO₂ önler (ilk megavat, güneş ve rüzgârla aynı tanım); gece de, rüzgârsız günde de çalışır.`,
       foot: lens ? `1 milyar $ ile yılda: rüzgâr ${nf2.format(lens.windY)} Mt, nükleer ${nf2.format(lens.nucY)} Mt. Ömür boyu: nükleer ${nf1.format(lens.nucL)} Mt, rüzgâr ${nf1.format(lens.windL)} Mt. Rüzgâr en iyi 5 il ortalaması; yalnız yatırım maliyeti (varsayım).` : '',
@@ -421,7 +445,7 @@ function renderRoute() {
 }
 function setHint(t, hit) { $('hint-text').textContent = t; $('hint').classList.toggle('hit', !!hit); $('hint').hidden = !t; }
 function show(i, fromHash) {
-  EXTRA.forEach(e => { e.h.tgt = 0; });
+  EXTRA.forEach(e => { e.h.tgt = 0; }); showCandidates = false;
   mode = 'story'; $('story').hidden = false; $('tools').hidden = true; layerOverride = null; renderLayerButtons();
   chapter = Math.max(0, Math.min(chapters.length - 1, i));
   $('recs').hidden = true;
@@ -645,7 +669,22 @@ $('sd-list').addEventListener('click', e => {
   if (b.dataset.focus) focusProv(+b.dataset.focus);
 });
 $('recs').addEventListener('click', e => { const b = e.target.closest('[data-rec]'); if (b) { recPick = b.dataset.rec; show(4); } });
-$('layers').addEventListener('change', e => { const v = e.target.value; if (!v) { layerOverride = null; mode === 'play' ? renderPlay() : show(chapter); } else applyLayer(v); });
+function pickLayer(v) { menuOpen = false; if (!v) { layerOverride = null; renderLayerButtons(); mode === 'play' ? renderPlay() : show(chapter); } else applyLayer(v); const b = $('layer-btn'); if (b) b.focus(); }
+function setMenu(open) { menuOpen = open; renderLayerButtons(); if (open) { const o = $('layer-pop').querySelector('.lm-opt.on') || $('layer-pop').querySelector('.lm-opt'); if (o) o.focus(); } }
+$('layers').addEventListener('click', e => {
+  if (e.target.closest('#layer-btn')) { setMenu(!menuOpen); return; }
+  const o = e.target.closest('.lm-opt'); if (o) pickLayer(o.dataset.layer);
+});
+$('layers').addEventListener('keydown', e => {
+  const opts = [...$('layers').querySelectorAll('.lm-opt')], i = opts.indexOf(document.activeElement);
+  if (e.target.closest('#layer-btn') && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); setMenu(true); return; }
+  if (!menuOpen) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); (opts[i + 1] || opts[0]).focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); (opts[i - 1] || opts[opts.length - 1]).focus(); }
+  else if ((e.key === 'Enter' || e.key === ' ') && i >= 0) { e.preventDefault(); pickLayer(opts[i].dataset.layer); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setMenu(false); $('layer-btn').focus(); }
+});
+document.addEventListener('pointerdown', e => { if (menuOpen && !e.target.closest('#layers')) setMenu(false); });
 document.querySelectorAll('[data-drawer]').forEach(b => b.addEventListener('click', () => drawerOpen === b.dataset.drawer ? closeDrawer() : openDrawer(b.dataset.drawer)));
 $('drawer-close').addEventListener('click', closeDrawer);
 $('drawer-body').addEventListener('click', e => { const r = e.target.closest('[data-focus]'); if (r) focusProv(+r.dataset.focus); });
@@ -707,7 +746,7 @@ Sim.data.load().then(data => {
   });
   fetch((window.SIM_DATA_BASE || 'data/') + 'model_metrics.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { metrics = j; if (j && mode === 'story' && chapter === 0) show(0, true); });
   fetch((window.SIM_DATA_BASE || 'data/') + 'province_energy.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
-    if (j && Array.isArray(j.provinces)) { penergy = []; penergyMeta = j; j.provinces.forEach(p => { penergy[p.plaka - 1] = p; }); renderLayerButtons(); }
+    if (j && Array.isArray(j.provinces)) { penergy = []; penergyMeta = j; j.provinces.forEach(p => { penergy[p.plaka - 1] = p; }); renderLayerButtons(); if (mode === 'story' && chapter === 3) show(3, true); }
   });
   if (/[?&]oto=1/.test(location.search)) setTimeout(startAuto, 800);
 }).catch(err => { console.error(err); $('loader').textContent = 'Veri yüklenemedi: ' + (err && err.message || err); });
