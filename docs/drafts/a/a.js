@@ -544,7 +544,7 @@ function runOptimize() {
 
 /* ---------- Çekmeceler ---------- */
 let drawerOpen = null;
-const DRAWER_TITLE = { details: 'Ayrıntı: bu senaryonun şebekeye etkisi', rank: 'Hangi illere yatırım?', method: 'Veri ve yöntem' };
+const DRAWER_TITLE = { details: 'Ayrıntı: bu senaryonun şebekeye etkisi', rank: 'Hangi illere yatırım?', method: 'Veri ve yöntem', goals: 'Bu proje hangi hedeflere hizmet ediyor?' };
 function currentScenario() {
   if (mode === 'play') return { add: play.add, nuclearMW: playNucMW() };
   const s = chapters[chapter].scenario(); return { add: s.add, nuclearMW: s.units * UNIT_MW };
@@ -559,9 +559,22 @@ function openDrawer(kind) {
     if (R.added_mwh <= 0) { Sim.panels.injectStyle(); body.innerHTML = '<div class="pn"><p>Bu bölümde eklenmiş santral yok. “Önerimiz” bölümüne geç ya da Sen dene’de bir ile tıkla.</p></div>'; return; }
     Sim.panels.details(body, { R, nuclearMW: nucMW(), noWind: noWind() });
   } else if (kind === 'method') Sim.panels.method(body, D);
+  else if (kind === 'goals') renderGoals(body);
   else renderRank(body, false);
 }
 function closeDrawer() { drawerOpen = null; $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden', 'true'); document.querySelectorAll('[data-drawer]').forEach(b => b.classList.remove('on')); }
+function renderGoals(body) {
+  Sim.panels.injectStyle();
+  const mt = recs ? nf1.format(recs.max.R.avoided_mt) : '35,6';
+  const item = (t, txt, extra) => `<h3>${t}</h3><p>${txt}</p>${extra || ''}`;
+  body.innerHTML = '<div class="pn goals">' +
+    item('COP31 · 35’e 35 taahhüdü', 'COP31’de ilan edilen gönüllü hedef: elektriğin küresel nihai enerji tüketimindeki payını 2035’e kadar %35’e çıkarmak. Daha çok elektrik, daha çok temiz santral demek; bu araç o santrallerin nereye ve hangi türde kurulacağını karşılaştırıyor.',
+      '<p class="pn-sub"><a href="https://www.milliyet.com.tr/ekonomi/cop31-baskani-kurumdan-turk-dunyasina-35e-35-elektrifikasyon-taahhudu-daveti-7701813" target="_blank" rel="noopener" style="color:#5fe9f2">Kaynak</a></p>') +
+    item('BM Sürdürülebilir Kalkınma Amacı 7 · Erişilebilir ve temiz enerji (hedef 7.2)', '81 ilin saatlik güneş ve rüzgâr profilleri, yeni yenilenebilir kapasitenin hangi illerde daha çok işe yarayacağını gösteriyor.') +
+    item('Amaç 13 · İklim eylemi (hedef 13.2)', `Her senaryonun yılda önlediği CO₂, enerji planlamasına bir iklim ölçütü ekliyor. Örnek: Akkuyu ve 10 GW rüzgârla yılda ${mt} Mt (model tahmini).`) +
+    item('Amaç 9 · Sanayi, yenilikçilik ve altyapı (hedef 9.4)', 'Model, temiz üretim eklendiğinde hangi fosil santralin kısıldığını ve ne kadar üretim fazlası oluştuğunu gösteriyor; bu, altyapı ve teknoloji seçimini destekler.') +
+    '<p class="pn-note">Bu eşleştirme projenin planlamaya ve öğrenmeye katkısını gösterir; hedef göstergelerinde gerçekleşmiş bir ilerleme iddiası değildir.</p></div>';
+}
 function renderRank(body, all) {
   Sim.panels.injectStyle();
   const T = costs && costs.technologies;
