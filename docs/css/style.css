@@ -125,13 +125,14 @@ code {
 }
 
 .topbar {
-  height: 52px;
+  min-height: 52px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 0 16px;
+  gap: 12px 16px;
+  padding: 8px 16px;
   background: var(--ground);
+  flex-wrap: wrap;
 }
 
 .topbar-brand {
@@ -178,6 +179,7 @@ code {
   font-weight: 500;
   padding: 6px 10px;
   border-radius: var(--radius-control);
+  white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -1033,11 +1035,16 @@ input[type="range"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
+  gap: 4px 10px;
+  padding: 8px 10px;
   background: var(--raised);
   border: 1px solid var(--border);
   border-radius: 6px;
+}
+
+.nx-row > .assume-tag {
+  justify-self: start;
+  width: fit-content;
 }
 
 .nx-info {
@@ -1540,6 +1547,7 @@ button.sel-name:hover {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--gap);
+  align-items: start;
 }
 
 /* Model doğrulama tablosu (#model-metrics) */
@@ -1683,6 +1691,10 @@ button.sel-name:hover {
    ========================================================================== */
 
 @media (max-width: 1060px) {
+  .brand-scope {
+    display: none;
+  }
+
   .workspace-grid {
     grid-template-columns: 1fr;
   }

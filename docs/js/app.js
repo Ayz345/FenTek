@@ -195,9 +195,13 @@
     var p = prov(pk), a = state.add[pk] || { solar: 0, wind: 0 };
     function row(kind, label, val) {
       var m = Sim.engine.marginal(kind)[pk - 1], cf = Sim.engine.annualCF(pk, kind);
+      var extra = '';
+      if (kind === 'wind' && p.cf_wind_center != null) {
+        extra = p.wind_points > 0 ? ' · il içi ERA5 noktası (il merkezi %' + nf0.format(p.cf_wind_center * 100) + ')' : ' · il merkezi verisi';
+      }
       return '<div class="pp-ctrl" data-kind="' + kind + '">' +
         '<div class="pp-ctrl-info"><span class="pp-kind pp-' + kind + '">' + label + '</span>' +
-        '<span class="pp-meta">' + nf0.format(m) + ' t CO₂/MW·yıl · KF %' + nf0.format(cf * 100) + '</span></div>' +
+        '<span class="pp-meta">' + nf0.format(m) + ' t CO₂/MW·yıl · KF %' + nf0.format(cf * 100) + esc(extra) + '</span></div>' +
         '<div class="pp-stepper">' +
         '<button type="button" class="pp-btn" data-kind="' + kind + '" data-delta="-' + BLOCK_MW + '" aria-label="' + label + ' 100 MW azalt"' + (val <= 0 ? ' disabled' : '') + '>−100</button>' +
         '<strong class="pp-val">' + fmtMW(val) + '</strong>' +
