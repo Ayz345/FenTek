@@ -30,6 +30,8 @@
   html, body { margin: 0; padding: 0; background: #e9edf0; }
   body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; color: #14212b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .slide { width: 1280px; height: 720px; background: #ffffff; padding: 44px 60px 40px; position: relative; overflow: hidden; page-break-after: always; break-after: page; margin: 0 auto 16px; }
+  .chart { display:block; width:100%; height:auto; }
+  .src { font-size:14px; color:#6b7a86; margin:4px 0 0; }
   .slide:last-child { page-break-after: auto; break-after: auto; }
   @media print { html, body { background: #fff; } .slide { margin: 0; } }
   .kicker { font-size: 17px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #0f6b7c; margin: 0 0 8px; }
@@ -55,7 +57,7 @@
   .arrow { width: 30px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #0f6b7c; font-weight: 700; }
   .badges { display: flex; gap: 16px; }
   .badge { flex: 1; border-left: 6px solid #d98a00; background: #fff8ea; padding: 12px 16px; border-radius: 0 8px 8px 0; }
-  .badge b { display: block; font-size: 30px; color: #8a5600; line-height: 1.1; }
+  .badge b { display: block; font-size: 26px; color: #8a5600; line-height: 1.1; }
   .badge span { font-size: 17px; color: #4a3a12; line-height: 1.3; display: block; margin-top: 4px; }
   table { border-collapse: collapse; width: 100%; font-size: 19px; }
   th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #d5dde3; }
@@ -72,24 +74,25 @@
 
 <!-- 1 -->
 <section class="slide">
-  <p class="kicker">TA-1 Temiz Enerji Dönüşümü</p>
+  <p class="kicker">TA-1 Temiz Enerji Dönüşümü · COP31: 35'e 35</p>
   <h1>Bir sonraki temiz santrali<br>nereye ve hangi türde kurmalı?</h1>
-  <p class="lead">Bir santralin iklime faydası, ürettiği saatte hangi santralin yerini aldığına bağlıdır. Bunu Türkiye'nin gerçek saatlik verisinden öğrendik.</p>
-  <div class="row" style="margin-top:20px">
-    <div class="card accent">
-      <div class="label">Türkiye elektriği, 2023</div>
-      <div class="big">460 <small>gCO₂/kWh</small><span class="tag">model tahmini</span></div>
-      <p class="sub">Elektrik üretiminden yılda 140,6 milyon ton CO₂. <span data-guncellenecek="ember">Ember'in değeri 495 gCO₂/kWh; fark kapsamdan: Ember yaşam döngüsü, biz baca emisyonu.</span></p>
+  <p class="lead" style="font-size:21px;max-width:none;margin-bottom:10px">COP31'in 35'e 35 hedefi, elektriğin enerji tüketimindeki payını 2035'e kadar %35'e çıkarmayı istiyor; bu, çok daha fazla temiz santral demek. Bir santralin iklime faydası, ürettiği saatte hangi santralin yerini aldığına bağlıdır. Bunu Türkiye'nin gerçek saatlik verisinden öğrendik.</p>
+  <div class="row" style="margin-top:6px">
+    <div style="flex:.62;display:flex;flex-direction:column;gap:12px">
+      <div class="card accent" style="padding:12px 18px">
+        <div class="label">Türkiye elektriği, 2023</div>
+        <div class="mid">460 <small>gCO₂/kWh</small><span class="tag">model tahmini</span></div>
+        <p class="sub">Elektrik üretiminden yılda 140,6 milyon ton CO₂.</p>
+      </div>
+      <div class="card" style="padding:12px 18px">
+        <div class="label">Yük değişince devreye giren kaynak</div>
+        <div class="mid">%62 <small>doğal gaz</small><span class="tag">model tahmini</span></div>
+        <p class="sub">Gerçek veride iki ölçüyle %46 ve %73. Kömür santralleri neredeyse sabit çalışıyor.</p>
+      </div>
     </div>
-    <div class="card">
-      <div class="label">Yük değişince devreye giren kaynak</div>
-      <div class="big">%62 <small>doğal gaz</small><span class="tag">model tahmini</span></div>
-      <p class="sub">Gerçek veride iki ölçüyle %46 ve %73. Kömür santralleri neredeyse sabit çalışıyor.</p>
-    </div>
-    <div class="card">
-      <div class="label">Veri</div>
-      <div class="big">52.584 <small>saat</small></div>
-      <p class="sub">2018-2023 saatlik üretim ve tüketim; 81 il için 2023 saatlik hava verisi.</p>
+    <div style="flex:1">
+      <img class="chart" src="img/g1_ortalama_gun_2023.png" alt="2023 ortalama gün, kaynak bazında üretim">
+      <p class="src">Kaynak: EPİAŞ verisi (Kaggle derlemesi), 2023'ün 365 gününün saatlik ortalaması; 52.584 saatlik veriden.</p>
     </div>
   </div>
   <div class="foot"><span>Bir Sonraki Santral · Takım: FenTek</span><span>1 / 5</span></div>
@@ -110,14 +113,16 @@
     <div class="arrow">→</div>
     <div class="step"><b>En iyi yerleşim</b><span>Matematiksel optimizasyon, 8.760 saat üzerinden</span></div>
   </div>
-  <p style="font-size:21px;color:#33475a;margin-bottom:14px">Model 2018-2022 ile eğitildi, 2023'te ve hiç görmediği 2024'te sınandı. Sonuçları dört bağımsız yoldan denetledik:</p>
+  <p style="font-size:20px;color:#33475a;margin-bottom:10px">Model 2018-2022 ile eğitildi, 2023'te ve hiç görmediği 2024'te sınandı. Sonuçları dört bağımsız yoldan denetledik:</p>
   <div class="badges">
     <div class="badge"><b>r = 0,91</b><span>Rüzgâr profilimiz ile gerçek 2023 ulusal rüzgâr üretimi (günlük korelasyon)</span></div>
     <div class="badge"><b>%7 fark</b><span>Güneş hesabımız ile bağımsız kaynak PVGIS, 81 ilde</span></div>
     <div class="badge"><b>%62 ↔ %46-73</b><span>Doğal gazın payı: model ile gerçek veriden iki ölçü</span></div>
-    <div class="badge"><b>140,6 ↔ 150,8 Mt</b><span>2023 elektrik CO₂'si: modelimiz ile Climate TRACE (bağımsız, santral bazlı)</span></div>
+    <div class="badge"><b>140,6 ↔ 150,8 Mt</b><span>2023 elektrik CO₂'si: model ile Climate TRACE (bağımsız)</span></div>
   </div>
   <p class="note">Zayıf nokta: model doğal gazda iyi (2023 R² 0,80), kömür ve barajlı hidroda zayıf. Yağışlı 2024'te doğal gaza yaklaşık 8 puan fazla pay veriyor.</p>
+  <img class="chart" style="margin-top:6px" src="img/g2_ruzgar_aylik_2023.png" alt="Aylık rüzgâr kapasite faktörü 2023">
+  <p class="src">Kaynak: EPİAŞ üretimi / Ember kurulu güç; hesabımız Open-Meteo ERA5 (yeniden analiz). <span class="tag">model tahmini</span></p>
   <div class="foot"><span>Bir Sonraki Santral</span><span>2 / 5</span></div>
 </section>
 
@@ -132,13 +137,11 @@
   </div>
   <p style="font-size:21px;margin:12px 0 10px"><b>Farkı, santralin yılda kaç saat çalıştığı yaratıyor.</b> Peki aynı parayla? <span class="tag" style="margin-left:0">model tahmini</span></p>
   <table>
-    <tr><th>1 milyar USD yatırımın önlediği CO₂</th><th class="n">Kurulum (USD/kW)</th><th class="n">Yılda</th><th class="n">Ömür boyu</th></tr>
-    <tr><td>Nükleer, uluslararası ortalama maliyet</td><td class="n">3.370</td><td class="n">1,04 Mt</td><td class="n">62,5 Mt</td></tr>
-    <tr><td>Nükleer, Akkuyu'nun açıklanan bedeli</td><td class="n">5.104</td><td class="n">0,69 Mt</td><td class="n">41,3 Mt</td></tr>
-    <tr data-guncellenecek="ruzgar-usd"><td>Rüzgâr, en iyi 5 il (küresel / Türkiye maliyeti)</td><td class="n">976 / 1.345</td><td class="n">1,79 / 1,30 Mt</td><td class="n">44,8 / 32,5 Mt</td></tr>
-    <tr><td>Güneş, en iyi 5 il (küresel / Türkiye maliyeti)</td><td class="n">667 / 1.095</td><td class="n">0,98 / 0,60 Mt</td><td class="n">24,6 / 15,0 Mt</td></tr>
+    <tr><th>1 milyar dolar yatırımın önlediği CO₂</th><th class="n">Yılda</th><th class="n">Ömür boyu</th></tr>
+    <tr><td>Nükleer, Akkuyu'nun açıklanan bedeliyle</td><td class="n">0,69 Mt</td><td class="n">41,3 Mt</td></tr>
+    <tr><td>Rüzgâr, en iyi 5 il, Türkiye maliyetiyle</td><td class="n">1,30 Mt</td><td class="n">32,5 Mt</td></tr>
   </table>
-  <p class="note">Yıllık bakınca rüzgâr, ömür boyu bakınca nükleer önde. Sınırlar: yalnız kurulum maliyeti; işletme, yakıt, finansman ve iskonto yok; şebeke 2023'te sabit varsayıldı; ömür nükleer 60, güneş ve rüzgâr 25 yıl (IEA/NEA); Akkuyu rakamı basın açıklaması.</p>
+  <p class="note">Yıllık bakınca rüzgâr, ömür boyu bakınca nükleer önde. Yalnız kurulum maliyeti; iskonto yok. Kaynaklar: IRENA, IEA/NEA.</p>
   <div class="foot"><span>Kaynaklar: IRENA, IEA/NEA; ayrıntı Veri Kaynakları Listesi'nde</span><span>3 / 5</span></div>
 </section>
 
@@ -152,7 +155,7 @@
       <p style="font-size:20px;margin-bottom:6px">Akkuyu 4 ünite ve 10 GW rüzgâr</p>
       <div class="mid">35,6 <small>Mt CO₂ / yıl</small><span class="tag">model tahmini</span></div>
       <p class="sub">Karbon yoğunluğu 460 → 345 gCO₂/kWh<br>Üretim fazlası: <b>3.637 GWh</b></p>
-      <p class="sub">Rüzgâr: Çanakkale, Edirne, İzmir, Kırklareli, Tekirdağ (il başına 2 GW sınırı, varsayım)</p>
+      <p class="sub">Rüzgâr: Çanakkale, Edirne, İzmir, Kırklareli, Tekirdağ (il başına en çok 2 GW, varsayım)</p>
     </div>
     <div class="card" data-guncellenecek="kart-daha-az-fazla">
       <div class="label">Amaç: daha az boşa giden üretim</div>
@@ -161,15 +164,16 @@
       <p class="sub">Üretim fazlası: <b>2.171 GWh</b><br>Rüzgâr ile güneş farklı saatlerde üretiyor.</p>
     </div>
   </div>
-  <div class="row" style="margin-top:16px">
-    <div class="card" style="flex:1.1">
+  <div class="row" style="margin-top:12px;align-items:flex-start">
+    <div class="card" style="flex:.85;padding:12px 18px">
+      <p style="font-size:18px;margin:0 0 8px">Tek başına: Akkuyu <b>17,9 Mt</b> · 10 GW rüzgâr <b>18,5 Mt</b><span class="tag">model tahmini</span></p>
       <div class="label">Bedel: üretim fazlası</div>
-      <p style="font-size:21px;margin:0">Yalnız Akkuyu: <b>117 GWh</b> → rüzgârla birlikte: <b data-guncellenecek="fazla-birlikte">3.637 GWh</b><span class="tag">model tahmini</span></p>
-      <p class="sub">Nükleer ile rüzgâr aynı saatlerde fazla üretiyor. Bu, depolama ve esnek tüketim ihtiyacını gösteriyor.</p>
+      <p style="font-size:18px;margin:0">Yalnız Akkuyu <b>117 GWh</b> → rüzgârla birlikte <b>3.637 GWh</b></p>
+      <p class="sub" style="font-size:16px">Nükleer ve rüzgâr aynı saatlerde fazla üretiyor. COP31'in 35'e 35 taahhüdü de depolama ve şebeke esnekliğini vurguluyor.</p>
     </div>
-    <div class="card" style="flex:.9">
-      <div class="label">Tek başlarına</div>
-      <p style="font-size:21px;margin:0">Akkuyu 4 ünite: <b>17,9 Mt</b><br>10 GW rüzgâr: <b data-guncellenecek="yalniz-10gw">18,5 Mt</b><span class="tag">model tahmini</span></p>
+    <div style="flex:1.15">
+      <img class="chart" src="img/g3_basit_vs_model.png" alt="Basit hesap ile model, eklenen sabit güç">
+      <p class="src">Sabit güç, %100 kapasite faktörü (yalnız bu kıyasta). <span class="tag">model tahmini</span></p>
     </div>
   </div>
   <div class="foot"><span>Akkuyu %90 kapasite faktörüyle, 2023 şebekesi üzerinden</span><span>4 / 5</span></div>
@@ -184,12 +188,9 @@
       <div class="label">Bilinen sınırlar</div>
       <ul>
         <li>Sonuçlar ölçüm değil, <b>model tahmini</b>; 2023 şebekesi için.</li>
-        <li>Rüzgâr değerleri ülke ortalamasına ayarlandı (katsayı 1,32).</li>
-        <li data-guncellenecek="istanbul">İstanbul'un rüzgâr verimi doğrulanmadı; önerilerde yoğun kentlere rüzgâr konmadı (varsayım).</li>
         <li>İletim hatları modellenmedi; il başına kapasite sınırı varsayım.</li>
-        <li>Yağışlı yıllarda önlenen CO₂ %5-10 fazla tahmin ediliyor olabilir.</li>
-        <li>Veride lisanssız güneş yok; Akkuyu henüz şebekede değil, senaryo olarak modellendi.</li>
-        <li data-guncellenecek="akkuyu-duyarlilik">Doğal gaz santrali verimi varsayım (%45-55): Akkuyu sonucu 17,0-18,9 Mt arasında.</li>
+        <li>Rüzgâr değerleri ülke ortalamasına ayarlandı (katsayı 1,32); İstanbul doğrulanmadı ve önerilere alınmadı.</li>
+        <li>Doğal gaz santrali verimi varsayım (%45-55): Akkuyu sonucu 17,0-18,9 Mt arasında.</li>
       </ul>
     </div>
     <div style="flex:1">

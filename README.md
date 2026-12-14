@@ -55,6 +55,7 @@ Zincir baştan sona tek seferde yeniden çalıştırılarak sınanmamıştır; 7
 9. `python scripts/build_sites.py` (`--offline` ile kayıtlı yanıtı kullanır): nükleer sahalar ve kömür santralleri.
 10. `python scripts/build_climatetrace.py`: Climate TRACE santral tahminlerini illere toplar (girdi `data/raw/climatetrace/tur_co2e_20yr_source.csv`, elle iletildi).
 11. `python scripts/build_province_energy.py`: il tüketimi, kurulu güç, üretim ve Climate TRACE katmanı → `docs/data/province_energy.json`.
+12. `python scripts/build_slide_charts.py`: sunum grafikleri → `teslim/img/` (ardından PDF: `teslim/README-sunum.txt`).
 
 Notlar:
 
