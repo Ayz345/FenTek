@@ -11,3 +11,6 @@ __pycache__/
 *.pyc
 .venv/
 data/processed/*.csv.gz
+
+# Kökteki ham video; teslim kopyası teslim/ altında
+/*.mp4
