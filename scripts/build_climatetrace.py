@@ -86,6 +86,23 @@ def main():
     chk["top10_plants_2025"] = [{"name": r.name, "il": names[r.plaka], "assetType": r.assetType,
                                  "MtCO2e20": round(r.emissionsQuantity / 1e6, 2), "TWh": round(r.activity / 1e6, 2),
                                  "MW": r.capacity} for r in top.itertuples()]
+    # 2023 API (gas=co2, electricity-generation): data/raw/climatetrace/api_2023/assets_2023_co2.json
+    apip = RAW / "climatetrace" / "api_2023" / "assets_2023_co2.json"
+    if apip.exists():
+        api = json.loads(apip.read_text(encoding="utf-8"))["assets"]
+        ar = []
+        for a_ in api:
+            lon, lat = a_["Centroid"]["Geometry"]
+            es = [x for x in a_["EmissionsSummary"] if x["Gas"] == "co2"]
+            ar.append({"name": a_["Name"], "plaka": assign(lat, lon)[0], "grp": fuel_group(a_["AssetType"]),
+                       "co2": sum(x["EmissionsQuantity"] or 0 for x in es), "mwh": sum(x["Activity"] or 0 for x in es)})
+        ad = pd.DataFrame(ar)
+        chk["api_2023_co2"] = {
+            "plants": len(ad), "MtCO2": round(ad.co2.sum() / 1e6, 2), "TWh": round(ad.mwh.sum() / 1e6, 2),
+            "by_group": {g: {"MtCO2": round(x.co2.sum() / 1e6, 2), "TWh": round(x.mwh.sum() / 1e6, 2),
+                             "t_per_MWh": round(x.co2.sum() / x.mwh.sum(), 3) if x.mwh.sum() else None}
+                         for g, x in ad.groupby("grp")},
+            "by_province_t": {int(k): float(v) for k, v in ad.groupby("plaka").co2.sum().items()}}
     (PROC / "climatetrace_check.json").write_text(json.dumps(chk, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(chk, ensure_ascii=False, indent=1))
 

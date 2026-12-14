@@ -13,6 +13,8 @@
 "ct_* alanları: Climate TRACE tahmini (uydu ve model tabanlı), resmî envanter değildir. Santral bazlı tahminler santral konumuna göre illere toplandı (2025; 149 santral, 1'i kıyı/deniz noktası olduğu için en yakın ile atandı).",
 "ct_* emisyonları CO2e'dir, 20 yıllık küresel ısınma potansiyeliyle; bizim model doğrudan CO2 kullanır, sayılar doğrudan kıyaslanamaz.",
 "ct_emissions: ilde BULUNAN santrallerin emisyonudur, ilin tükettiği elektriğin emisyonu değildir. ct_generation_intensity = bu emisyon / EPDK il üretimi (ilde üretilen elektriğin yoğunluğu; tüketilen değil); yalnız ikisi de varsa hesaplandı.",
+"ct_power_co2_mt_2023, ct_all_sectors_co2e20_mt_2025, ct_sectors_co2e20_mt_2025: Climate TRACE verisinden takım üyesinin türettiği tablo (data/raw/takim_veri/FenTek-Il-Verileri.json). Geçtiği denetimler: 2023 elektrik CO2'si Climate TRACE API v6 ile 149 santral ve 81 il bazında birebir aynı (150,79 Mt); 2025 il × sektör aylık toplamları il ve ülke toplamlarıyla aynı (858,5 Mt CO2e20; tablonun kendi iç tutarlılığı, kaynağa karşı bağımsız denetim değil). Denetlenemeyen: idari (il) CSV'lerinin il ataması; power sektörü 2025 değeri (166,6 Mt) santral bazlı toplamdan (157,5 Mt, ct_emissions_mtco2e20_plants_in_province) %6 büyük ve bazı illerde farklı (ör. Ankara +2,0, Ordu +1,5, Kırıkkale −1,4 Mt); nedeni doğrulanamadı. Power harita katmanı için santral bazlı değer kullanılır; sektör kırılımındaki 'power' yalnız tüm sektörlerin içinde gösterilir.",
+"Climate TRACE tahmini, resmî envanter değildir; ilde BULUNAN kaynakların emisyonudur. CO2 (2023 elektrik) ile CO2e20 (2025 tüm sektörler) ayrı ölçülerdir, toplanmaz ve birbiriyle kıyaslanmaz; CH4 ayrı bir ölçüdür (kullanılmadı). Ormancılık ve arazi kullanımı negatif olabilir.",
 "EPDK: 'Bu raporda yer alan tüm bilgi, tablo ve şekillerin her hakkı saklıdır. Kaynak gösterilmeden kullanılamaz.'"
 ],
 "data_years": {
@@ -23,7 +25,21 @@
 "unlicensed_capacity_by_source": "Aralık 2025 sonu",
 "generation": 2025,
 "grid_model": 2023,
-"climatetrace": 2025
+"climatetrace": 2025,
+"ct_power_co2": 2023,
+"ct_all_sectors": 2025
+},
+"ct_sector_labels_tr": {
+"agriculture": "Tarım",
+"buildings": "Binalar",
+"fluorinated-gases": "Florlu gazlar",
+"forestry-and-land-use": "Ormancılık ve arazi kullanımı",
+"fossil-fuel-operations": "Fosil yakıt faaliyetleri",
+"manufacturing": "İmalat",
+"mineral-extraction": "Maden çıkarımı",
+"power": "Enerji üretimi (power)",
+"transportation": "Ulaşım",
+"waste": "Atık"
 },
 "model_year_note_tr": "İl verileri 2025 yılına aittir; önlenen CO2 hesabındaki şebeke modeli 2023 saatlik verisine dayanır.",
 "provinces": [
@@ -83,6 +99,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 21.914,
 "ct_generation_intensity_gco2e20_per_kwh": 799,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 21.5311,
+"ct_power_plants_2023": 9,
+"ct_all_sectors_co2e20_mt_2025": 38.546,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.715,
+"buildings": 1.324,
+"fluorinated-gases": 0.651,
+"forestry-and-land-use": 2.998,
+"fossil-fuel-operations": 0.573,
+"manufacturing": 2.083,
+"mineral-extraction": 0.053,
+"power": 22.134,
+"transportation": 3.164,
+"waste": 3.849
+},
 "flags_tr": []
 },
 {
@@ -141,6 +172,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 6.751,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.764,
+"buildings": 0.654,
+"fluorinated-gases": 0.198,
+"forestry-and-land-use": 2.086,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 1.055,
+"mineral-extraction": 0.001,
+"power": 0.071,
+"transportation": 0.748,
+"waste": 1.174
+},
 "flags_tr": []
 },
 {
@@ -199,6 +245,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 3,
+"ct_all_sectors_co2e20_mt_2025": 7.729,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.63,
+"buildings": 0.73,
+"fluorinated-gases": 0.401,
+"forestry-and-land-use": -0.031,
+"fossil-fuel-operations": 1.153,
+"manufacturing": 0.837,
+"mineral-extraction": 0.003,
+"power": 0.144,
+"transportation": 1.4,
+"waste": 1.46
+},
 "flags_tr": []
 },
 {
@@ -257,6 +318,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 4.706,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.174,
+"buildings": 0.676,
+"fluorinated-gases": 0.205,
+"forestry-and-land-use": 0.094,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.78,
+"mineral-extraction": 0.001,
+"power": 0.074,
+"transportation": 0.599,
+"waste": 1.102
+},
 "flags_tr": []
 },
 {
@@ -315,6 +391,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 4.139,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.656,
+"buildings": 0.37,
+"fluorinated-gases": 0.168,
+"forestry-and-land-use": -0.351,
+"fossil-fuel-operations": 1.84,
+"manufacturing": 0.184,
+"mineral-extraction": 0.001,
+"power": 0.06,
+"transportation": 0.572,
+"waste": 0.638
+},
 "flags_tr": []
 },
 {
@@ -373,6 +464,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 5.811,
 "ct_generation_intensity_gco2e20_per_kwh": 527,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 5.2893,
+"ct_power_plants_2023": 7,
+"ct_all_sectors_co2e20_mt_2025": 45.311,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 3.071,
+"buildings": 5.695,
+"fluorinated-gases": 1.715,
+"forestry-and-land-use": 2.149,
+"fossil-fuel-operations": 0.418,
+"manufacturing": 5.786,
+"mineral-extraction": 0.011,
+"power": 7.844,
+"transportation": 6.615,
+"waste": 12.007
+},
 "flags_tr": []
 },
 {
@@ -431,6 +537,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 2.362,
 "ct_generation_intensity_gco2e20_per_kwh": 371,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 2.0417,
+"ct_power_plants_2023": 3,
+"ct_all_sectors_co2e20_mt_2025": 19.373,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.909,
+"buildings": 2.246,
+"fluorinated-gases": 1.071,
+"forestry-and-land-use": 0.23,
+"fossil-fuel-operations": 0.001,
+"manufacturing": 0.976,
+"mineral-extraction": 0.007,
+"power": 2.646,
+"transportation": 6.078,
+"waste": 4.209
+},
 "flags_tr": []
 },
 {
@@ -489,6 +610,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.006,
 "ct_generation_intensity_gco2e20_per_kwh": 1,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0051,
+"ct_power_plants_2023": 1,
+"ct_all_sectors_co2e20_mt_2025": 1.406,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.731,
+"buildings": 0.187,
+"fluorinated-gases": 0.09,
+"forestry-and-land-use": -0.321,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.082,
+"mineral-extraction": 0.019,
+"power": 0.038,
+"transportation": 0.288,
+"waste": 0.29
+},
 "flags_tr": []
 },
 {
@@ -547,6 +683,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.5,
 "ct_generation_intensity_gco2e20_per_kwh": 62,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.4769,
+"ct_power_plants_2023": 4,
+"ct_all_sectors_co2e20_mt_2025": 7.836,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.82,
+"buildings": 1.034,
+"fluorinated-gases": 0.394,
+"forestry-and-land-use": -0.585,
+"fossil-fuel-operations": 0.153,
+"manufacturing": 1.526,
+"mineral-extraction": 0.003,
+"power": 0.628,
+"transportation": 1.734,
+"waste": 2.129
+},
 "flags_tr": []
 },
 {
@@ -605,6 +756,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 3.506,
 "ct_generation_intensity_gco2e20_per_kwh": 263,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 2.655,
+"ct_power_plants_2023": 6,
+"ct_all_sectors_co2e20_mt_2025": 12.335,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.682,
+"buildings": 1.391,
+"fluorinated-gases": 0.525,
+"forestry-and-land-use": -1.155,
+"fossil-fuel-operations": 0.001,
+"manufacturing": 1.376,
+"mineral-extraction": 0.033,
+"power": 3.668,
+"transportation": 2.287,
+"waste": 2.527
+},
 "flags_tr": []
 },
 {
@@ -663,6 +829,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.385,
 "ct_generation_intensity_gco2e20_per_kwh": 448,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.3268,
+"ct_power_plants_2023": 1,
+"ct_all_sectors_co2e20_mt_2025": 4.34,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.431,
+"buildings": 0.339,
+"fluorinated-gases": 0.138,
+"forestry-and-land-use": 0.029,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 1.776,
+"mineral-extraction": 0.001,
+"power": 0.433,
+"transportation": 0.343,
+"waste": 0.851
+},
 "flags_tr": []
 },
 {
@@ -721,6 +902,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 1.891,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.767,
+"buildings": 0.324,
+"fluorinated-gases": 0.114,
+"forestry-and-land-use": -0.418,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.108,
+"mineral-extraction": 0.042,
+"power": 0.041,
+"transportation": 0.332,
+"waste": 0.581
+},
 "flags_tr": []
 },
 {
@@ -779,6 +975,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 2.238,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.665,
+"buildings": 0.33,
+"fluorinated-gases": 0.167,
+"forestry-and-land-use": -0.103,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.157,
+"mineral-extraction": 0.001,
+"power": 0.06,
+"transportation": 0.361,
+"waste": 0.6
+},
 "flags_tr": []
 },
 {
@@ -837,6 +1048,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 2.0,
 "ct_generation_intensity_gco2e20_per_kwh": 791,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 2.31,
+"ct_power_plants_2023": 3,
+"ct_all_sectors_co2e20_mt_2025": 6.87,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.761,
+"buildings": 0.352,
+"fluorinated-gases": 0.145,
+"forestry-and-land-use": 0.014,
+"fossil-fuel-operations": 0.187,
+"manufacturing": 2.014,
+"mineral-extraction": 0.001,
+"power": 2.049,
+"transportation": 0.751,
+"waste": 0.595
+},
 "flags_tr": []
 },
 {
@@ -895,6 +1121,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 5.04,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.774,
+"buildings": 0.311,
+"fluorinated-gases": 0.171,
+"forestry-and-land-use": -0.149,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 2.34,
+"mineral-extraction": 0.001,
+"power": 0.062,
+"transportation": 0.586,
+"waste": 0.945
+},
 "flags_tr": []
 },
 {
@@ -953,6 +1194,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 3.965,
 "ct_generation_intensity_gco2e20_per_kwh": 455,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 3.9983,
+"ct_power_plants_2023": 5,
+"ct_all_sectors_co2e20_mt_2025": 22.422,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.981,
+"buildings": 3.267,
+"fluorinated-gases": 0.735,
+"forestry-and-land-use": -0.494,
+"fossil-fuel-operations": 0.147,
+"manufacturing": 2.249,
+"mineral-extraction": 0.005,
+"power": 4.167,
+"transportation": 3.646,
+"waste": 7.717
+},
 "flags_tr": []
 },
 {
@@ -1011,6 +1267,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 24.348,
 "ct_generation_intensity_gco2e20_per_kwh": 815,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 23.224,
+"ct_power_plants_2023": 7,
+"ct_all_sectors_co2e20_mt_2025": 32.23,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.986,
+"buildings": 0.604,
+"fluorinated-gases": 0.268,
+"forestry-and-land-use": -0.359,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 3.42,
+"mineral-extraction": 0.002,
+"power": 24.428,
+"transportation": 1.722,
+"waste": 1.159
+},
 "flags_tr": []
 },
 {
@@ -1069,6 +1340,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 2.586,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.969,
+"buildings": 0.21,
+"fluorinated-gases": 0.141,
+"forestry-and-land-use": 0.23,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.161,
+"mineral-extraction": 0.001,
+"power": 0.051,
+"transportation": 0.405,
+"waste": 0.418
+},
 "flags_tr": []
 },
 {
@@ -1127,6 +1413,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 6.079,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.495,
+"buildings": 0.642,
+"fluorinated-gases": 0.243,
+"forestry-and-land-use": 1.057,
+"fossil-fuel-operations": 0.03,
+"manufacturing": 0.259,
+"mineral-extraction": 0.002,
+"power": 0.087,
+"transportation": 0.902,
+"waste": 1.361
+},
 "flags_tr": []
 },
 {
@@ -1185,6 +1486,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 1.976,
 "ct_generation_intensity_gco2e20_per_kwh": 246,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 1.4545,
+"ct_power_plants_2023": 4,
+"ct_all_sectors_co2e20_mt_2025": 10.348,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.116,
+"buildings": 1.002,
+"fluorinated-gases": 0.392,
+"forestry-and-land-use": -0.131,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 1.747,
+"mineral-extraction": 0.003,
+"power": 2.102,
+"transportation": 1.754,
+"waste": 2.364
+},
 "flags_tr": []
 },
 {
@@ -1243,6 +1559,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 11.862,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.74,
+"buildings": 1.786,
+"fluorinated-gases": 0.517,
+"forestry-and-land-use": 1.746,
+"fossil-fuel-operations": 0.001,
+"manufacturing": 0.998,
+"mineral-extraction": 0.003,
+"power": 0.186,
+"transportation": 1.53,
+"waste": 3.355
+},
 "flags_tr": []
 },
 {
@@ -1301,6 +1632,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 5.204,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.066,
+"buildings": 0.494,
+"fluorinated-gases": 0.191,
+"forestry-and-land-use": 0.597,
+"fossil-fuel-operations": 0.068,
+"manufacturing": 1.146,
+"mineral-extraction": 0.001,
+"power": 0.069,
+"transportation": 0.792,
+"waste": 0.781
+},
 "flags_tr": []
 },
 {
@@ -1359,6 +1705,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 7.138,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.928,
+"buildings": 0.691,
+"fluorinated-gases": 0.262,
+"forestry-and-land-use": 0.724,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 2.369,
+"mineral-extraction": 0.002,
+"power": 0.094,
+"transportation": 0.838,
+"waste": 1.229
+},
 "flags_tr": []
 },
 {
@@ -1417,6 +1778,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 3.034,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.143,
+"buildings": 0.197,
+"fluorinated-gases": 0.156,
+"forestry-and-land-use": 0.228,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.153,
+"mineral-extraction": 0.102,
+"power": 0.056,
+"transportation": 0.551,
+"waste": 0.447
+},
 "flags_tr": []
 },
 {
@@ -1475,6 +1851,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 6.451,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 3.025,
+"buildings": 0.935,
+"fluorinated-gases": 0.382,
+"forestry-and-land-use": -1.307,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 1.065,
+"mineral-extraction": 0.002,
+"power": 0.137,
+"transportation": 0.966,
+"waste": 1.245
+},
 "flags_tr": []
 },
 {
@@ -1533,6 +1924,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.828,
 "ct_generation_intensity_gco2e20_per_kwh": 438,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.4111,
+"ct_power_plants_2023": 3,
+"ct_all_sectors_co2e20_mt_2025": 9.599,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.611,
+"buildings": 0.961,
+"fluorinated-gases": 0.342,
+"forestry-and-land-use": 0.512,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 1.316,
+"mineral-extraction": 0.002,
+"power": 0.944,
+"transportation": 1.398,
+"waste": 2.512
+},
 "flags_tr": []
 },
 {
@@ -1591,6 +1997,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 1,
+"ct_all_sectors_co2e20_mt_2025": 13.4,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.735,
+"buildings": 2.067,
+"fluorinated-gases": 0.538,
+"forestry-and-land-use": 0.536,
+"fossil-fuel-operations": 0.001,
+"manufacturing": 2.366,
+"mineral-extraction": 0.052,
+"power": 0.194,
+"transportation": 2.42,
+"waste": 4.492
+},
 "flags_tr": []
 },
 {
@@ -1649,6 +2070,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 4.122,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.641,
+"buildings": 0.332,
+"fluorinated-gases": 0.203,
+"forestry-and-land-use": 1.111,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.207,
+"mineral-extraction": 0.001,
+"power": 0.073,
+"transportation": 0.812,
+"waste": 0.742
+},
 "flags_tr": []
 },
 {
@@ -1707,6 +2143,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 1.598,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.695,
+"buildings": 0.115,
+"fluorinated-gases": 0.091,
+"forestry-and-land-use": -0.835,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.998,
+"mineral-extraction": 0.001,
+"power": 0.033,
+"transportation": 0.308,
+"waste": 0.193
+},
 "flags_tr": []
 },
 {
@@ -1765,6 +2216,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 2.185,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.558,
+"buildings": 0.365,
+"fluorinated-gases": 0.107,
+"forestry-and-land-use": 0.231,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.097,
+"mineral-extraction": 0.001,
+"power": 0.038,
+"transportation": 0.205,
+"waste": 0.583
+},
 "flags_tr": []
 },
 {
@@ -1823,6 +2289,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 9.528,
 "ct_generation_intensity_gco2e20_per_kwh": 621,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 8.3038,
+"ct_power_plants_2023": 2,
+"ct_all_sectors_co2e20_mt_2025": 32.654,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.609,
+"buildings": 1.639,
+"fluorinated-gases": 0.55,
+"forestry-and-land-use": 0.799,
+"fossil-fuel-operations": 0.001,
+"manufacturing": 12.12,
+"mineral-extraction": 0.004,
+"power": 9.7,
+"transportation": 3.603,
+"waste": 3.629
+},
 "flags_tr": []
 },
 {
@@ -1881,6 +2362,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 6.591,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.843,
+"buildings": 0.457,
+"fluorinated-gases": 0.215,
+"forestry-and-land-use": 0.518,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 2.75,
+"mineral-extraction": 0.001,
+"power": 0.077,
+"transportation": 0.711,
+"waste": 1.017
+},
 "flags_tr": []
 },
 {
@@ -1939,6 +2435,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.782,
 "ct_generation_intensity_gco2e20_per_kwh": 216,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.6631,
+"ct_power_plants_2023": 4,
+"ct_all_sectors_co2e20_mt_2025": 16.881,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.476,
+"buildings": 1.301,
+"fluorinated-gases": 0.683,
+"forestry-and-land-use": -0.271,
+"fossil-fuel-operations": 0.001,
+"manufacturing": 6.086,
+"mineral-extraction": 0.004,
+"power": 0.993,
+"transportation": 3.511,
+"waste": 3.097
+},
 "flags_tr": []
 },
 {
@@ -1997,6 +2508,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 2.329,
 "ct_generation_intensity_gco2e20_per_kwh": 247,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 2.5546,
+"ct_power_plants_2023": 11,
+"ct_all_sectors_co2e20_mt_2025": 94.732,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.323,
+"buildings": 10.416,
+"fluorinated-gases": 2.134,
+"forestry-and-land-use": 0.068,
+"fossil-fuel-operations": 0.003,
+"manufacturing": 4.728,
+"mineral-extraction": 0.014,
+"power": 3.074,
+"transportation": 27.806,
+"waste": 46.166
+},
 "flags_tr": []
 },
 {
@@ -2055,6 +2581,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 5.822,
 "ct_generation_intensity_gco2e20_per_kwh": 325,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 4.7744,
+"ct_power_plants_2023": 9,
+"ct_all_sectors_co2e20_mt_2025": 44.044,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.228,
+"buildings": 2.953,
+"fluorinated-gases": 1.214,
+"forestry-and-land-use": -1.059,
+"fossil-fuel-operations": 8.489,
+"manufacturing": 6.213,
+"mineral-extraction": 0.008,
+"power": 6.231,
+"transportation": 7.914,
+"waste": 10.854
+},
 "flags_tr": []
 },
 {
@@ -2113,6 +2654,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 3.918,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.491,
+"buildings": 0.396,
+"fluorinated-gases": 0.126,
+"forestry-and-land-use": 0.178,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.733,
+"mineral-extraction": 0.001,
+"power": 0.045,
+"transportation": 0.371,
+"waste": 0.576
+},
 "flags_tr": []
 },
 {
@@ -2171,6 +2727,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 2.801,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.274,
+"buildings": 0.473,
+"fluorinated-gases": 0.25,
+"forestry-and-land-use": -1.173,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.256,
+"mineral-extraction": 0.01,
+"power": 0.09,
+"transportation": 0.857,
+"waste": 0.763
+},
 "flags_tr": []
 },
 {
@@ -2229,6 +2800,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 12.136,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.857,
+"buildings": 1.508,
+"fluorinated-gases": 0.584,
+"forestry-and-land-use": 0.819,
+"fossil-fuel-operations": 0.001,
+"manufacturing": 1.059,
+"mineral-extraction": 0.17,
+"power": 0.21,
+"transportation": 2.166,
+"waste": 3.762
+},
 "flags_tr": []
 },
 {
@@ -2287,6 +2873,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 2.706,
 "ct_generation_intensity_gco2e20_per_kwh": 340,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 2.5806,
+"ct_power_plants_2023": 6,
+"ct_all_sectors_co2e20_mt_2025": 9.153,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.753,
+"buildings": 0.393,
+"fluorinated-gases": 0.168,
+"forestry-and-land-use": 1.584,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 2.211,
+"mineral-extraction": 0.001,
+"power": 2.741,
+"transportation": 0.616,
+"waste": 0.685
+},
 "flags_tr": []
 },
 {
@@ -2345,6 +2946,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": null,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 1,
+"ct_all_sectors_co2e20_mt_2025": 2.699,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.993,
+"buildings": 0.296,
+"fluorinated-gases": 0.161,
+"forestry-and-land-use": 0.109,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.156,
+"mineral-extraction": 0.001,
+"power": 0.058,
+"transportation": 0.509,
+"waste": 0.414
+},
 "flags_tr": [
 "Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
 ]
@@ -2405,6 +3021,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 3.408,
 "ct_generation_intensity_gco2e20_per_kwh": 517,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 2.7181,
+"ct_power_plants_2023": 10,
+"ct_all_sectors_co2e20_mt_2025": 27.434,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.34,
+"buildings": 1.937,
+"fluorinated-gases": 0.729,
+"forestry-and-land-use": 0.669,
+"fossil-fuel-operations": 3.034,
+"manufacturing": 6.179,
+"mineral-extraction": 0.005,
+"power": 3.571,
+"transportation": 6.974,
+"waste": 3.996
+},
 "flags_tr": []
 },
 {
@@ -2463,6 +3094,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.23,
 "ct_generation_intensity_gco2e20_per_kwh": 27,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.2243,
+"ct_power_plants_2023": 3,
+"ct_all_sectors_co2e20_mt_2025": 22.834,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 5.531,
+"buildings": 2.457,
+"fluorinated-gases": 0.999,
+"forestry-and-land-use": 1.754,
+"fossil-fuel-operations": 0.064,
+"manufacturing": 2.664,
+"mineral-extraction": 0.014,
+"power": 0.579,
+"transportation": 4.223,
+"waste": 4.549
+},
 "flags_tr": [
 "Lisanssız üretim muhtemelen Kırşehir, Niğde, Aksaray ve Karaman'ınkini de içeriyor (kaynakta belirtilmemiş); fark eksik çıkabilir."
 ]
@@ -2523,6 +3169,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 6.203,
 "ct_generation_intensity_gco2e20_per_kwh": 1105,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 7.0812,
+"ct_power_plants_2023": 4,
+"ct_all_sectors_co2e20_mt_2025": 13.899,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.231,
+"buildings": 0.65,
+"fluorinated-gases": 0.285,
+"forestry-and-land-use": -0.678,
+"fossil-fuel-operations": 3.675,
+"manufacturing": 0.274,
+"mineral-extraction": 0.002,
+"power": 6.259,
+"transportation": 0.907,
+"waste": 1.294
+},
 "flags_tr": []
 },
 {
@@ -2581,6 +3242,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 6.303,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.181,
+"buildings": 0.814,
+"fluorinated-gases": 0.295,
+"forestry-and-land-use": 0.824,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.347,
+"mineral-extraction": 0.028,
+"power": 0.106,
+"transportation": 1.339,
+"waste": 1.368
+},
 "flags_tr": []
 },
 {
@@ -2639,6 +3315,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 6.807,
 "ct_generation_intensity_gco2e20_per_kwh": 544,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 8.8739,
+"ct_power_plants_2023": 8,
+"ct_all_sectors_co2e20_mt_2025": 18.093,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.361,
+"buildings": 1.645,
+"fluorinated-gases": 0.462,
+"forestry-and-land-use": 0.988,
+"fossil-fuel-operations": 0.251,
+"manufacturing": 1.594,
+"mineral-extraction": 0.003,
+"power": 6.938,
+"transportation": 1.815,
+"waste": 3.035
+},
 "flags_tr": []
 },
 {
@@ -2697,6 +3388,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 5.755,
 "ct_generation_intensity_gco2e20_per_kwh": 962,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 5.917,
+"ct_power_plants_2023": 3,
+"ct_all_sectors_co2e20_mt_2025": 19.148,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.615,
+"buildings": 1.201,
+"fluorinated-gases": 0.366,
+"forestry-and-land-use": 2.914,
+"fossil-fuel-operations": 0.652,
+"manufacturing": 2.577,
+"mineral-extraction": 0.002,
+"power": 5.879,
+"transportation": 1.675,
+"waste": 2.267
+},
 "flags_tr": []
 },
 {
@@ -2755,6 +3461,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.244,
 "ct_generation_intensity_gco2e20_per_kwh": 130,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.2072,
+"ct_power_plants_2023": 1,
+"ct_all_sectors_co2e20_mt_2025": 7.076,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.224,
+"buildings": 0.911,
+"fluorinated-gases": 0.356,
+"forestry-and-land-use": 0.061,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 1.769,
+"mineral-extraction": 0.002,
+"power": 0.362,
+"transportation": 0.776,
+"waste": 1.614
+},
 "flags_tr": []
 },
 {
@@ -2813,6 +3534,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 12.16,
 "ct_generation_intensity_gco2e20_per_kwh": 1034,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 10.612,
+"ct_power_plants_2023": 3,
+"ct_all_sectors_co2e20_mt_2025": 19.388,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.116,
+"buildings": 0.966,
+"fluorinated-gases": 0.493,
+"forestry-and-land-use": -2.421,
+"fossil-fuel-operations": 1.095,
+"manufacturing": 0.452,
+"mineral-extraction": 0.023,
+"power": 12.308,
+"transportation": 3.421,
+"waste": 1.937
+},
 "flags_tr": []
 },
 {
@@ -2871,6 +3607,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 3.585,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.976,
+"buildings": 0.452,
+"fluorinated-gases": 0.175,
+"forestry-and-land-use": -0.346,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 1.199,
+"mineral-extraction": 0.001,
+"power": 0.063,
+"transportation": 0.344,
+"waste": 0.721
+},
 "flags_tr": []
 },
 {
@@ -2929,6 +3680,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 3.01,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.706,
+"buildings": 0.313,
+"fluorinated-gases": 0.18,
+"forestry-and-land-use": 0.302,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.168,
+"mineral-extraction": 0.001,
+"power": 0.065,
+"transportation": 0.645,
+"waste": 0.631
+},
 "flags_tr": []
 },
 {
@@ -2987,6 +3753,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": null,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 1,
+"ct_all_sectors_co2e20_mt_2025": 4.25,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.803,
+"buildings": 0.418,
+"fluorinated-gases": 0.224,
+"forestry-and-land-use": 0.616,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.583,
+"mineral-extraction": 0.014,
+"power": 0.081,
+"transportation": 0.819,
+"waste": 0.69
+},
 "flags_tr": [
 "Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
 ]
@@ -3047,6 +3828,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 5.577,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.529,
+"buildings": 0.584,
+"fluorinated-gases": 0.295,
+"forestry-and-land-use": -1.173,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 1.471,
+"mineral-extraction": 0.002,
+"power": 1.445,
+"transportation": 1.186,
+"waste": 1.237
+},
 "flags_tr": []
 },
 {
@@ -3105,6 +3901,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 3.206,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.316,
+"buildings": 0.287,
+"fluorinated-gases": 0.117,
+"forestry-and-land-use": 1.105,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.106,
+"mineral-extraction": 0.006,
+"power": 0.042,
+"transportation": 0.655,
+"waste": 0.571
+},
 "flags_tr": []
 },
 {
@@ -3163,6 +3974,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 6.909,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.41,
+"buildings": 0.984,
+"fluorinated-gases": 0.302,
+"forestry-and-land-use": 1.444,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.321,
+"mineral-extraction": 0.002,
+"power": 0.109,
+"transportation": 1.609,
+"waste": 1.729
+},
 "flags_tr": []
 },
 {
@@ -3221,6 +4047,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 2.9,
 "ct_generation_intensity_gco2e20_per_kwh": 289,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 2.4591,
+"ct_power_plants_2023": 5,
+"ct_all_sectors_co2e20_mt_2025": 10.886,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.103,
+"buildings": 1.531,
+"fluorinated-gases": 0.493,
+"forestry-and-land-use": -0.74,
+"fossil-fuel-operations": 0.001,
+"manufacturing": 1.8,
+"mineral-extraction": 0.003,
+"power": 1.718,
+"transportation": 2.323,
+"waste": 2.654
+},
 "flags_tr": []
 },
 {
@@ -3279,6 +4120,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 2.658,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.457,
+"buildings": 0.397,
+"fluorinated-gases": 0.109,
+"forestry-and-land-use": 0.13,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.561,
+"mineral-extraction": 0.001,
+"power": 0.039,
+"transportation": 0.26,
+"waste": 0.703
+},
 "flags_tr": []
 },
 {
@@ -3337,6 +4193,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 1.731,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.545,
+"buildings": 0.208,
+"fluorinated-gases": 0.129,
+"forestry-and-land-use": -0.282,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.128,
+"mineral-extraction": 0.001,
+"power": 0.046,
+"transportation": 0.579,
+"waste": 0.377
+},
 "flags_tr": []
 },
 {
@@ -3395,6 +4266,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 1.643,
 "ct_generation_intensity_gco2e20_per_kwh": 473,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 2.7078,
+"ct_power_plants_2023": 1,
+"ct_all_sectors_co2e20_mt_2025": 10.18,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 3.028,
+"buildings": 0.804,
+"fluorinated-gases": 0.363,
+"forestry-and-land-use": -0.679,
+"fossil-fuel-operations": 0.586,
+"manufacturing": 1.194,
+"mineral-extraction": 0.398,
+"power": 1.766,
+"transportation": 1.248,
+"waste": 1.471
+},
 "flags_tr": []
 },
 {
@@ -3453,6 +4339,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 1.593,
 "ct_generation_intensity_gco2e20_per_kwh": 548,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 1.3515,
+"ct_power_plants_2023": 5,
+"ct_all_sectors_co2e20_mt_2025": 11.994,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.893,
+"buildings": 1.099,
+"fluorinated-gases": 0.428,
+"forestry-and-land-use": 0.684,
+"fossil-fuel-operations": 1.673,
+"manufacturing": 0.791,
+"mineral-extraction": 0.003,
+"power": 1.719,
+"transportation": 2.454,
+"waste": 2.25
+},
 "flags_tr": []
 },
 {
@@ -3511,6 +4412,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 3.205,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.977,
+"buildings": 0.53,
+"fluorinated-gases": 0.25,
+"forestry-and-land-use": -1.648,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 1.203,
+"mineral-extraction": 0.002,
+"power": 0.09,
+"transportation": 0.798,
+"waste": 1.002
+},
 "flags_tr": []
 },
 {
@@ -3569,6 +4485,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 3.427,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.454,
+"buildings": 0.614,
+"fluorinated-gases": 0.258,
+"forestry-and-land-use": -1.398,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.235,
+"mineral-extraction": 0.002,
+"power": 0.093,
+"transportation": 1.868,
+"waste": 1.301
+},
 "flags_tr": []
 },
 {
@@ -3627,6 +4558,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 0.776,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.723,
+"buildings": 0.08,
+"fluorinated-gases": 0.074,
+"forestry-and-land-use": -0.514,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.068,
+"mineral-extraction": 0.0,
+"power": 0.027,
+"transportation": 0.169,
+"waste": 0.148
+},
 "flags_tr": []
 },
 {
@@ -3685,6 +4631,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.2926,
+"ct_power_plants_2023": 1,
+"ct_all_sectors_co2e20_mt_2025": 14.95,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 2.418,
+"buildings": 2.131,
+"fluorinated-gases": 0.632,
+"forestry-and-land-use": 1.937,
+"fossil-fuel-operations": 0.001,
+"manufacturing": 1.44,
+"mineral-extraction": 0.004,
+"power": 0.227,
+"transportation": 2.086,
+"waste": 4.074
+},
 "flags_tr": []
 },
 {
@@ -3743,6 +4704,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 2.799,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.518,
+"buildings": 0.426,
+"fluorinated-gases": 0.175,
+"forestry-and-land-use": -0.03,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.181,
+"mineral-extraction": 0.075,
+"power": 0.063,
+"transportation": 0.638,
+"waste": 0.752
+},
 "flags_tr": []
 },
 {
@@ -3801,6 +4777,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 1,
+"ct_all_sectors_co2e20_mt_2025": 9.312,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.792,
+"buildings": 1.614,
+"fluorinated-gases": 0.458,
+"forestry-and-land-use": 1.101,
+"fossil-fuel-operations": 0.001,
+"manufacturing": 0.708,
+"mineral-extraction": 0.003,
+"power": 0.165,
+"transportation": 1.012,
+"waste": 2.46
+},
 "flags_tr": []
 },
 {
@@ -3859,6 +4850,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 9.602,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 1.719,
+"buildings": 0.397,
+"fluorinated-gases": 0.24,
+"forestry-and-land-use": 0.727,
+"fossil-fuel-operations": 3.899,
+"manufacturing": 1.143,
+"mineral-extraction": 0.002,
+"power": 0.086,
+"transportation": 0.667,
+"waste": 0.722
+},
 "flags_tr": []
 },
 {
@@ -3917,6 +4923,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 21.089,
 "ct_generation_intensity_gco2e20_per_kwh": 916,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 19.6617,
+"ct_power_plants_2023": 4,
+"ct_all_sectors_co2e20_mt_2025": 32.684,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.257,
+"buildings": 0.694,
+"fluorinated-gases": 0.223,
+"forestry-and-land-use": 0.805,
+"fossil-fuel-operations": 1.648,
+"manufacturing": 5.784,
+"mineral-extraction": 0.001,
+"power": 21.135,
+"transportation": 0.889,
+"waste": 1.246
+},
 "flags_tr": []
 },
 {
@@ -3975,6 +4996,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": null,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 1,
+"ct_all_sectors_co2e20_mt_2025": 3.873,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.967,
+"buildings": 0.42,
+"fluorinated-gases": 0.219,
+"forestry-and-land-use": 0.379,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.212,
+"mineral-extraction": 0.001,
+"power": 0.079,
+"transportation": 0.851,
+"waste": 0.745
+},
 "flags_tr": [
 "Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
 ]
@@ -4035,6 +5071,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 0.932,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.429,
+"buildings": 0.076,
+"fluorinated-gases": 0.062,
+"forestry-and-land-use": -0.106,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.057,
+"mineral-extraction": 0.0,
+"power": 0.022,
+"transportation": 0.12,
+"waste": 0.271
+},
 "flags_tr": []
 },
 {
@@ -4093,6 +5144,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": null,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 1,
+"ct_all_sectors_co2e20_mt_2025": 2.767,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.88,
+"buildings": 0.257,
+"fluorinated-gases": 0.138,
+"forestry-and-land-use": 0.354,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.127,
+"mineral-extraction": 0.001,
+"power": 0.049,
+"transportation": 0.487,
+"waste": 0.475
+},
 "flags_tr": [
 "Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). Bu ilin toplam üretimi ve farkı boş; Konya'nınki fazla olabilir."
 ]
@@ -4153,6 +5219,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 3.106,
 "ct_generation_intensity_gco2e20_per_kwh": 352,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 2.9094,
+"ct_power_plants_2023": 3,
+"ct_all_sectors_co2e20_mt_2025": 5.557,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.611,
+"buildings": 0.292,
+"fluorinated-gases": 0.119,
+"forestry-and-land-use": 0.483,
+"fossil-fuel-operations": 1.45,
+"manufacturing": 0.112,
+"mineral-extraction": 0.043,
+"power": 1.664,
+"transportation": 0.333,
+"waste": 0.449
+},
 "flags_tr": []
 },
 {
@@ -4211,6 +5292,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 3.565,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.451,
+"buildings": 0.613,
+"fluorinated-gases": 0.185,
+"forestry-and-land-use": 0.219,
+"fossil-fuel-operations": 0.107,
+"manufacturing": 0.224,
+"mineral-extraction": 0.001,
+"power": 0.067,
+"transportation": 0.54,
+"waste": 1.157
+},
 "flags_tr": []
 },
 {
@@ -4269,6 +5365,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 2.237,
 "ct_generation_intensity_gco2e20_per_kwh": 1209,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 1.8912,
+"ct_power_plants_2023": 2,
+"ct_all_sectors_co2e20_mt_2025": 6.288,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.729,
+"buildings": 0.581,
+"fluorinated-gases": 0.175,
+"forestry-and-land-use": 0.791,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.159,
+"mineral-extraction": 0.001,
+"power": 2.292,
+"transportation": 0.42,
+"waste": 1.14
+},
 "flags_tr": []
 },
 {
@@ -4327,6 +5438,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 4.385,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.238,
+"buildings": 0.243,
+"fluorinated-gases": 0.122,
+"forestry-and-land-use": 0.625,
+"fossil-fuel-operations": 0.769,
+"manufacturing": 1.558,
+"mineral-extraction": 0.001,
+"power": 0.044,
+"transportation": 0.341,
+"waste": 0.446
+},
 "flags_tr": []
 },
 {
@@ -4385,6 +5511,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 1.026,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.734,
+"buildings": 0.122,
+"fluorinated-gases": 0.087,
+"forestry-and-land-use": -0.34,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.079,
+"mineral-extraction": 0.001,
+"power": 0.031,
+"transportation": 0.144,
+"waste": 0.167
+},
 "flags_tr": []
 },
 {
@@ -4443,6 +5584,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 1.544,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.442,
+"buildings": 0.222,
+"fluorinated-gases": 0.093,
+"forestry-and-land-use": -0.051,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.084,
+"mineral-extraction": 0.001,
+"power": 0.033,
+"transportation": 0.29,
+"waste": 0.429
+},
 "flags_tr": []
 },
 {
@@ -4501,6 +5657,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.674,
 "ct_generation_intensity_gco2e20_per_kwh": 442,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.6603,
+"ct_power_plants_2023": 1,
+"ct_all_sectors_co2e20_mt_2025": 2.175,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.047,
+"buildings": 0.238,
+"fluorinated-gases": 0.081,
+"forestry-and-land-use": 0.102,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.081,
+"mineral-extraction": 0.001,
+"power": 0.702,
+"transportation": 0.454,
+"waste": 0.469
+},
 "flags_tr": []
 },
 {
@@ -4559,6 +5730,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.655,
 "ct_generation_intensity_gco2e20_per_kwh": 711,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.6259,
+"ct_power_plants_2023": 1,
+"ct_all_sectors_co2e20_mt_2025": 8.309,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.287,
+"buildings": 0.274,
+"fluorinated-gases": 0.108,
+"forestry-and-land-use": 0.415,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 5.738,
+"mineral-extraction": 0.001,
+"power": 0.684,
+"transportation": 0.311,
+"waste": 0.492
+},
 "flags_tr": []
 },
 {
@@ -4617,6 +5803,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 1.978,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.137,
+"buildings": 0.175,
+"fluorinated-gases": 0.074,
+"forestry-and-land-use": 0.051,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.912,
+"mineral-extraction": 0.0,
+"power": 0.027,
+"transportation": 0.242,
+"waste": 0.36
+},
 "flags_tr": [
 "Lisanslı kurulu güç ve üretim tablolarında Kilis yok; diğer 80 ilin toplamı tablo toplamına eşit olduğundan 0 alındı."
 ]
@@ -4677,6 +5878,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 3.249,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.361,
+"buildings": 0.456,
+"fluorinated-gases": 0.154,
+"forestry-and-land-use": 0.348,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 0.173,
+"mineral-extraction": 0.001,
+"power": 0.055,
+"transportation": 0.711,
+"waste": 0.99
+},
 "flags_tr": []
 },
 {
@@ -4735,6 +5951,21 @@
 "ct_emissions_mtco2e20_plants_in_province": 0.0,
 "ct_generation_intensity_gco2e20_per_kwh": 0,
 "ct_year": 2025,
+"ct_power_co2_mt_2023": 0.0,
+"ct_power_plants_2023": 0,
+"ct_all_sectors_co2e20_mt_2025": 5.561,
+"ct_sectors_co2e20_mt_2025": {
+"agriculture": 0.197,
+"buildings": 0.383,
+"fluorinated-gases": 0.127,
+"forestry-and-land-use": 1.773,
+"fossil-fuel-operations": 0.0,
+"manufacturing": 1.632,
+"mineral-extraction": 0.001,
+"power": 0.046,
+"transportation": 0.631,
+"waste": 0.771
+},
 "flags_tr": []
 }
 ]

@@ -36,6 +36,17 @@ def main():
     gen = pd.read_csv(RAW / "province_generation.csv").set_index("plaka") if (RAW / "province_generation.csv").exists() else None
     up = RAW / "province_capacity_unlicensed_by_source.csv"
     uns = pd.read_csv(up).set_index("plaka") if up.exists() else None
+    team = None
+    tp = RAW / "takim_veri" / "FenTek-Il-Verileri.json"
+    if tp.exists():
+        tj = json.loads(tp.read_text(encoding="utf-8"))
+        m = pd.DataFrame(tj["il_aylik"])
+        m["co2e20_t"] = pd.to_numeric(m["co2e20_t"], errors="coerce")
+        y = m[m.yil == 2025].groupby(["plaka", "sektor"]).co2e20_t.sum()
+        sec = {}
+        for (pl_, sk), v in y.items():
+            sec.setdefault(int(pl_), {})[sk] = round(float(v) / 1e6, 3)
+        team = {"il": {int(r_["plaka"]): r_ for r_ in tj["iller"]}, "sec": sec, "labels": tj["sektorler"]}
     CT_YEAR = 2025
     ctp = ROOT / "data" / "processed" / f"climatetrace_province_{CT_YEAR}.csv"
     ct = pd.read_csv(ctp).set_index("plaka") if ctp.exists() else None
@@ -94,6 +105,17 @@ def main():
             r["ct_emissions_mtco2e20_plants_in_province"] = round(em, 3)
             if r["generation_mwh"]:
                 r["ct_generation_intensity_gco2e20_per_kwh"] = round(em * 1e6 / r["generation_mwh"] * 1000)
+        r["ct_power_co2_mt_2023"] = r["ct_power_plants_2023"] = None
+        r["ct_all_sectors_co2e20_mt_2025"] = r["ct_sectors_co2e20_mt_2025"] = None
+        if team is not None:
+            tr = team["il"].get(pl)
+            if tr is not None:
+                v = num(tr.get("elektrik_co2_t_2023"))
+                r["ct_power_co2_mt_2023"] = round(v / 1e6, 4) if v is not None else 0.0      # null = eşleşen tesis yok
+                r["ct_power_plants_2023"] = int(num(tr.get("tesis_2023")) or 0)
+                nv = num(tr.get("net_co2e20_t_2025"))
+                r["ct_all_sectors_co2e20_mt_2025"] = round(nv / 1e6, 3) if nv is not None else None
+                r["ct_sectors_co2e20_mt_2025"] = team["sec"].get(pl)
         flags = []
         if pl in KONYA_GROUP:
             flags.append("Lisanssız üretim EPDK Tablo 1.8'de bu il için ayrı verilmemiş; muhtemelen Konya altında (dağıtım bölgesi). "
@@ -122,11 +144,19 @@ def main():
             "ct_* alanları: Climate TRACE tahmini (uydu ve model tabanlı), resmî envanter değildir. Santral bazlı tahminler santral konumuna göre illere toplandı (2025; 149 santral, 1'i kıyı/deniz noktası olduğu için en yakın ile atandı).",
             "ct_* emisyonları CO2e'dir, 20 yıllık küresel ısınma potansiyeliyle; bizim model doğrudan CO2 kullanır, sayılar doğrudan kıyaslanamaz.",
             "ct_emissions: ilde BULUNAN santrallerin emisyonudur, ilin tükettiği elektriğin emisyonu değildir. ct_generation_intensity = bu emisyon / EPDK il üretimi (ilde üretilen elektriğin yoğunluğu; tüketilen değil); yalnız ikisi de varsa hesaplandı.",
+            ("ct_power_co2_mt_2023, ct_all_sectors_co2e20_mt_2025, ct_sectors_co2e20_mt_2025: Climate TRACE verisinden takım üyesinin türettiği tablo "
+             "(data/raw/takim_veri/FenTek-Il-Verileri.json). Geçtiği denetimler: 2023 elektrik CO2'si Climate TRACE API v6 ile 149 santral ve 81 il bazında "
+             "birebir aynı (150,79 Mt); 2025 il × sektör aylık toplamları il ve ülke toplamlarıyla aynı (858,5 Mt CO2e20; tablonun kendi iç tutarlılığı, "
+             "kaynağa karşı bağımsız denetim değil). Denetlenemeyen: idari (il) CSV'lerinin il ataması; power sektörü 2025 değeri (166,6 Mt) santral bazlı "
+             "toplamdan (157,5 Mt, ct_emissions_mtco2e20_plants_in_province) %6 büyük ve bazı illerde farklı (ör. Ankara +2,0, Ordu +1,5, Kırıkkale −1,4 Mt); "
+             "nedeni doğrulanamadı. Power harita katmanı için santral bazlı değer kullanılır; sektör kırılımındaki 'power' yalnız tüm sektörlerin içinde gösterilir."),
+            "Climate TRACE tahmini, resmî envanter değildir; ilde BULUNAN kaynakların emisyonudur. CO2 (2023 elektrik) ile CO2e20 (2025 tüm sektörler) ayrı ölçülerdir, toplanmaz ve birbiriyle kıyaslanmaz; CH4 ayrı bir ölçüdür (kullanılmadı). Ormancılık ve arazi kullanımı negatif olabilir.",
             "EPDK: 'Bu raporda yer alan tüm bilgi, tablo ve şekillerin her hakkı saklıdır. Kaynak gösterilmeden kullanılamaz.'",
         ],
         "data_years": {"consumption": 2025, "consumption_prev": 2024, "population": 2025, "capacity": "2025 yıl sonu",
                        "unlicensed_capacity_by_source": "Aralık 2025 sonu", "generation": 2025, "grid_model": 2023,
-                       "climatetrace": 2025},
+                       "climatetrace": 2025, "ct_power_co2": 2023, "ct_all_sectors": 2025},
+        "ct_sector_labels_tr": team["labels"] if team else None,
         "model_year_note_tr": "İl verileri 2025 yılına aittir; önlenen CO2 hesabındaki şebeke modeli 2023 saatlik verisine dayanır.",
         "provinces": rows,
     }

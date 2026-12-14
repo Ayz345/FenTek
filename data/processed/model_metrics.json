@@ -916,5 +916,49 @@
   "avg_intensity_t_per_mwh_2023": 0.46,
   "note_tr": "Sabit (%100 KF) eklenen güç, yalnız bu tabloda. Basit yöntem = eklenen MWh × 2023 ortalama şebeke yoğunluğu (doğrudan CO2 / yurt içi üretim). Model = saatlik marjinal tepki (yerinden edilebilecek fosil, barajlı hidro ertelemesi ve üretim fazlası ayrıldıktan sonra)."
  },
+ "climatetrace_2023_check": {
+  "climatetrace_2023": {
+   "MtCO2": 150.79,
+   "plants": 149,
+   "by_fuel": {
+    "komur": {
+     "MtCO2": 120.43,
+     "TWh": 118.74,
+     "t_per_MWh": 1.014
+    },
+    "gaz": {
+     "MtCO2": 30.32,
+     "TWh": 71.95,
+     "t_per_MWh": 0.421
+    },
+    "petrol": {
+     "MtCO2": 0.05,
+     "TWh": 0.06,
+     "t_per_MWh": 0.792
+    }
+   }
+  },
+  "model_2023": {
+   "MtCO2": 140.61,
+   "by_fuel": {
+    "komur": {
+     "TWh": 118.18,
+     "MtCO2": 113.16,
+     "t_per_MWh": 0.958
+    },
+    "gaz": {
+     "TWh": 66.58,
+     "MtCO2": 26.89,
+     "t_per_MWh": 0.404
+    },
+    "petrol": {
+     "TWh": 0.7,
+     "MtCO2": 0.56,
+     "t_per_MWh": 0.8
+    }
+   }
+  },
+  "note_tr": "Bağımsız çapraz kontrol: Climate TRACE API v6, electricity-generation, gas=co2, 2023 (santral bazlı tahmin, resmî envanter değil) ile bizim 2023 doğrudan CO2'miz. Fark kömürde emisyon katsayısından (Climate TRACE ~1,01 t/MWh, bizim karışım ~0,96), gazda üretim miktarından gelir."
+ },
  "mae_label_tr": "MAE_MWh saatlik ortalama mutlak hatadır; saatlik MWh ortalama MW'a eşittir. Sitede 'ortalama saatlik hata, MW' olarak gösterilir."
 }

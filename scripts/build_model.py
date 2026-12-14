@@ -588,9 +588,27 @@ def main():
     sanity["baseline_comparison"] = baseline
     MAE_LABEL = ("MAE_MWh saatlik ortalama mutlak hatadır; saatlik MWh ortalama MW'a eşittir. "
                  "Sitede 'ortalama saatlik hata, MW' olarak gösterilir.")
+    ct_chk = None
+    ctp = PROC / "climatetrace_check.json"
+    if ctp.exists() and "api_2023_co2" in json.loads(ctp.read_text(encoding="utf-8")):
+        api = json.loads(ctp.read_text(encoding="utf-8"))["api_2023_co2"]
+        grp = {"komur": ["coal_imported", "lignite", "hard"], "gaz": ["natural_gas"], "petrol": ["fuel_oil"]}
+        ours = {g: {"TWh": round(float(sum(b[s_].sum() for s_ in ss)) / 1e6, 2),
+                    "MtCO2": round(float(sum(b[s_].sum() * EF[s_] for s_ in ss)) / 1e6, 2)} for g, ss in grp.items()}
+        for g in ours:
+            ours[g]["t_per_MWh"] = round(ours[g]["MtCO2"] / ours[g]["TWh"], 3) if ours[g]["TWh"] else None
+        ct_chk = {"climatetrace_2023": {"MtCO2": api["MtCO2"], "plants": api["plants"],
+                                        "by_fuel": {g: api["by_group"].get(g) for g in grp}},
+                  "model_2023": {"MtCO2": round(float(emis.sum()) / 1e6, 2), "by_fuel": ours},
+                  "note_tr": ("Bağımsız çapraz kontrol: Climate TRACE API v6, electricity-generation, gas=co2, 2023 (santral bazlı tahmin, "
+                              "resmî envanter değil) ile bizim 2023 doğrudan CO2'miz. Fark kömürde emisyon katsayısından "
+                              "(Climate TRACE ~1,01 t/MWh, bizim karışım ~0,96), gazda üretim miktarından gelir.")}
+        sanity["climatetrace_2023_check"] = ct_chk
     for mp in (PROC / "model_metrics.json", DD / "model_metrics.json"):
         mm = json.loads(mp.read_text(encoding="utf-8"))
         mm["baseline_comparison"] = baseline
+        if ct_chk:
+            mm["climatetrace_2023_check"] = ct_chk
         mm["mae_label_tr"] = MAE_LABEL
         mp.write_text(json.dumps(mm, indent=1, ensure_ascii=False), encoding="utf-8")
     sanity["gas_efficiency_note_tr"] = "Gaz verimi 0,50 varsayımdır; Ember ile gaz farkının (0,404 vs 0,508 t/MWh) nedeni doğrulanmadı."

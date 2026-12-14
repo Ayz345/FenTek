@@ -197,7 +197,8 @@ Teknoloji başına yatırım maliyeti, "eşit yatırım" kıyası için.
   "version": 1, "year": 2025, "source_tr": "metin", "note_tr": ["metin", ...],
   "data_years": { "consumption": 2025, "consumption_prev": 2024, "population": 2025, "capacity": "2025 yıl sonu",
                   "unlicensed_capacity_by_source": "Aralık 2025 sonu", "generation": 2025, "grid_model": 2023 },
-  "model_year_note_tr": "metin",   // sitede gösterilmeli: il verisi 2025, model 2023
+  "model_year_note_tr": "metin",
+  "ct_sector_labels_tr": { "agriculture": "Tarım", ... },   // sektör anahtarlarının Türkçe adları   // sitede gösterilmeli: il verisi 2025, model 2023
   "provinces": [  // plaka 1..81 sırası
     { "plaka": 1, "il": "Adana",
       "consumption_mwh": sayı, "consumption_year": 2025, "consumption_prev_year": 2024, "consumption_mwh_prev_year": sayı,
@@ -213,6 +214,10 @@ Teknoloji başına yatırım maliyeti, "eşit yatırım" kıyası için.
       "ct_generation_twh_by_fuel": { "komur", "gaz", "petrol", "biyokutle" }, "ct_capacity_mw_by_fuel": { aynı anahtarlar, MW },
       "ct_emissions_mtco2e20_plants_in_province": Mt,          // ilde BULUNAN santrallerin emisyonu; santral yoksa 0
       "ct_generation_intensity_gco2e20_per_kwh": sayı | null,  // ct emisyonu / EPDK il üretimi; ilde ÜRETİLEN elektrik
+      "ct_power_co2_mt_2023": Mt, "ct_power_plants_2023": sayı,   // elektrik üretimi DOĞRUDAN CO2, 2023 (modelle aynı yıl ve ölçü); tesis yoksa 0
+      "ct_all_sectors_co2e20_mt_2025": Mt,                      // tüm sektörler net, CO2e20
+      "ct_sectors_co2e20_mt_2025": { "agriculture", "buildings", "fluorinated-gases", "forestry-and-land-use" (negatif olabilir),
+                                     "fossil-fuel-operations", "manufacturing", "mineral-extraction", "power", "transportation", "waste" },
       "flags_tr": ["metin", ...] }   // boş değilse il katmanında uyarı olarak gösterilmeli
   ]
 }
