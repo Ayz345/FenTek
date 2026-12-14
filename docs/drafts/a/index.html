@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Karbonsuz Şebeke · Taslak A</title>
-  <meta name="description" content="Bir sonraki temiz santrali Türkiye'de nereye ve hangi türde kurmalı? 81 il, 2023'ün 8.760 saati, şebekenin gerçek tepkisi.">
+  <meta name="description" content="Bir sonraki temiz santrali Türkiye'de nereye ve hangi türde kurmalı? 81 il, 2023'ün 8.760 saati, saatlik veriden öğrenilen şebeke davranışı.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../../vendor/fonts/fonts.css">
   <link rel="stylesheet" href="a.css">
@@ -23,7 +23,7 @@
   <header class="top">
     <div class="brand">
       <span class="brand-dot"></span>
-      <span class="brand-name">Karbonsuz Şebeke</span>
+      <span class="brand-name" data-site-name>Karbonsuz Şebeke</span>
       <span id="badge" class="badge">veri yükleniyor…</span>
     </div>
     <nav id="route" class="route" aria-label="Bölümler"></nav>
@@ -67,14 +67,14 @@
     <ol class="steps">
       <li><b>1</b> Teknoloji seç
         <div class="chips" role="group" aria-label="Tıklayınca eklenecek teknoloji">
-          <button type="button" class="chip is-on" data-kind="wind">≋ Rüzgâr</button>
-          <button type="button" class="chip" data-kind="solar">☀ Güneş</button>
+          <button type="button" class="chip is-on" data-kind="wind">Rüzgâr</button>
+          <button type="button" class="chip" data-kind="solar">Güneş</button>
         </div>
       </li>
       <li><b>2</b> İle tıkla: +100 MW <span class="mute">(sağ tık −100) · nükleer işaretine tıkla: +1 ünite</span></li>
       <li><b>3</b> Ya da otomatik yerleştir:
         <div class="opt-row">
-          <span class="unit-toggle" role="group" aria-label="Bütçe birimi"><button type="button" data-unit="gw" class="on">GW</button><button type="button" data-unit="usd">milyar $</button></span>
+          <span class="unit-toggle" role="group" aria-label="Bütçe birimi"><button type="button" data-unit="gw" class="on">GW</button><button type="button" data-unit="usd">milyar dolar</button></span>
           <label>Bütçe <select id="opt-budget"><option value="10000" selected>10 GW</option></select></label>
           <label>İl başına üst sınır <span class="tag tag-assume">varsayım</span> <select id="opt-cap"><option value="1000">1 GW</option><option value="2000" selected>2 GW</option><option value="5000">5 GW</option><option value="0">Sınırsız</option></select></label>
           <label title="Varsayım: nüfus yoğunluğu 1.000 kişi/km² üstündeki illere rüzgâr önerilmez"><input type="checkbox" id="opt-dense"> Yoğun kentleri dahil et <span class="tag tag-assume">varsayım</span></label>
@@ -110,6 +110,7 @@
   <div id="loader" class="loader"><span></span>Şebeke hesaplanıyor…</div>
 
   <script>window.SIM_DATA_BASE = '../../data/';</script>
+  <script src="../../js/site-config.js"></script>
   <script src="../../js/data.js"></script>
   <script src="../../js/engine.js"></script>
   <script src="../../js/panels.js"></script>

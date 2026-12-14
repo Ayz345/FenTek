@@ -116,7 +116,7 @@
     injectStyle();
     var R = ctx.R, eq = R.added_mwh > 0 ? E().nuclearEquivalent(R) : null;
     var html = '<div class="pn">' +
-      '<h3>Ortalama bir gün ' + TAG + '</h3><p class="pn-sub">Kalan yük: tüketimden rüzgâr, güneş, akarsu, jeotermal ve biyokütle çıkınca fosil ve barajlı santrallerin karşılaması gereken kısım. Üretim fazlası: şebekenin yerinden edemediği temiz üretim.</p>' +
+      '<h3>Ortalama bir gün ' + TAG + '</h3><p class="pn-sub">Kalan yük: tüketimden rüzgâr, güneş, akarsu, jeotermal ve biyokütle çıkınca fosil ve barajlı santrallerin karşılaması gereken kısım. Üretim fazlası: şebekenin kullanamadığı temiz elektrik.</p>' +
       dailyChart(R.daily) +
       '<h3>Hangi yakıt azaldı? ' + TAG + '</h3>' + fuelBars(R.byFuel) +
       (eq ? '<h3>Aynı enerjiyi nükleer üretseydi ' + TAG + '</h3><div class="pn-scroll"><table><thead><tr><th></th><th>Bu senaryo</th><th>Aynı yıllık enerjide nükleer</th></tr></thead><tbody>' +
@@ -157,7 +157,7 @@
           if (!(usdkw > 0)) return Promise.resolve();
           var mw = 1e9 / (usdkw * 1000);
           if (kind === 'nuclear') { var R = E().evaluate({ add: {}, nuclearMW: mw }); rows.push({ label: label, mw: mw, R: R, life: life, src: src }); return Promise.resolve(); }
-          /* En iyi 5 il (yoğun kent kuralıyla): her ile ayrı ayrı 1 milyar $ konur, yıllık önlenen CO2 ortalanır */
+          /* En iyi 5 il (yoğun kent kuralıyla): her ile ayrı ayrı 1 milyar dolar konur, yıllık önlenen CO2 ortalanır */
           var marg = E().marginal(kind), ex = {}; (kind === 'wind' ? noWind : []).forEach(function (pk) { ex[pk] = true; });
           var best5 = Array.prototype.map.call(marg, function (v, i) { return { pk: i + 1, v: ex[i + 1] ? -1 : v }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
           var sum = 0;
@@ -166,19 +166,19 @@
           return Promise.resolve();
         }
         var A = costs.akkuyu;
-        return one('Nükleer (IEA/NEA)', 'nuclear', T.nuclear.capex_usd_per_kw, T.nuclear.lifetime_years, nf0.format(T.nuclear.capex_usd_per_kw) + ' $/kW')
-          .then(function () { return A ? one('Nükleer (Akkuyu açıklaması)', 'nuclear', A.capex_usd_per_kw, T.nuclear.lifetime_years, nf0.format(A.capex_usd_per_kw) + ' $/kW') : null; })
-          .then(function () { return one('Rüzgâr, en iyi 5 il ort. (IRENA)', 'wind', T.wind.capex_usd_per_kw, T.wind.lifetime_years, nf0.format(T.wind.capex_usd_per_kw) + ' $/kW'); })
-          .then(function () { return one('Rüzgâr, en iyi 5 il ort. (Türkiye maliyeti)', 'wind', T.wind.turkiye_usd_per_kw, T.wind.lifetime_years, nf0.format(T.wind.turkiye_usd_per_kw || 0) + ' $/kW'); })
-          .then(function () { return one('Güneş, en iyi 5 il ort. (IRENA)', 'solar', T.solar.capex_usd_per_kw, T.solar.lifetime_years, nf0.format(T.solar.capex_usd_per_kw) + ' $/kW'); })
-          .then(function () { return one('Güneş, en iyi 5 il ort. (Türkiye maliyeti)', 'solar', T.solar.turkiye_usd_per_kw, T.solar.lifetime_years, nf0.format(T.solar.turkiye_usd_per_kw || 0) + ' $/kW'); })
+        return one('Nükleer (IEA/NEA)', 'nuclear', T.nuclear.capex_usd_per_kw, T.nuclear.lifetime_years, nf0.format(T.nuclear.capex_usd_per_kw) + ' dolar/kW')
+          .then(function () { return A ? one('Nükleer (Akkuyu açıklaması)', 'nuclear', A.capex_usd_per_kw, T.nuclear.lifetime_years, nf0.format(A.capex_usd_per_kw) + ' dolar/kW') : null; })
+          .then(function () { return one('Rüzgâr, en iyi 5 il ort. (IRENA)', 'wind', T.wind.capex_usd_per_kw, T.wind.lifetime_years, nf0.format(T.wind.capex_usd_per_kw) + ' dolar/kW'); })
+          .then(function () { return one('Rüzgâr, en iyi 5 il ort. (Türkiye maliyeti)', 'wind', T.wind.turkiye_usd_per_kw, T.wind.lifetime_years, nf0.format(T.wind.turkiye_usd_per_kw || 0) + ' dolar/kW'); })
+          .then(function () { return one('Güneş, en iyi 5 il ort. (IRENA)', 'solar', T.solar.capex_usd_per_kw, T.solar.lifetime_years, nf0.format(T.solar.capex_usd_per_kw) + ' dolar/kW'); })
+          .then(function () { return one('Güneş, en iyi 5 il ort. (Türkiye maliyeti)', 'solar', T.solar.turkiye_usd_per_kw, T.solar.lifetime_years, nf0.format(T.solar.turkiye_usd_per_kw || 0) + ' dolar/kW'); })
           .then(function () { return rows; });
       })());
       run.then(function (rows) {
         var notes = [costs.note_tr].concat(costs.comparability_tr || []);
         if (costs.lifetime_note_tr) notes.push(costs.lifetime_note_tr);
         else notes.push('Ömür boyu değer: iskonto yok; şebeke 2023\'teki gibi sabit varsayıldı. Şebeke temizlendikçe gerçek değer düşer.');
-        box.innerHTML = '<div class="pn-scroll"><table><thead><tr><th>1 milyar USD ile</th><th>Maliyet</th><th>Kurulu güç</th><th>Yılda önlenen</th><th>Ömür</th><th>Ömür boyu</th></tr></thead><tbody>' +
+        box.innerHTML = '<div class="pn-scroll"><table><thead><tr><th>1 milyar dolar ile</th><th>Maliyet</th><th>Kurulu güç</th><th>Yılda önlenen</th><th>Ömür</th><th>Ömür boyu</th></tr></thead><tbody>' +
           rows.map(function (r) {
             return '<tr><td>' + esc(r.label) + '</td><td>' + r.src + '</td><td>' + fmtMW(r.mw) + '</td><td>' + nf2.format(r.R.avoided_mt) + ' Mt</td><td>' + (r.life || '—') + ' yıl</td><td>' + (r.life ? nf1.format(r.R.avoided_mt * r.life) + ' Mt' : '—') + '</td></tr>';
           }).join('') + '</tbody></table></div>' +
@@ -231,9 +231,9 @@
       var cal = (D.profiles && D.profiles.meta && D.profiles.meta.wind_calibration) || {}, val = cal.validation || M.wind_calibration || {};
       var h = '<div class="pn">';
       h += '<h3>Yöntem, üç adımda</h3><ul>' +
-        '<li><b>Şebekenin tepkisi:</b> 2018–2023 saatlik EPİAŞ verisiyle, kalan yük değişince hangi santralin üretiminin ne kadar değiştiği öğrenildi (makine öğrenmesi). Bu tepki 0–30 GW eklemede saat saat tabloya döküldü.</li>' +
+        '<li><b>Şebeke modeli:</b> 2018–2023 saatlik EPİAŞ verisiyle, kalan yük değişince hangi santralin üretiminin ne kadar değiştiği öğrenildi (makine öğrenmesi). Bu tepki 0–30 GW eklemede saat saat tabloya döküldü.</li>' +
         '<li><b>Konum:</b> 81 il için 2023 saatlik güneş ve rüzgâr kapasite faktörü (ERA5 yeniden analiz).</li>' +
-        '<li><b>Yerleşim:</b> bütçe 100 MW adımlarla, o an en çok CO₂ düşüren il + teknolojiye verilir (matematiksel optimizasyon, yapay zekâ değil).</li></ul>';
+        '<li><b>Yerleşim:</b> bütçe 100 MW adımlarla, o an en çok CO₂ düşüren il + teknolojiye verilir (matematiksel optimizasyon).</li></ul>';
       var gas23 = tum(M.marginal_shares_2023) && tum(M.marginal_shares_2023).natural_gas;
       h += '<p class="pn-note">Kömür santralleri neredeyse sabit çalıştığı için düzey R² onlarda düşük çıkar; yük değişimini çoğunlukla doğal gaz karşılıyor' +
         (gas23 ? ' (model ' + '%' + nf0.format(gas23.model_normalized * 100) + ', gerçek veride ' + gasRange(M) + ')' : '') + '. Ortalama saatlik hata MW cinsindendir.</p>';
@@ -260,13 +260,8 @@
       if (notes) h += '<h3>Notlar</h3><ul>' + notes + '</ul>';
       if (costs) h += '<h3>Maliyet kaynakları ' + ASSUME + '</h3><ul>' + ['solar', 'wind', 'nuclear'].map(function (k) { var t = costs.technologies[k]; return t ? '<li>' + ({ solar: 'Güneş', wind: 'Rüzgâr', nuclear: 'Nükleer' })[k] + ': ' + esc(t.kaynak) + ' (' + esc(t.sayfa_tablo) + ')</li>' : ''; }).join('') +
         (costs.akkuyu ? '<li>Akkuyu: ' + esc(costs.akkuyu.kaynak) + '</li>' : '') + '</ul>';
-      h += '<h3>Veri kaynakları ve lisanslar</h3><ul>' +
-        '<li>EPİAŞ Şeffaflık Platformu saatlik üretim ve tüketim, 2018–2024 (Kaggle derlemesi)</li>' +
-        '<li>Open-Meteo Historical Weather API, ERA5 yeniden analiz (CC BY 4.0, Copernicus)</li>' +
-        '<li>Ember yıllık ve aylık elektrik verisi (CC BY 4.0)</li>' +
-        '<li>geoBoundaries / OpenStreetMap il sınırları (CC BY-SA 2.0)</li>' +
-        '<li>WRI Global Power Plant Database v1.3.0 (CC BY 4.0); nükleer sahalar Wikidata (CC0)</li>' +
-        '<li>Emisyon katsayıları: IPCC 2006, doğrudan (baca) CO₂</li></ul>';
+      h += '<h3>Veri kaynakları ve lisanslar</h3><ul><li><b>EPİAŞ Şeffaflık Platformu saatlik üretim ve tüketim 2018–2023 (Kaggle derlemesi)</b>: şebeke modeli, kalan yük, karbon yoğunluğu · <span class="pn-sub">lisans doğrulanamadı</span></li><li><b>Hourly Electricity Production & Weather of Turkey (Kaggle, EPİAŞ + Open-Meteo derlemesi)</b>: 2024 sınama seti · <span class="pn-sub">MIT</span></li><li><b>Open-Meteo Historical Weather API, ERA5 yeniden analiz (model)</b>: il güneş ve rüzgâr profilleri · <span class="pn-sub">CC BY 4.0; ERA5: Copernicus</span></li><li><b>Ember yıllık ve aylık elektrik verisi</b>: karşılaştırma, rüzgâr kalibrasyonu · <span class="pn-sub">CC BY 4.0</span></li><li><b>PVGIS 5.3 (AB JRC, model)</b>: güneş profilinin doğrulanması · <span class="pn-sub">lisans metni doğrulanamadı</span></li><li><b>EPDK 2025 Elektrik Piyasası Gelişim Raporu ve Aralık 2025 aylık sektör raporu</b>: il tüketimi, kurulu güç, üretim · <span class="pn-sub">atıfla kullanılır</span></li><li><b>TÜİK ADNKS il nüfusları 2025</b>: nüfus, kişi başı göstergeler, nüfus yoğunluğu · <span class="pn-sub">kaynak gösterilerek kullanılabilir</span></li><li><b>Climate TRACE (santral ve il tahminleri, model)</b>: il emisyon ve fosil dışı payı katmanları · <span class="pn-sub">CC BY 4.0</span></li><li><b>IRENA, Renewable Power Generation Costs in 2025</b>: güneş ve rüzgâr yatırım maliyeti · <span class="pn-sub">atıfla serbest kullanım</span></li><li><b>IEA ve OECD-NEA, Projected Costs of Generating Electricity 2020</b>: nükleer yatırım maliyeti, ömürler · <span class="pn-sub">lisans bilgisi çelişkili</span></li><li><b>Akkuyu proje bedeli açıklaması (Interfax, 13.06.2024)</b>: Akkuyu maliyet karşılaştırması · <span class="pn-sub">haber; yalnız atıf</span></li><li><b>WRI Global Power Plant Database v1.3</b>: santral konumları · <span class="pn-sub">CC BY 4.0</span></li><li><b>Wikidata</b>: il listesi, nükleer sahalar · <span class="pn-sub">CC0</span></li><li><b>geoBoundaries / OpenStreetMap il sınırları</b>: harita · <span class="pn-sub">CC BY-SA 2.0</span></li><li><b>IPCC 2006 yakıt katsayıları (AB 2018/2066 Ek VI üzerinden)</b>: doğrudan CO₂ hesabı · <span class="pn-sub">lisans doğrulanamadı</span></li></ul>' +
+        '<p class="pn-sub">Tam liste, bağlantılar ve dosyalar: <a href="https://github.com/Ayz345/FenTek/blob/main/VERI_KAYNAKLARI.md" target="_blank" rel="noopener" style="color:#5fe9f2">VERI_KAYNAKLARI.md</a></p>';
       h += '<h3>Doğrulama görselleri</h3>' +
         '<figure><img src="' + BASE().replace(/data\/$/, '') + 'img/gunluk_uretim_2023.png" alt="2023 ortalama gün, kaynak bazında saatlik üretim" loading="lazy" onerror="this.parentNode.remove()"><figcaption>2023 ortalama gün: kaynak bazında saatlik üretim</figcaption></figure>' +
         '<figure><img src="' + BASE().replace(/data\/$/, '') + 'img/karbon_yogunlugu_2023.png" alt="2023 saatlik karbon yoğunluğu ve kalan yük" loading="lazy" onerror="this.parentNode.remove()"><figcaption>2023 saatlik karbon yoğunluğu ve kalan yük; aylık ortalama</figcaption></figure>';
