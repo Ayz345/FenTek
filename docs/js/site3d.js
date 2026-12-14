@@ -473,10 +473,18 @@ function enterPlay(fromChapter) {
   moveCamera(...CAM.home()); renderRoute(); renderPlay();
   history.replaceState(null, '', '#sen-dene');
 }
-function setKind(k) { play.kind = k; document.querySelectorAll('.chip').forEach(x => x.classList.toggle('is-on', x.dataset.kind === k)); const ok = $('opt-kind'); if (ok) ok.value = k; }
+function setKind(k) {
+  play.kind = k; document.querySelectorAll('.chip').forEach(x => x.classList.toggle('is-on', x.dataset.kind === k));
+  const st = $('step2'); if (st) st.textContent = k === 'both' ? 'İle tıkla: +100 MW (ilin en iyi kaynağı)' : 'İle tıkla: +100 MW ' + (k === 'wind' ? 'rüzgâr' : 'güneş');
+  clearOptResult();
+}
+function clearOptResult() { const r = $('opt-result'); if (r) { r.hidden = true; r.textContent = ''; } }
+const kindLabel = k => k === 'both' ? 'ilin en iyi kaynağı' : (k === 'wind' ? 'rüzgâr' : 'güneş');
+/* 'İkisi birlikte': o ilde MW başına daha çok CO₂ önleyen kaynak (yoğun kent kuralı geçerli) */
+function bestKind(pk) { const wOk = includeDense || !unverified(pk); return wOk && margW[pk - 1] >= margS[pk - 1] ? 'wind' : 'solar'; }
 let lastR = null;
 function renderPlay() {
-  const marg = play.kind === 'wind' ? margW : margS, n = norm(marg);
+  const marg = play.kind === 'wind' ? margW : play.kind === 'solar' ? margS : margS.map((v, i) => bestKind(i + 1) === 'wind' ? margW[i] : v), n = norm(marg);
   const pulseSet = new Set(top(marg, 3).map(t => t.plaka).filter(pk => !play.add[pk]));
   if (!layerOverride) setTargets(pk => {
     const a = play.add[pk];
@@ -498,13 +506,15 @@ function renderPlay() {
       <div class="kpi"><span>Üretim fazlası</span><strong>${nf0.format(R.surplus_mwh / 1000)} GWh · ${nf0.format(R.surplus_hours)} sa</strong></div></div>
     <div class="goal">“En çok CO₂” önerimize göre: <b>%${nf0.format(pct)}</b> · toplam ${fmtMW(tot)}<div class="track"><div class="fill" style="width:${Math.min(100, pct)}%"></div></div></div>`,
     rows, '', true);
-  if (!rows.length && !layerOverride) $('sd-list').innerHTML = `<div class="empty">Kenarı ışıldayan iller ${play.kind === 'wind' ? 'rüzgâr' : 'güneş'} için en iyileri.</div>`;
-  setHint(rows.length ? '' : 'Bir ile tıkla: +100 MW ' + (play.kind === 'wind' ? 'rüzgâr' : 'güneş'), true);
+  if (!rows.length && !layerOverride) $('sd-list').innerHTML = `<div class="empty">Kenarı ışıldayan iller ${play.kind === 'both' ? 'rüzgâr ve güneşte' : (play.kind === 'wind' ? 'rüzgâr' : 'güneş') + ' için'} en iyileri.</div>`;
+  setHint(rows.length ? '' : 'Bir ile tıkla: +100 MW (' + kindLabel(play.kind) + ')', true);
   if (drawerOpen === 'details') openDrawer('details');
 }
 function changeProv(pk, d) {
   const a = play.add[pk] || (play.add[pk] = { solar: 0, wind: 0 });
-  a[play.kind] = Math.max(0, a[play.kind] + d);
+  let k = play.kind === 'both' ? bestKind(pk) : play.kind;
+  if (d < 0 && !a[k]) k = k === 'wind' ? 'solar' : 'wind';
+  a[k] = Math.max(0, a[k] + d);
   if (!a.solar && !a.wind) delete play.add[pk];
   renderPlay();
 }
@@ -521,7 +531,7 @@ function setBudgetUnit(u) {
 const KIND_LABEL = { wind: 'Rüzgâr için', solar: 'Güneş için', both: 'Rüzgâr ve güneş için' };
 function runOptimize() {
   const b = $('opt-budget').value, cap = +$('opt-cap').value;
-  const kSel = ($('opt-kind') && $('opt-kind').value) || play.kind, kinds = kSel === 'both' ? ['solar', 'wind'] : [kSel];
+  const kSel = play.kind, kinds = kSel === 'both' ? ['solar', 'wind'] : [kSel];
   const before = E.evaluate({ add: play.add, nuclearMW: playNucMW() });
   const btn = $('opt-run'); btn.disabled = true;
   let p;
@@ -628,7 +638,7 @@ function provinceCard(pk) {
     (pe && Array.isArray(pe.flags_tr) && pe.flags_tr.length ? `<div class="flag">${pe.flags_tr.map(esc).join(' ')}</div>` : '') +
     (ra ? `<div class="tr"><span>Önerimizde</span>${fmtMW(ra.solar + ra.wind)}</div>` : '') +
     (a ? `<div class="tr"><span>Senin senaryonda</span><em>${fmtMW(a.solar + a.wind)}</em></div>` : '');
-  h += mode === 'play' ? `<em>tıkla: +100 MW ${play.kind === 'wind' ? 'rüzgâr' : 'güneş'}</em>` : '<em>tıkla: yakınlaş</em>';
+  h += mode === 'play' ? `<em>tıkla: +100 MW ${play.kind === 'both' ? (bestKind(pk) === 'wind' ? 'rüzgâr' : 'güneş') : kindLabel(play.kind)}</em>` : '<em>tıkla: yakınlaş</em>';
   return h;
 }
 
@@ -720,8 +730,8 @@ $('t-reset').addEventListener('click', () => { play.add = {}; play.units = 0; pl
 $('t-best').addEventListener('click', () => { if (!recs) return; play.add = JSON.parse(JSON.stringify(recs.max.add)); play.units = BEST.akkuyuUnits; play.extra = {}; renderPlay(); });
 $('t-story').addEventListener('click', () => show(chapter));
 $('opt-run').addEventListener('click', runOptimize);
-if ($('opt-kind')) $('opt-kind').addEventListener('change', () => { const v = $('opt-kind').value; if (v !== 'both' && v !== play.kind) { setKind(v); renderPlay(); } });
-document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => setBudgetUnit(b.dataset.unit)));
+['opt-budget', 'opt-cap', 'opt-dense'].forEach(id => { const e = $(id); if (e) e.addEventListener('change', clearOptResult); });
+document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => { setBudgetUnit(b.dataset.unit); clearOptResult(); }));
 const dense = $('opt-dense');
 if (dense) dense.addEventListener('change', () => { includeDense = dense.checked; renderPlay(); });
 

@@ -2,16 +2,16 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <!-- Önbellek sürümü: dosyalar değişince bu sayfadaki TÜM "?v=20261214-1520" etiketlerini ve window.ASSET_V değerini birlikte güncelle. -->
+  <!-- Önbellek sürümü: dosyalar değişince bu sayfadaki TÜM "?v=20261214-1540" etiketlerini ve window.ASSET_V değerini birlikte güncelle. -->
   <meta http-equiv="Cache-Control" content="no-cache">
-  <script>window.ASSET_V = '20261214-1520';</script>
+  <script>window.ASSET_V = '20261214-1540';</script>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bir Sonraki Santral · Türkiye temiz enerji haritası</title>
   <meta name="description" content="Bir sonraki temiz santrali Türkiye'de nereye ve hangi türde kurmalı? 81 il, 2023'ün 8.760 saati, saatlik veriden öğrenilen şebeke davranışı.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="vendor/fonts/fonts.css?v=20261214-1520">
-  <link rel="stylesheet" href="css/site3d.css?v=20261214-1520">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css?v=20261214-1540">
+  <link rel="stylesheet" href="css/site3d.css?v=20261214-1540">
   <script type="importmap">
   { "imports": {
       "three": "./vendor/three@0.160.0/build/three.module.js",
@@ -70,17 +70,17 @@
   <!-- Sen dene araçları -->
   <section id="tools" class="card tools" hidden>
     <ol class="steps">
-      <li><b>1</b> Teknoloji seç
+      <li><b>1</b> Kaynak seç
         <div class="chips" role="group" aria-label="Tıklayınca eklenecek teknoloji">
           <button type="button" class="chip is-on" data-kind="wind">Rüzgâr</button>
           <button type="button" class="chip" data-kind="solar">Güneş</button>
+          <button type="button" class="chip" data-kind="both">İkisi birlikte</button>
         </div>
       </li>
-      <li><b>2</b> İle tıkla: +100 MW <span class="mute">(sağ tık −100) · nükleer işaretine tıkla: +1 ünite</span></li>
+      <li><b>2</b> <span id="step2">İle tıkla: +100 MW rüzgâr</span> <span class="mute">(sağ tık −100) · nükleer işaretine tıkla: +1 ünite</span></li>
       <li><b>3</b> Ya da otomatik yerleştir:
         <div class="opt-row">
           <span class="unit-toggle" role="group" aria-label="Bütçe birimi"><button type="button" data-unit="gw" class="on">GW</button><button type="button" data-unit="usd">milyar dolar</button></span>
-          <label>Kaynak <select id="opt-kind"><option value="wind" selected>Rüzgâr</option><option value="solar">Güneş</option><option value="both">İkisi birlikte</option></select></label>
           <label>Bütçe <select id="opt-budget"><option value="10000" selected>10 GW</option></select></label>
           <span class="mute" style="font-size:11.5px">en küçük adım 100 MW</span>
           <label>İl başına üst sınır <span class="tag tag-assume">varsayım</span> <select id="opt-cap"><option value="1000">1 GW</option><option value="2000" selected>2 GW</option><option value="5000">5 GW</option><option value="0">Sınırsız</option></select></label>
@@ -117,10 +117,10 @@
   <div id="loader" class="loader"><span></span>Şebeke hesaplanıyor…</div>
 
   <script>window.SIM_DATA_BASE = 'data/'; window.KLASIK_URL = 'klasik/';</script>
-  <script src="js/site-config.js?v=20261214-1520"></script>
-  <script src="js/data.js?v=20261214-1520"></script>
-  <script src="js/engine.js?v=20261214-1520"></script>
-  <script src="js/panels.js?v=20261214-1520"></script>
-  <script type="module" src="js/site3d.js?v=20261214-1520"></script>
+  <script src="js/site-config.js?v=20261214-1540"></script>
+  <script src="js/data.js?v=20261214-1540"></script>
+  <script src="js/engine.js?v=20261214-1540"></script>
+  <script src="js/panels.js?v=20261214-1540"></script>
+  <script type="module" src="js/site3d.js?v=20261214-1540"></script>
 </body>
 </html>
